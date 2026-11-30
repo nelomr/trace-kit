@@ -7,5 +7,12 @@
     "declaration": true,
     "declarationMap": true
   },
-  "include": ["src/svg/index.ts", "src/webgl2/index.ts", "src/controller/index.ts"]
+  "include": [
+    "src/index.ts",
+    "src/font/index.ts",
+    "src/svg/index.ts",
+    "src/webgl2/index.ts",
+    "src/controller/index.ts",
+    "src/fixtures/scenarios.ts"
+  ]
 }

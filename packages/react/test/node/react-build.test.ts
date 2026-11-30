@@ -16,7 +16,7 @@ interface PackageManifest {
   readonly main?: string;
   readonly module?: string;
   readonly types?: string;
-  readonly exports?: Record<string, Record<string, string>>;
+  readonly exports?: Record<string, Record<string, Record<string, string>>>;
   readonly dependencies?: Record<string, string>;
   readonly devDependencies?: Record<string, string>;
   readonly peerDependencies?: Record<string, string>;
@@ -41,9 +41,8 @@ describe("@trace-kit/react build surface, packaging, and static audits (node)", 
     expect(manifest.module).toBe("./dist/index.js");
     expect(manifest.types).toBe("./dist/index.d.ts");
     expect(manifest.exports?.["."]).toEqual({
-      types: "./dist/index.d.ts",
-      import: "./dist/index.js",
-      require: "./dist/index.cjs",
+      import: { types: "./dist/index.d.ts", default: "./dist/index.js" },
+      require: { types: "./dist/index.d.cts", default: "./dist/index.cjs" },
     });
     expect(manifest.peerDependencies?.["react"]).toBe("^18.2.0 || ^19.0.0");
     expect(manifest.devDependencies?.["react"]).toBe("catalog:");
@@ -90,6 +89,13 @@ describe("@trace-kit/react build surface, packaging, and static audits (node)", 
     const require = createRequire(import.meta.url);
     const cjsModule = require(path.join(distDir, "index.cjs")) as Record<string, unknown>;
     expect(Object.keys(cjsModule).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
+  });
+
+  it("emits byte-0 \"use client\" directive on both ESM and CJS entries", () => {
+    const re = /^["']use client["'];?\r?\n/;
+    for (const f of ["index.js", "index.cjs"]) {
+      expect(readFileSync(path.join(distDir, f), "utf8"), f).toMatch(re);
+    }
   });
 
   it("externalizes react and @trace-kit/renderers/controller without inlining runtime internals or JSX runtime", () => {

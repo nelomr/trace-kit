@@ -10,11 +10,45 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "author": "Nelo Martinez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelomr/trace-kit.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/nelomr/trace-kit#readme",
+  "bugs": {
+    "url": "https://github.com/nelomr/trace-kit/issues"
+  },
+  "keywords": [
+    "trace-kit",
+    "react",
+    "react18",
+    "react19",
+    "spectrum",
+    "telemetry",
+    "webgl2",
+    "canvas2d",
+    "ssr",
+    "chart"
+  ],
   "scripts": {
     "build": "tsup && tsc -p tsconfig.dts.json",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",

@@ -7,8 +7,13 @@ import { describe, expect, it } from "vitest";
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const dist = (...parts: string[]) => path.join(packageRoot, "dist", ...parts);
+interface ConditionalExportEntry {
+  import: { types: string; default: string };
+  require: { types: string; default: string };
+}
+
 const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as {
-  exports: Record<string, Record<string, string>>;
+  exports: Record<string, ConditionalExportEntry>;
   sideEffects: boolean;
   dependencies: Record<string, string>;
 };
@@ -32,11 +37,16 @@ function reachable(entry: string): string[] {
 
 // Run after `pnpm --filter @trace-kit/renderers build`; `pnpm run test` builds first.
 describe("the ./svg subpath", () => {
-  it("is declared with types, import and require conditions", () => {
+  it("is declared with nested per-condition types and default entries", () => {
     expect(pkg.exports["./svg"]).toEqual({
-      types: "./dist/svg/index.d.ts",
-      import: "./dist/svg/index.js",
-      require: "./dist/svg/index.cjs",
+      import: {
+        types: "./dist/svg/index.d.ts",
+        default: "./dist/svg/index.js",
+      },
+      require: {
+        types: "./dist/svg/index.d.cts",
+        default: "./dist/svg/index.cjs",
+      },
     });
     expect(pkg.sideEffects).toBe(false);
     expect(Object.keys(pkg.dependencies)).toEqual(["@trace-kit/core"]);

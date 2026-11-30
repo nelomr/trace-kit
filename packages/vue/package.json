@@ -4,15 +4,48 @@
   "description": "Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization",
   "type": "module",
   "license": "MIT",
+  "author": "Nelo Martinez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelomr/trace-kit.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/nelomr/trace-kit#readme",
+  "bugs": {
+    "url": "https://github.com/nelomr/trace-kit/issues"
+  },
+  "keywords": [
+    "trace-kit",
+    "vue",
+    "vue3",
+    "spectrum",
+    "telemetry",
+    "webgl2",
+    "canvas2d",
+    "ssr",
+    "chart"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "scripts": {

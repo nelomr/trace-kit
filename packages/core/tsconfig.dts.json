@@ -8,6 +8,6 @@
     "declaration": true,
     "declarationMap": true
   },
-  "include": ["src/worker.ts", "src/node/index.ts"],
+  "include": ["src/index.ts", "src/worker.ts", "src/node/index.ts"],
   "exclude": []
 }

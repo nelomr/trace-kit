@@ -7,8 +7,13 @@ import { describe, expect, it } from "vitest";
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const dist = (...parts: string[]) => path.join(packageRoot, "dist", ...parts);
+interface ConditionalExportEntry {
+  import: { types: string; default: string };
+  require: { types: string; default: string };
+}
+
 const pkg = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")) as {
-  exports: Record<string, Record<string, string>>;
+  exports: Record<string, ConditionalExportEntry>;
 };
 
 /** Every file a built entry can reach through relative imports. */
@@ -29,11 +34,16 @@ function reachable(entry: string): string[] {
 
 // Run after `pnpm --filter @trace-kit/renderers build`; `pnpm run test` builds first.
 describe("the ./webgl2 subpath", () => {
-  it("is declared with types, import and require conditions", () => {
+  it("is declared with nested per-condition types and default entries", () => {
     expect(pkg.exports["./webgl2"]).toEqual({
-      types: "./dist/webgl2/index.d.ts",
-      import: "./dist/webgl2/index.js",
-      require: "./dist/webgl2/index.cjs",
+      import: {
+        types: "./dist/webgl2/index.d.ts",
+        default: "./dist/webgl2/index.js",
+      },
+      require: {
+        types: "./dist/webgl2/index.d.cts",
+        default: "./dist/webgl2/index.cjs",
+      },
     });
   });
 

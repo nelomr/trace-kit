@@ -25,7 +25,7 @@ const source = readFileSync(sourcePath, "utf8");
 
 const distPath = path.resolve(
   fileURLToPath(import.meta.url),
-  "../../../dist/index.d.ts",
+  "../../../dist/index.d.cts",
 );
 const distSource = readFileSync(distPath, "utf8");
 

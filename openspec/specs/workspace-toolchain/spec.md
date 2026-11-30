@@ -5,7 +5,10 @@
 > (extended catalog coverage and `tsconfig` rules to `apps/*` members, added the `turbo.json`
 > `dev` task), `browser-visual-regression-harness` (Vitest 3→5 major upgrade, freshness policy,
 > TypeScript 6 migration, deprecation fixes, root typescript pin, three TypeScript 6 edits, and
-> eslint.config.js reshaping for TypeScript 6 projectService fix).
+> eslint.config.js reshaping for TypeScript 6 projectService fix), `vue-adapter`, `react-adapter`,
+> `dom-a11y-layer`, `package-exports-and-treeshaking-gates` (catalog-pinned `publint`,
+> `@arethetypeswrong/core`, `esbuild`; root `verify:exports`/`verify:treeshaking` scripts;
+> preservation of 12-project `vitest.config.ts`, `ES2022` target, and Node 24 toolchain).
 
 ## ADDED Requirements
 
@@ -425,13 +428,19 @@ and that setting MUST be retained.
 
 ### Requirement: The Root `package.json` Declares `catalog:` For Every Catalogued Dependency
 No dependency declared in the root `package.json` MUST duplicate, as a literal version range, a
-package that `pnpm-workspace.yaml`'s `catalog:` block already declares. Every such dependency MUST
-be declared as exactly `catalog:`. The root currently violates this with
-`"typescript": "^5.7.0"` while every workspace package declares `"typescript": "catalog:"`, so the
-root silently drifts from the catalogue — observed during the probe, where the first install left
-the root on `5.9.3` while the catalogue already said `6.0.3` (**F15**). A dependency that is
-deliberately root-only and has no catalogue entry (for example the Changesets tooling and `husky`)
-is unaffected by this requirement.
+package that `pnpm-workspace.yaml`'s `catalog:` block already declares. Every such dependency —
+including `typescript` and the packaging and tree-shaking verification tools `publint`,
+`@arethetypeswrong/core`, and `esbuild` — MUST be declared as exactly `"catalog:"` in root
+`package.json`'s `devDependencies`. Root `package.json` MUST additionally declare
+`"verify:exports": "node scripts/verify-package-exports.mjs"` and
+`"verify:treeshaking": "node scripts/verify-treeshaking.mjs"` in its `"scripts"` map. A dependency
+that is deliberately root-only and has no catalogue entry (for example the Changesets tooling and
+`husky`) is unaffected by this requirement.
+
+#### Scenario: Root `package.json` consumes `publint`, `@arethetypeswrong/core`, and `esbuild` via `catalog:` and declares verification scripts
+- **GIVEN**: the root `package.json` and `pnpm-workspace.yaml` after Step 12 lands
+- **WHEN**: `scripts/verify-catalog-discipline.mjs` and `packages/core/test/catalog-discipline.test.ts` inspect root `package.json`
+- **THEN**: `devDependencies.publint`, `devDependencies["@arethetypeswrong/core"]`, and `devDependencies.esbuild` are each exactly `"catalog:"`, zero catalogued packages use literal version ranges, and root `scripts` defines `"verify:exports"` and `"verify:treeshaking"`
 
 #### Scenario: The root typescript declaration follows the catalogue
 - **GIVEN**: the root `package.json` after this change
@@ -589,3 +598,22 @@ Both `README.md` (English) and `README.es.md` (Spanish) MUST be synchronized to 
 - **GIVEN**: `README.md` and `README.es.md` at the repository root
 - **WHEN**: both files are inspected
 - **THEN**: each file links to `/trace-kit/`, `/trace-kit/vue/`, and `/trace-kit/react/`, documents the Step 11.5 accessibility layer and keyboard shortcuts (including `Shift+Arrow` 2% fine step), lists `apps/react-sandbox` in the repository structure, and includes `pnpm --filter @trace-kit/react-sandbox dev`
+
+### Requirement: Catalog-Pinned Packaging and Tree-Shaking Verification Tooling
+`pnpm-workspace.yaml`'s `catalog:` block MUST pin `'publint': '0.3.25'`, `'@arethetypeswrong/core': '0.18.5'`, and `'esbuild': '0.28.2'` (exact **stable** releases published at least **two days** before the change cutoff with zero prerelease identifiers `-rc`, `-beta`, `-alpha`, `-next`, `-dev`). Typed declaration sidecars (`scripts/verify-package-exports.d.mts` and `scripts/verify-treeshaking.d.mts`, matching `scripts/verify-catalog-discipline.d.mts`) MUST accompany the verification scripts so strict TypeScript Vitest meta-tests import them with zero `any` or untyped-module suppressions. Under locked Option A, `next` MUST NOT be added to `pnpm-workspace.yaml` or any workspace `package.json`.
+
+#### Scenario: New packaging and bundling tools satisfy catalog discipline, freshness, and zero-prerelease rules
+- **GIVEN**: `pnpm-workspace.yaml` after adding `'publint': '0.3.25'`, `'@arethetypeswrong/core': '0.18.5'`, and `'esbuild': '0.28.2'`
+- **WHEN**: `node scripts/verify-catalog-discipline.mjs`, `packages/core/test/catalog-discipline.test.ts`, and `pnpm run check:freshness` inspect the catalog and lockfile
+- **THEN**: `publint` (`0.3.25`), `@arethetypeswrong/core` (`0.18.5`), and `esbuild` (`0.28.2`) satisfy the 2-day freshness window with zero prerelease tags, `pnpm install --frozen-lockfile` resolves all three cleanly, `scripts/verify-package-exports.d.mts` and `scripts/verify-treeshaking.d.mts` typecheck strictly, and `next` does not appear in `pnpm-workspace.yaml` or any `package.json`
+
+### Requirement: Preservation of 12-Project Root `vitest.config.ts`, `ES2022` Target, and Node 24 Workspace Toolchain
+Implementing `package-exports-and-treeshaking-gates` MUST strictly preserve existing workspace invariants:
+1. Root `vitest.config.ts` MUST remain at its exact `12`-project workspace list (preserving verbatim project-list assertions in `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts`). All new Step 12 unit and meta-tests (`packages/core/test/package-exports-gate.test.ts`, `packages/core/test/treeshaking-gate.test.ts`, `packages/renderers/test/node/side-effects-audit.test.ts`) MUST run inside existing Vitest projects.
+2. `tsconfig.base.json` MUST retain `"target": "ES2022"`, and no `packages/*/tsup.config.ts` MAY introduce a `target` override.
+3. Workspace Node `24` toolchain pins (`package.json` root `engines.node`, `.nvmrc`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`) MUST remain unchanged at Node `24`, while published `packages/*/package.json` files MUST NOT declare `"engines": { "node": ">=24" }`.
+
+#### Scenario: Workspace invariants remain intact after Step 12 lands
+- **GIVEN**: root `vitest.config.ts`, `tsconfig.base.json`, `.nvmrc`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, and all `packages/*/tsup.config.ts` and `packages/*/package.json` files
+- **WHEN**: `pnpm run test`, `packages/vue/test/node/vue-build.test.ts`, `packages/react/test/node/react-build.test.ts`, and `packages/core/test/catalog-discipline.test.ts` execute
+- **THEN**: root `vitest.config.ts` retains its exact 12 projects, `tsconfig.base.json` retains `target: "ES2022"` with no `tsup` target override, all four Node 24 workspace toolchain files remain unchanged at Node 24, and all new Step 12 tests execute cleanly inside existing projects

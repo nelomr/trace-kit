@@ -3,66 +3,63 @@
 ## Requirements
 
 ### Requirement: Dual ESM/CJS Build via tsup
-Every publishable package MUST build with `tsup` producing both an ESM and a CJS output, MUST
-emit TypeScript declarations (`dts: true`) with declaration maps, and MUST emit sourcemaps.
+Every publishable package (`@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, `@trace-kit/react`) MUST build with `tsup` producing both an ESM (`.js`) and a CJS (`.cjs`) output for every declared entrypoint, MUST emit TypeScript declarations (`.d.ts` and `.d.cts`) with complete `.d.ts.map` declaration maps for **every** declared entrypoint (all `11/11` entrypoints across the four packages), and MUST emit JavaScript sourcemaps (`.js.map`, `.cjs.map`). Specifically:
+- `packages/core/tsconfig.dts.json` MUST include `src/index.ts` alongside `src/worker.ts` and `src/node/index.ts` so `dist/index.d.ts.map`, `dist/worker.d.ts.map`, and `dist/node/index.d.ts.map` are all emitted.
+- `packages/renderers/tsconfig.svg-dts.json` MUST retain its filename (avoiding rename churn) and expand its `include` list to all six entrypoints (`src/index.ts`, `src/font/index.ts`, `src/svg/index.ts`, `src/webgl2/index.ts`, `src/controller/index.ts`, `src/fixtures/scenarios.ts`) so `dist/index.d.ts.map`, `dist/font/index.d.ts.map`, `dist/svg/index.d.ts.map`, `dist/webgl2/index.d.ts.map`, `dist/controller/index.d.ts.map`, and `dist/fixtures/scenarios.d.ts.map` are all emitted.
 
-#### Scenario: packages/core emits both module formats with declarations
-- **GIVEN**: `packages/core/package.json` declares `"build": "tsup"` backed by a committed
-  `tsup.config.ts`
-- **WHEN**: `pnpm exec turbo run build --filter=@trace-kit/core` runs
-- **THEN**: `packages/core/dist/` contains an `.mjs` (or `.js` ESM) entry, a `.cjs` entry, a
-  matching `.d.ts` for each, and a `.d.ts.map` for each
+#### Scenario: All 11 entrypoints across the four publishable packages emit complete ESM, CJS, declarations, declaration maps, and sourcemaps
+- **GIVEN**: the workspace build scripts for `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`
+- **WHEN**: `pnpm exec turbo run build` completes
+- **THEN**: every one of the `11` entrypoints (`@trace-kit/core`: `.`, `./worker`, `./node`; `@trace-kit/renderers`: `.`, `./font`, `./svg`, `./webgl2`, `./controller`, `./fixtures`; `@trace-kit/vue`: `.`; `@trace-kit/react`: `.`) has emitted `.js`, `.js.map`, `.cjs`, `.cjs.map`, `.d.ts`, `.d.cts`, and `.d.ts.map` files under its package `dist/` directory
 
 ### Requirement: Per-Package `exports` Map, No Root `exports` Map
-Every publishable package MUST declare its own `package.json` `exports` map pointing at its
-built ESM and CJS artifacts. The root `package.json` MUST NOT declare an `exports` map, because
-the root is `private: true` and is never published, making a root `exports` map dead
-configuration.
+Every publishable package MUST declare its own `package.json` `exports` map using the nested per-condition `types`-first format for every entrypoint:
+```json
+{
+  "import": {
+    "types": "./dist/<entry>.d.ts",
+    "default": "./dist/<entry>.js"
+  },
+  "require": {
+    "types": "./dist/<entry>.d.cts",
+    "default": "./dist/<entry>.cjs"
+  }
+}
+```
+This nested shape eliminates `FalseESM` ("Masquerading as ESM") under TypeScript `moduleResolution: "node16"` / `"nodenext"` across all `11` entrypoints. Every publishable package MUST retain top-level legacy fallback fields (`"main": "./dist/index.cjs"`, `"module": "./dist/index.js"`, `"types": "./dist/index.d.ts"`). The root `package.json` MUST NOT declare an `exports` map, because the root is `private: true` and is never published.
 
-#### Scenario: packages/core exports map resolves both conditions
-- **GIVEN**: `packages/core/package.json` declares `exports["."] = { "import": ..., "require":
-  ..., "types": ... }` pointing into `dist/`
-- **WHEN**: a Node `require('@trace-kit/core')` and a Node `import('@trace-kit/core')` are each
-  attempted from a scratch consumer script inside the isomorphism test
-- **THEN**: both resolve successfully to the built artifacts
+#### Scenario: All 11 entrypoints across the four publishable packages declare nested per-condition `exports` maps
+- **GIVEN**: `packages/core/package.json`, `packages/renderers/package.json`, `packages/vue/package.json`, and `packages/react/package.json`
+- **WHEN**: every entry in each package's `exports` map is inspected and resolved under Node ESM `import()`, Node CJS `require()`, and TypeScript `moduleResolution: "node16"`
+- **THEN**: all `11` entries match `{ import: { types: "...d.ts", default: "...js" }, require: { types: "...d.cts", default: "...cjs" } }` with `types` preceding `default` in both conditions, top-level `main`/`module`/`types` remain intact, and Node ESM/CJS resolution succeeds cleanly
 
 #### Scenario: root package.json has no exports map
 - **GIVEN**: the root `package.json` is `private: true`
-- **WHEN**: a repository lint/CI step inspects the root `package.json`
-- **THEN**: the step fails if the root `package.json` contains an `exports` field
+- **WHEN**: `scripts/verify-no-root-exports.mjs` and `scripts/verify-package-exports.mjs` inspect the root `package.json`
+- **THEN**: both steps verify that no `exports` field exists on root `package.json` and fail if one is added
 
 ### Requirement: Audited `sideEffects` Declaration
-Every publishable package MUST declare `sideEffects` in its `package.json`, and that
-declaration MUST be backed by a documented audit confirming the package's modules are
-genuinely free of import-time side effects (or, if not, listing the exact side-effecting file
-paths). `packages/core`'s existing unaudited `sideEffects: false` MUST be backed by this audit.
+Every publishable package MUST declare `"sideEffects": false` in its `package.json`, and that declaration MUST be backed by a committed side-effects audit document (`packages/core/SIDE_EFFECTS_AUDIT.md`, `packages/renderers/SIDE-EFFECTS.md`, `packages/vue/SIDE-EFFECTS.md`, `packages/react/SIDE-EFFECTS.md`) enforced by an automated **bidirectional exact set-equality test** against every `.ts` file under that package's `src/**/*.ts`. Specifically, `packages/renderers/SIDE-EFFECTS.md` MUST cover all `50/50` `.ts` files under `packages/renderers/src/` (adding the `14` previously omitted files across `src/index.ts`, `src/figure-renderer.ts`, `src/style.ts`, `src/surface.ts`, `src/canvas2d/*`, `src/path/*`, `src/font/*`, and `src/fixtures/scenarios.ts`, accurately documenting pure in-memory typed-array allocation with no external mutation or DOM access), enforced by `packages/renderers/test/node/side-effects-audit.test.ts`.
 
-#### Scenario: The committed core audit note names every source file
-- **GIVEN**: `packages/core/package.json` declares `"sideEffects": false`
-- **WHEN**: `packages/core/SIDE_EFFECTS_AUDIT.md` is compared with the files under `packages/core/src`
-- **THEN**: it names exactly those files, in both directions (`packages/core/test/side-effects-audit.test.ts`
-  asserts the set equality), and states that none performs a top-level side effect
+#### Scenario: All four publishable packages pass bidirectional exact set-equality side-effects audits
+- **GIVEN**: `packages/core/SIDE_EFFECTS_AUDIT.md` (41/41), `packages/renderers/SIDE-EFFECTS.md` (50/50), `packages/vue/SIDE-EFFECTS.md` (6/6), and `packages/react/SIDE-EFFECTS.md` (6/6)
+- **WHEN**: `packages/core/test/side-effects-audit.test.ts`, `packages/renderers/test/node/side-effects-audit.test.ts`, `packages/vue/test/node/vue-build.test.ts`, and `packages/react/test/node/react-build.test.ts` run
+- **THEN**: every audit table's listed file set equals the exact set of `.ts` files under its package's `src/` directory in both directions (zero missing, zero extraneous) and records `none` in its side-effect column for every file
 
 ### Requirement: `@trace-kit/renderers` Exposes a `./svg` Subpath Built by tsup
-`packages/renderers/package.json` `exports` MUST declare a `./svg` entry with `types`, `import`
-and `require` conditions pointing at built artifacts, alongside the existing `./font` and
-`./fixtures` entries. `tsup` MUST build the `src/svg` entry as a separate bundle emitting ESM,
-CJS, declarations and declaration maps. The root `.` entry MUST NOT include the svg module.
+`packages/renderers/package.json` `exports` MUST declare a `./svg` entry using nested per-condition resolution:
+```json
+{
+  "import": { "types": "./dist/svg/index.d.ts", "default": "./dist/svg/index.js" },
+  "require": { "types": "./dist/svg/index.d.cts", "default": "./dist/svg/index.cjs" }
+}
+```
+alongside the existing `.`, `./font`, `./webgl2`, `./controller`, and `./fixtures` entries. `tsup` MUST build `src/svg/index.ts` as a separate bundle emitting ESM, CJS, declarations (`.d.ts`, `.d.cts`), sourcemaps, and `.d.ts.map`. The root `.` entry MUST NOT include the svg module. `packages/renderers/test/node/svg-build.test.ts` MUST assert the nested per-condition `exports["./svg"]` shape.
 
-#### Scenario: The subpath resolves under both module systems
-- **GIVEN**: the built renderers package
-- **WHEN**: Node performs `import('@trace-kit/renderers/svg')` and `require('@trace-kit/renderers/svg')`
-- **THEN**: both resolve and expose `exportToSvg`
-
-#### Scenario: Declarations are emitted
-- **GIVEN**: the build output for `./svg`
-- **WHEN**: `dist/` is listed
-- **THEN**: it contains the ESM entry, the CJS entry, a `.d.ts` for each and a `.d.ts.map`
-
-#### Scenario: The root bundle excludes the exporter
-- **GIVEN**: the built root entry
-- **WHEN**: its contents are searched for `exportToSvg`
-- **THEN**: there is no match
+#### Scenario: The `./svg` subpath declares nested per-condition exports and resolves under ESM and CJS
+- **GIVEN**: `packages/renderers/package.json` and the built `@trace-kit/renderers` package
+- **WHEN**: `packages/renderers/test/node/svg-build.test.ts` inspects `exports["./svg"]`, lists `dist/svg/`, and evaluates `import('@trace-kit/renderers/svg')` and `require('@trace-kit/renderers/svg')`
+- **THEN**: `exports["./svg"]` equals `{ import: { types: "./dist/svg/index.d.ts", default: "./dist/svg/index.js" }, require: { types: "./dist/svg/index.d.cts", default: "./dist/svg/index.cjs" } }`, `dist/svg/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, both module formats expose `exportToSvg`, and the root bundle excludes `exportToSvg`
 
 ### Requirement: The `./svg` Subpath Is Included in the `sideEffects` Audit
 The `sideEffects` audit for `@trace-kit/renderers` MUST list every file under `src/svg/` and the new
@@ -76,38 +73,19 @@ layout modules MUST be tree-shakeable (no import-time registration or mutation).
   with a no-side-effect statement
 
 ### Requirement: `@trace-kit/renderers` Exposes a `./webgl2` Subpath Built by tsup
-`packages/renderers/package.json` `exports` MUST declare a `./webgl2` entry with `types`, `import`
-and `require` conditions pointing at `./dist/webgl2/index.d.ts`, `./dist/webgl2/index.js` and
-`./dist/webgl2/index.cjs`, alongside the existing `.`, `./font`, `./svg` and `./fixtures` entries.
-`tsup.config.ts` MUST add `src/webgl2/index.ts` as a separate entry emitting ESM, CJS,
-declarations and sourcemaps, and the post-build declaration-map step used for `./svg` MUST also
-emit a `.d.ts.map` for `./webgl2`. The subpath MUST expose the exact single concrete runtime export
-`["WebGL2FigureRenderer"]` and the public types `WebGL2FigureRendererOptions` and
-`WebGL2FigureSurfaces`, and MUST NOT re-export package-internal recovery helpers from
-`src/webgl2/rehydrate.ts`. The root `.` entry MUST NOT include the WebGL2 module, the shader
-sources or any GL code.
+`packages/renderers/package.json` `exports` MUST declare a `./webgl2` entry using nested per-condition resolution:
+```json
+{
+  "import": { "types": "./dist/webgl2/index.d.ts", "default": "./dist/webgl2/index.js" },
+  "require": { "types": "./dist/webgl2/index.d.cts", "default": "./dist/webgl2/index.cjs" }
+}
+```
+alongside `.`, `./font`, `./svg`, `./controller`, and `./fixtures`. `tsup.config.ts` MUST build `src/webgl2/index.ts` as a separate entry emitting ESM, CJS, declarations (`.d.ts`, `.d.cts`), sourcemaps, and `.d.ts.map`. The subpath MUST expose the exact single concrete runtime export `["WebGL2FigureRenderer"]` and MUST NOT leak package-internal recovery helpers or include WebGL2/shader code in the root `.` entry. `packages/renderers/test/node/webgl2-build.test.ts` MUST assert the nested per-condition `exports["./webgl2"]` shape.
 
-#### Scenario: The subpath resolves under both module systems with exact single runtime export
-- **GIVEN**: the built renderers package
-- **WHEN**: Node performs `import('@trace-kit/renderers/webgl2')` and
-  `require('@trace-kit/renderers/webgl2')`
-- **THEN**: both resolve and expose the exact sorted runtime key list `["WebGL2FigureRenderer"]`
-  (zero internal rehydration helpers leaked)
-
-#### Scenario: Declarations and maps are emitted
-- **GIVEN**: the build output for `./webgl2`
-- **WHEN**: `dist/webgl2/` is listed
-- **THEN**: it contains the ESM entry, the CJS entry, a `.d.ts` for each and a `.d.ts.map`
-
-#### Scenario: The root bundle excludes the WebGL2 backend
-- **GIVEN**: the built root entry files
-- **WHEN**: they are searched for `WebGL2FigureRenderer`, `getContext("webgl2"` and `floatBitsToUint`
-- **THEN**: there is no match
-
-#### Scenario: The subpath entry points are declared
-- **GIVEN**: `packages/renderers/package.json`
-- **WHEN**: `exports["./webgl2"]` is read
-- **THEN**: it has exactly the `types`, `import` and `require` keys with the paths above
+#### Scenario: The `./webgl2` subpath declares nested per-condition exports and preserves single runtime export isolation
+- **GIVEN**: `packages/renderers/package.json` and the built `@trace-kit/renderers` package
+- **WHEN**: `packages/renderers/test/node/webgl2-build.test.ts` inspects `exports["./webgl2"]`, lists `dist/webgl2/`, and evaluates `import('@trace-kit/renderers/webgl2')` and `require('@trace-kit/renderers/webgl2')`
+- **THEN**: `exports["./webgl2"]` equals `{ import: { types: "./dist/webgl2/index.d.ts", default: "./dist/webgl2/index.js" }, require: { types: "./dist/webgl2/index.d.cts", default: "./dist/webgl2/index.cjs" } }`, `dist/webgl2/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, both module systems expose exact sorted keys `["WebGL2FigureRenderer"]`, and the root bundle excludes WebGL2 and GLSL code
 
 ### Requirement: The `./webgl2` Subpath Is Included in the `sideEffects` Audit and Reaches No Cold Entry
 The `sideEffects` audit (`packages/renderers/SIDE-EFFECTS.md`) for `@trace-kit/renderers` MUST list
@@ -137,22 +115,12 @@ remains 100% DOM-free and GL-free).
 - **THEN**: neither appears
 
 ### Requirement: `@trace-kit/core` Exposes `./worker` and `./node` Subpaths Built by tsup
-`packages/core/tsup.config.ts` MUST build three separate entry points — `src/index.ts`,
-`src/worker.ts`, and `src/node/index.ts` — each emitting ESM (`.js`), CJS (`.cjs`), TypeScript
-declarations (`.d.ts`), declaration maps (`.d.ts.map`), and sourcemaps. `packages/core/package.json`
-`exports` MUST declare `"./worker"` and `"./node"` alongside `"."`, each with `types`, `import`,
-and `require` conditions pointing at its built artifacts under `./dist/`. `packages/core/package.json`
-MUST retain `"sideEffects": false`.
+`packages/core/tsup.config.ts` MUST build three separate entry points — `src/index.ts`, `src/worker.ts`, and `src/node/index.ts` — each emitting ESM (`.js`), CJS (`.cjs`), TypeScript declarations (`.d.ts`, `.d.cts`), declaration maps (`.d.ts.map`, including `dist/index.d.ts.map` via `packages/core/tsconfig.dts.json`), and sourcemaps. `packages/core/package.json` `exports` MUST declare `"."`, `"./worker"`, and `"./node"`, each using the nested per-condition `{ import: { types, default }, require: { types, default } }` shape pointing at its built artifacts under `./dist/`. `packages/core/package.json` MUST retain `"sideEffects": false`.
 
-#### Scenario: Core subpaths resolve under both ESM and CJS with emitted declarations
+#### Scenario: Core root and subpaths resolve under ESM and CJS with nested exports and complete `.d.ts.map` files
 - **GIVEN**: the built `@trace-kit/core` package (`pnpm exec turbo run build --filter=@trace-kit/core`)
-- **WHEN**: Node evaluates both `import(...)` and `require(...)` for `@trace-kit/core`,
-  `@trace-kit/core/worker`, and `@trace-kit/core/node`, and `packages/core/dist/` is listed
-- **THEN**: all three subpaths resolve in both module formats exposing their documented exports
-  (`createWorkerDecimationPort` on `.`; `handleDecimationMessage`, `createDecimationWorkerHandler`,
-  `attachDecimationWorker`, and `attachCurrentDecimationWorker` on `./worker`; `adaptNodeWorker`,
-  `createNodeWorkerFactory`, `createNodeParentPortEndpoint`, and `attachNodeDecimationWorker` on
-  `./node`), and each entry has `.js`, `.cjs`, `.d.ts`, and `.d.ts.map` artifacts
+- **WHEN**: Node evaluates both `import(...)` and `require(...)` for `@trace-kit/core`, `@trace-kit/core/worker`, and `@trace-kit/core/node`, and `packages/core/dist/` and `packages/core/package.json` are inspected
+- **THEN**: all three `exports` entries use the nested `{ import: { types, default }, require: { types, default } }` shape, all three subpaths resolve in both module formats exposing their documented exports, and `dist/` contains `.js`, `.cjs`, `.d.ts`, `.d.cts`, and `.d.ts.map` for every entry including `dist/index.d.ts.map`
 
 ### Requirement: `node:worker_threads` Is Isolated to `@trace-kit/core/node`
 `packages/core/tsup.config.ts` MUST mark `node:worker_threads` as external. Neither the built root
@@ -183,37 +151,19 @@ side effect and keeping `@trace-kit/core` 100% DOM-free (`"lib": ["ES2022"]`) wi
   under `packages/core/src/` with zero missing and zero extraneous entries
 
 ### Requirement: `@trace-kit/renderers` Exposes a `./controller` Subpath Built by tsup
-`packages/renderers/package.json` `exports` MUST declare a `"./controller"` entry with `types`, `import`, and `require` conditions pointing at `./dist/controller/index.d.ts`, `./dist/controller/index.js`, and `./dist/controller/index.cjs`, alongside the existing `"."`, `"./font"`, `"./svg"`, `"./webgl2"`, and `"./fixtures"` entries. `packages/renderers/tsup.config.ts` MUST include `src/controller/index.ts` as a separate entry emitting ESM (`.js`), CJS (`.cjs`), declarations (`.d.ts`, `.d.cts`), and sourcemaps, and `packages/renderers/tsconfig.svg-dts.json` MUST include `src/controller/index.ts` so the post-build `tsc` step emits `./dist/controller/index.d.ts.map`.
+`packages/renderers/package.json` `exports` MUST declare a `"./controller"` entry using nested per-condition resolution:
+```json
+{
+  "import": { "types": "./dist/controller/index.d.ts", "default": "./dist/controller/index.js" },
+  "require": { "types": "./dist/controller/index.d.cts", "default": "./dist/controller/index.cjs" }
+}
+```
+alongside `"."`, `"./font"`, `"./svg"`, `"./webgl2"`, and `"./fixtures"`. `packages/renderers/tsup.config.ts` MUST build `src/controller/index.ts` as a separate entry emitting ESM (`.js`), CJS (`.cjs`), declarations (`.d.ts`, `.d.cts`), sourcemaps, and `.d.ts.map`. The `./controller` subpath MUST preserve its exact sorted set of `23` concrete runtime exports and `31` public TypeScript types, and the root `"."` entry MUST NOT include controller, WebGL2, shader, or SVG code. `packages/renderers/test/node/engine-controller-build.test.ts` MUST assert the nested per-condition `exports["./controller"]` shape.
 
-The `./controller` subpath MUST export:
-- Concrete runtime values and functions (exact `17` exports):
-  - Engine controller exports: `createSpectrumEngineController`, `DEFAULT_HYSTERESIS_CONFIG`, `resolveHysteresisConfig`, `classifyHysteresisBand`, `evaluateHysteresisTarget`, `computePayloadSampleCount`, and `computeTracesSampleCount`.
-  - Interaction controller exports: `createViewportInteractionController`, `DEFAULT_WHEEL_LINE_HEIGHT_PX`, `DEFAULT_WHEEL_PAGE_FALLBACK_PX`, `MAX_WHEEL_DELTA_PX`, `DEFAULT_WHEEL_SENSITIVITY`, `DEFAULT_MIN_BOX_SIZE_CSS`, `DEFAULT_SETTLE_DEBOUNCE_MS`, `classifyPointerRegion`, `normalizeWheelDeltaPx`, and `resolveWheelAxisMask`.
-- TypeScript exported types in `dist/controller/index.d.ts` (exact `30` public types):
-  - Engine controller types (`18`): `SpectrumEngineController`, `SpectrumEngineControllerOptions`, `ViewportDomain`, `EngineKind`, `EngineSelectionMode`, `HysteresisBand`, `HysteresisConfig`, `ResolvedHysteresisConfig`, `HysteresisEvaluationInput`, `HysteresisEvaluationResult`, `EngineChangeEvent`, `EngineChangeReason`, `WebGL2FallbackEvent`, `WebGL2ContextLostEvent`, `WebGL2ContextRestoredEvent`, `ResizeObserverLike`, `ResizeObserverEntryLike`, and `ResizeObserverCallbackLike`.
-  - Interaction controller types (`12`): `ViewportInteractionController`, `ViewportInteractionControllerOptions`, `InteractionDragMode`, `WheelZoomAxis`, `PointerRegion`, `BoxZoomState`, `InteractionGestureState`, `ViewportInvalidationPhase`, `ViewportMutationReason`, `ViewportInvalidationEvent`, `BoxSelectEvent`, and `GestureStateChangeEvent`.
-
-The root `"."` entry of `@trace-kit/renderers` MUST NOT include `createSpectrumEngineController`, `createViewportInteractionController`, `WebGL2FigureRenderer`, shader sources, `exportToSvg`, or any GL code.
-
-#### Scenario: The ./controller subpath resolves under both ESM and CJS with all 17 concrete runtime exports
-- **GIVEN**: the built `@trace-kit/renderers` package
-- **WHEN**: Node evaluates `import('@trace-kit/renderers/controller')` and `require('@trace-kit/renderers/controller')`
-- **THEN**: both resolve and expose the exact sorted set of 17 concrete runtime exports (`createSpectrumEngineController`, `createViewportInteractionController`, `DEFAULT_HYSTERESIS_CONFIG`, `DEFAULT_MIN_BOX_SIZE_CSS`, `DEFAULT_SETTLE_DEBOUNCE_MS`, `DEFAULT_WHEEL_LINE_HEIGHT_PX`, `DEFAULT_WHEEL_PAGE_FALLBACK_PX`, `DEFAULT_WHEEL_SENSITIVITY`, `MAX_WHEEL_DELTA_PX`, `classifyHysteresisBand`, `classifyPointerRegion`, `computePayloadSampleCount`, `computeTracesSampleCount`, `evaluateHysteresisTarget`, `normalizeWheelDeltaPx`, `resolveHysteresisConfig`, `resolveWheelAxisMask`)
-
-#### Scenario: Declarations, CJS declarations, and declaration maps are emitted for ./controller with all 30 public types
-- **GIVEN**: the build output for `./controller`
-- **WHEN**: `packages/renderers/dist/controller/` is listed and `packages/renderers/dist/controller/index.d.ts` is inspected by `packages/renderers/test/node/engine-controller-build.test.ts`
-- **THEN**: `dist/controller/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, and `index.d.ts` exports `SpectrumEngineController`, `ViewportInteractionController`, `WebGL2ContextLostEvent`, and `WebGL2ContextRestoredEvent` along with all 30 public types
-
-#### Scenario: The root @trace-kit/renderers bundle excludes the controllers and WebGL2 backend
-- **GIVEN**: the built root entry files `packages/renderers/dist/index.js` and `packages/renderers/dist/index.cjs`
-- **WHEN**: they are searched for `createSpectrumEngineController`, `createViewportInteractionController`, `WebGL2FigureRenderer`, `getContext("webgl2"`, `floatBitsToUint`, and `exportToSvg`
-- **THEN**: there is no match in either file
-
-#### Scenario: The ./controller subpath entry points are declared in package.json
-- **GIVEN**: `packages/renderers/package.json`
-- **WHEN**: `exports["./controller"]` is inspected
-- **THEN**: it declares `types: "./dist/controller/index.d.ts"`, `import: "./dist/controller/index.js"`, and `require: "./dist/controller/index.cjs"`
+#### Scenario: The `./controller` subpath declares nested per-condition exports and preserves all 23 runtime exports and 31 public types
+- **GIVEN**: `packages/renderers/package.json` and the built `@trace-kit/renderers` package
+- **WHEN**: `packages/renderers/test/node/engine-controller-build.test.ts` inspects `exports["./controller"]`, `dist/controller/`, and resolves `@trace-kit/renderers/controller` under ESM and CJS
+- **THEN**: `exports["./controller"]` equals `{ import: { types: "./dist/controller/index.d.ts", default: "./dist/controller/index.js" }, require: { types: "./dist/controller/index.d.cts", default: "./dist/controller/index.cjs" } }`, `dist/controller/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, all `23` concrete runtime exports and `31` public types remain intact, and the root entry excludes controller/WebGL2/SVG code
 
 ### Requirement: The `./controller` Subpath Is Included in the `sideEffects` Audit and Reaches Neither the SVG Exporter Nor the Embedded Font Entry
 `packages/renderers/SIDE-EFFECTS.md` MUST list every file under `packages/renderers/src/controller/` (`controller/index.ts`, `controller/types.ts`, `controller/hysteresis.ts`, `controller/engine-controller.ts`, `controller/interaction-types.ts`, `controller/input-normalizer.ts`, `controller/box-zoom-overlay.ts`, `controller/invalidation-scheduler.ts`, `controller/viewport-interaction-controller.ts`) and state that none performs a top-level side effect (`| none |`: no import-time DOM creation, context acquisition, listener/observer registration, or global mutation). The built `./controller` ESM/CJS outputs (`dist/controller/index.js`, `dist/controller/index.cjs`) and their reachable chunks MUST NOT import or inline the `./svg` exporter (`exportToSvg` or `svg/index`) or the `./font` entry (embedded base64 WOFF2 font data URL), and the built `./webgl2` output and its chunks MUST continue not to reach `exportToSvg` or `./font`.
@@ -234,19 +184,19 @@ The root `"."` entry of `@trace-kit/renderers` MUST NOT include `createSpectrumE
 - **THEN**: there is no match in any file
 
 ### Requirement: `@trace-kit/vue` Dual ESM/CJS Build, Declarations, and `exports` Map
-`packages/vue/package.json` MUST declare `"name": "@trace-kit/vue"`, `"type": "module"`, `"sideEffects": false`, `"peerDependencies": { "vue": "^3.4.0" }`, `"build": "tsup && tsc -p tsconfig.dts.json"`, and `exports["."]` with exact `types` (`"./dist/index.d.ts"`), `import` (`"./dist/index.js"`), and `require` (`"./dist/index.cjs"`) conditions. `packages/vue/tsup.config.ts` MUST build `src/index.ts` emitting dual ESM (`dist/index.js`), CJS (`dist/index.cjs`), TypeScript declarations (`dist/index.d.ts`, `dist/index.d.cts`), sourcemaps, and post-build declaration maps (`dist/index.d.ts.map` emitted by `tsc -p tsconfig.dts.json`), without declaring a `target` override that contradicts `tsconfig.base.json`'s `ES2022` target.
+`packages/vue/package.json` MUST declare `"name": "@trace-kit/vue"`, `"type": "module"`, `"sideEffects": false`, `"peerDependencies": { "vue": "^3.4.0" }`, `"build": "tsup && tsc -p tsconfig.dts.json"`, and nested per-condition `exports["."]`:
+```json
+{
+  "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+  "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+}
+```
+while retaining top-level `main`, `module`, and `types`. `packages/vue/tsup.config.ts` MUST build `src/index.ts` emitting dual ESM (`dist/index.js`), CJS (`dist/index.cjs`), TypeScript declarations (`dist/index.d.ts`, `dist/index.d.cts`), sourcemaps, and post-build declaration maps (`dist/index.d.ts.map`) without declaring a `target` override. `@trace-kit/vue` MUST resolve cleanly under ESM and CJS exposing exact sorted runtime keys `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`. `packages/vue/test/node/vue-build.test.ts` MUST assert the nested per-condition `exports["."]` shape.
 
-The `@trace-kit/vue` entry MUST resolve cleanly under both ESM (`import('@trace-kit/vue')`) and CJS (`require('@trace-kit/vue')`) in Node and expose the exact sorted runtime export set `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`.
-
-#### Scenario: `@trace-kit/vue` resolves under both ESM and CJS with exact runtime exports
-- **GIVEN**: the built `@trace-kit/vue` package (`pnpm exec turbo run build --filter=@trace-kit/vue`)
-- **WHEN**: `packages/vue/test/node/vue-build.test.ts` evaluates both `import("@trace-kit/vue")` and `require("@trace-kit/vue")` in Node
-- **THEN**: both resolve cleanly and expose the exact sorted runtime export list `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`
-
-#### Scenario: Built dist/ contains ESM, CJS, .d.ts, .d.cts, .d.ts.map, and sourcemaps with valid exports map
+#### Scenario: `@trace-kit/vue` declares nested per-condition exports and passes build surface checks
 - **GIVEN**: `packages/vue/dist/` and `packages/vue/package.json` after building `@trace-kit/vue`
-- **WHEN**: `packages/vue/test/node/vue-build.test.ts` inspects `packages/vue/dist/` and `packages/vue/package.json`
-- **THEN**: `dist/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, `index.d.ts.map`, `index.js.map`, and `index.cjs.map`; `exports["."]` has exact `types`, `import`, and `require` paths; `"sideEffects"` is `false`; `"peerDependencies"` declares `"vue": "^3.4.0"`; and `packages/vue/tsup.config.ts` declares no `target` override
+- **WHEN**: `packages/vue/test/node/vue-build.test.ts` runs
+- **THEN**: `exports["."]` equals `{ import: { types: "./dist/index.d.ts", default: "./dist/index.js" }, require: { types: "./dist/index.d.cts", default: "./dist/index.cjs" } }`, all `dist/` artifacts exist, both ESM and CJS expose `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`, and `tsup.config.ts` declares no `target` override
 
 ### Requirement: `@trace-kit/vue` Externalizes Vue and Workspace Packages With Zero SVG/Font Reachability
 `packages/vue/tsup.config.ts` MUST externalize `vue`, `@trace-kit/core`, `@trace-kit/renderers`, and `@trace-kit/renderers/controller` so neither Vue's runtime nor TraceKit renderer implementations are bundled into `packages/vue/dist/`. `@trace-kit/vue` MUST consume `@trace-kit/renderers/controller` for runtime controller factories and type-only imports from `@trace-kit/core` and `@trace-kit/renderers`, and MUST NEVER import or pull `@trace-kit/renderers/svg` or `@trace-kit/renderers/font` (`0` bytes of SVG exporter or embedded base64 WOFF2 font reachable).
@@ -283,9 +233,48 @@ Implementing `vue-adapter` MUST NOT modify `packages/core/src/**`, `packages/cor
 - **THEN**: none of `packages/core/package.json`, `packages/renderers/package.json`, or `apps/playground/package.json` lists `vue` in any dependency field, and zero files under `packages/core/src/**`, `packages/renderers/**`, or `apps/playground/**` are modified
 
 ### Requirement: @trace-kit/react Dual ESM/CJS Build and Declaration Surface
-`packages/react` (`@trace-kit/react`) MUST build dual ESM (`dist/index.js`), CJS (`dist/index.cjs`), `.d.ts` (`dist/index.d.ts`), and `.d.ts.map` (`dist/index.d.ts.map`) artifacts via `tsup && tsc -p tsconfig.dts.json`, declare `"sideEffects": false`, externalize `react` and all `@trace-kit/*` workspace packages, and export the exact sorted 3-symbol runtime set `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`.
+`packages/react` (`@trace-kit/react`) MUST build dual ESM (`dist/index.js`), CJS (`dist/index.cjs`), `.d.ts` (`dist/index.d.ts`), `.d.cts` (`dist/index.d.cts`), `.d.ts.map` (`dist/index.d.ts.map`), and sourcemaps via `tsup && tsc -p tsconfig.dts.json`, declare `"sideEffects": false`, declare nested per-condition `exports["."]`:
+```json
+{
+  "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+  "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+}
+```
+emit the React Server Components `"use client";` directive at byte `0` of both `packages/react/dist/index.js` and `packages/react/dist/index.cjs` (via `banner: { js: '"use client";' }` in `packages/react/tsup.config.ts`, before any `import`, `"use strict"`, or CommonJS helper prologue) while preserving `/*#__PURE__*/ forwardRef` tree-shakeability, externalize `react` and all `@trace-kit/*` workspace packages, and export the exact sorted 3-symbol runtime set `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`. `packages/react/test/node/react-build.test.ts` MUST assert both the nested per-condition `exports["."]` shape and the leading `"use client"` directive in `dist/index.js` and `dist/index.cjs`.
 
-#### Scenario: ESM and CJS Node resolution exposes exact 3-symbol export set with externalized react
-- **GIVEN**: A built `packages/react/dist/` output
-- **WHEN**: Imported via Node ESM (`import`) and CJS (`require`) and inspected statically
-- **THEN**: Both entrypoints expose exact sorted keys `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`, and `dist/index.js` / `dist/index.cjs` contain zero bundled React runtime code
+#### Scenario: `@trace-kit/react` emits leading `"use client"`, nested exports, preserved `/*#__PURE__*/`, and exact 3-symbol export set
+- **GIVEN**: built `packages/react/dist/` artifacts and `packages/react/package.json`
+- **WHEN**: `packages/react/test/node/react-build.test.ts` inspects `package.json`, `dist/index.js`, `dist/index.cjs`, and imports both via Node ESM and CJS
+- **THEN**: `exports["."]` equals `{ import: { types: "./dist/index.d.ts", default: "./dist/index.js" }, require: { types: "./dist/index.d.cts", default: "./dist/index.cjs" } }`, both `dist/index.js` and `dist/index.cjs` start with `"use client"` before any import or CJS helper, `/*#__PURE__*/` remains attached to `forwardRef`, React runtime internals remain externalized, and both ESM and CJS expose exact sorted keys `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`
+
+### Requirement: Strict Tarball `files` Whitelists, Package Licenses, and SIL OFL 1.1 Preservation
+Every publishable package (`packages/core`, `packages/renderers`, `packages/vue`, `packages/react`) MUST commit an MIT `LICENSE` file in its package root (`packages/*/LICENSE`) and declare the uniform `"files": ["dist", "LICENSE"]` whitelist in its `package.json`. In `@trace-kit/renderers`, `packages/renderers/tsup.config.ts` MUST copy `src/font/LICENSE-Inter.txt` to `dist/font/LICENSE-Inter.txt` (via `onSuccess`) so the packed tarball preserves SIL OFL 1.1 attribution for the embedded Inter font subset while shipping zero `src/` files.
+Packing any of the four packages via `pnpm pack` MUST exclude `src/**`, `test/`, `bench/`, `__screenshots__/`, `tsconfig*.json`, and `tsup.config.ts`.
+
+#### Scenario: Packing all four publishable packages yields lean, license-compliant tarballs
+- **GIVEN**: `packages/{core,renderers,vue,react}/package.json` with uniform `"files": ["dist", "LICENSE"]` whitelists, committed `packages/*/LICENSE` files, and `@trace-kit/renderers` copying `src/font/LICENSE-Inter.txt` to `dist/font/LICENSE-Inter.txt`
+- **WHEN**: `pnpm pack` runs on each package
+- **THEN**: every tarball includes `package/package.json`, `package/LICENSE`, and `package/dist/**`; `@trace-kit/renderers` includes `package/dist/font/LICENSE-Inter.txt`; and zero `src/**`, `test/`, `bench/`, `__screenshots__/`, `tsconfig*.json`, or `tsup.config.ts` files are packed
+
+### Requirement: Standardized Public npm Publish Metadata and Changesets Public Access
+All four publishable `packages/*/package.json` files MUST declare standardized public npm registry metadata:
+- `"publishConfig": { "access": "public" }`
+- `"license": "MIT"`
+- `"author": "Nelo Martinez"`
+- `"repository": { "type": "git", "url": "git+https://github.com/nelomr/trace-kit.git", "directory": "packages/<pkg>" }`
+- `"homepage"` and `"bugs"` pointing to `https://github.com/nelomr/trace-kit`
+- non-empty package-relevant `"keywords"`
+Published `packages/*/package.json` files MUST NOT copy root `"engines": { "node": ">=24" }`, because emitted package artifacts target `ES2022` for Node >= 20 and modern browsers. `.changeset/config.json` MUST set `"access": "public"` so scoped `@trace-kit/*` releases publish publicly.
+
+#### Scenario: All four packages and Changesets config declare public npm metadata without over-restricting consumer Node engines
+- **GIVEN**: `.changeset/config.json` and `packages/{core,renderers,vue,react}/package.json`
+- **WHEN**: `scripts/verify-package-exports.mjs` inspects all five JSON manifests
+- **THEN**: `.changeset/config.json` has `"access": "public"`, all four package manifests declare `publishConfig.access === "public"`, `repository.directory`, `homepage`, `bugs`, `author`, `keywords`, and `license: "MIT"`, and none declares `engines.node` matching `>=24`
+
+### Requirement: Zero Bare ESM Chunk Imports in `@trace-kit/renderers` Build Outputs
+`packages/renderers/tsup.config.ts` MUST set `splitting: false` so that built ESM files under `packages/renderers/dist/` contain zero bare side-effect-only relative chunk imports (`import "../chunk-*.js";` or `import "./chunk-*.js";`) and produce zero `[ignored-bare-import]` warnings when consumed by `esbuild` under `"sideEffects": false`.
+
+#### Scenario: Built `@trace-kit/renderers` ESM outputs emit zero bare chunk imports and zero downstream esbuild warnings
+- **GIVEN**: `packages/renderers/dist/` after running `pnpm --filter @trace-kit/renderers build`
+- **WHEN**: all built `.js` files under `packages/renderers/dist/` are scanned for bare relative chunk import statements (`/^import\s+["']\.{1,2}\/chunk-[^"']+["'];?/m`) AND `scripts/verify-treeshaking.mjs` bundles `@trace-kit/renderers/webgl2`, `@trace-kit/renderers/controller`, `@trace-kit/vue`, and `@trace-kit/react`
+- **THEN**: zero bare chunk imports appear in `packages/renderers/dist/**/*.js` and `esbuild` emits `0` warnings across every consumer bundle

@@ -668,7 +668,17 @@ changes:
     prerequisites: 
       - vue-adapter
       - react-adapter
-    capabilities: not_yet_specified
+    capabilities:
+      - name: ci-quality-gate
+        deltas: [ADDED, MODIFIED]
+      - name: package-build-pipeline
+        deltas: [ADDED, MODIFIED]
+      - name: package-exports-verification
+        deltas: [ADDED]
+      - name: treeshaking-bundle-gate
+        deltas: [ADDED]
+      - name: workspace-toolchain
+        deltas: [ADDED, MODIFIED]
 
   - order: 13
     name: crosshair-sync-bus

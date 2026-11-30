@@ -11,11 +11,22 @@ const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
 const repoRoot = path.resolve(packageRoot, "../..");
 const dist = (...parts: string[]) => path.join(packageRoot, "dist", ...parts);
 
+interface ConditionalExportEntry {
+  readonly import: {
+    readonly types: string;
+    readonly default: string;
+  };
+  readonly require: {
+    readonly types: string;
+    readonly default: string;
+  };
+}
+
 interface PackageManifest {
   readonly name: string;
   readonly type?: string;
   readonly sideEffects?: boolean;
-  readonly exports?: Record<string, Record<string, string>>;
+  readonly exports?: Record<string, ConditionalExportEntry>;
   readonly dependencies?: Record<string, string>;
   readonly devDependencies?: Record<string, string>;
   readonly peerDependencies?: Record<string, string>;
@@ -76,11 +87,19 @@ describe("@trace-kit/vue build surface, packaging, and static audits (node)", ()
     expect(pkg.name).toBe("@trace-kit/vue");
     expect(pkg.type).toBe("module");
     expect(pkg.sideEffects).toBe(false);
-    expect(pkg.exports?.["."]).toEqual({
-      types: "./dist/index.d.ts",
-      import: "./dist/index.js",
-      require: "./dist/index.cjs",
+    const rootExport = pkg.exports?.["."];
+    expect(rootExport).toEqual({
+      import: {
+        types: "./dist/index.d.ts",
+        default: "./dist/index.js",
+      },
+      require: {
+        types: "./dist/index.d.cts",
+        default: "./dist/index.cjs",
+      },
     });
+    expect(Object.keys(rootExport?.import ?? {})).toEqual(["types", "default"]);
+    expect(Object.keys(rootExport?.require ?? {})).toEqual(["types", "default"]);
     expect(pkg.peerDependencies?.["vue"]).toBe("^3.4.0");
     expect(pkg.devDependencies?.["vue"]).toBe("catalog:");
 

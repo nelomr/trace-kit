@@ -3,7 +3,8 @@
 > Changes: `workspace-test-harness-bootstrap` (initial), `playground-shell` (`apps/playground`
 > added to the build/typecheck/lint pipeline gate), `browser-visual-regression-harness` (added
 > Playwright browser cache/install, visual test anti-vacuity guard, and deprecation-warning
-> prohibition).
+> prohibition), `package-exports-and-treeshaking-gates` (added blocking `verify:exports` and
+> `verify:treeshaking` CI steps and extended the `DEP0169`-only deprecation scan to cover both).
 
 ## ADDED Requirements
 
@@ -131,14 +132,19 @@ is introduced silently.
 
 ### Requirement: No Repository Command Emits a Deprecation Warning Caused by Repository Code
 Running any of the repository's declared verification commands — `pnpm exec turbo run typecheck`,
-`pnpm exec turbo run lint`, `pnpm run test` and `pnpm exec turbo run build` — MUST NOT emit a
-Node runtime deprecation warning (`[DEP####]  DeprecationWarning`) that is attributable to code
-in this repository. Warnings originating in a third-party tool rather than in repository code are
-outside this requirement and MUST NOT be worked around by suppressing warnings globally: in
-particular `DEP0169` (`url.parse()`), emitted by pnpm 9.15.4 during `pnpm install`, is explicitly
-excluded. Suppressing warnings — via `NODE_OPTIONS=--no-deprecation`, `--no-warnings`, a
-`process.removeAllListeners("warning")` call, or stream filtering — MUST NOT be used to satisfy
-this requirement.
+`pnpm exec turbo run lint`, `pnpm run test`, `pnpm exec turbo run build`, `pnpm run verify:exports`,
+and `pnpm run verify:treeshaking` — MUST NOT emit a Node runtime deprecation warning
+(`[DEP####] DeprecationWarning`) that is attributable to code in this repository. Warnings
+originating in a third-party tool rather than in repository code remain outside this requirement
+and MUST NOT be worked around by suppressing warnings globally: `DEP0169` (`url.parse()`), emitted
+by pnpm 9.15.4, remains the sole allowlisted code. Suppressing warnings — via
+`NODE_OPTIONS=--no-deprecation`, `--no-warnings`, `process.removeAllListeners("warning")`, or
+stream filtering — MUST NOT be used to satisfy this requirement.
+
+#### Scenario: All declared CI verification commands including `verify:exports` and `verify:treeshaking` emit zero unexpected Node deprecation warnings
+- **GIVEN**: `.github/workflows/ci.yml` running on Node 24 with `ALLOWLIST="DEP0169"`
+- **WHEN**: the `No unexpected deprecation warnings` step executes `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm run test`, `pnpm exec turbo run build`, `pnpm run verify:exports`, and `pnpm run verify:treeshaking`
+- **THEN**: zero `[DEP####]` codes outside `DEP0169` appear in the combined output of any command, and none of `package.json`, `scripts/`, `turbo.json`, `vitest.config.ts`, or `.github/workflows/ci.yml` uses `--no-deprecation`, `--no-warnings`, or `removeAllListeners("warning")`
 
 #### Scenario: `pnpm run test` emits no DEP0152 warning
 - **GIVEN**: the repository after this change, on Node 24
@@ -172,3 +178,16 @@ this requirement.
 - **WHEN**: the CI job runs
 - **THEN**: the job is not failed by that warning — the requirement is scoped to warnings
   attributable to repository code, and `DEP0169` is not one
+
+### Requirement: Blocking Non-Vacuous Packaging Exports and Tree-Shaking Gates in CI
+`.github/workflows/ci.yml` MUST execute both `pnpm run verify:exports` and `pnpm run verify:treeshaking` as required, blocking quality-gate steps after workspace build and unit tests (neither step MAY set `continue-on-error: true`). Both steps MUST produce machine-verifiable non-empty execution summaries (`4` packed publishable packages and `11` verified entrypoints for `verify:exports`; `11` bundled consumer slices for `verify:treeshaking`) and exit non-zero on any failure or zero-item run, so neither gate can report a vacuous green in CI.
+
+#### Scenario: CI workflow declares blocking `verify:exports` and `verify:treeshaking` steps post-build
+- **GIVEN**: `.github/workflows/ci.yml` after Step 12 lands
+- **WHEN**: the `quality` job steps are inspected in order
+- **THEN**: `pnpm run verify:exports` and `pnpm run verify:treeshaking` both appear after workspace build/test steps, neither sets `continue-on-error: true`, and both are included in the deprecation-warning gate
+
+#### Scenario: Both CI gates fail the job on real packaging or tree-shaking regressions and pass cleanly on healthy artifacts
+- **GIVEN**: built workspace packages on `ubuntu-latest` with Node 24
+- **WHEN**: `pnpm run verify:exports` and `pnpm run verify:treeshaking` execute in CI
+- **THEN**: `verify:exports` verifies all `4` packed tarballs and `11` entrypoints (`publint --strict`, `attw` `node16` profile, tarball hygiene, metadata, and ESM/CJS/`tsc`/SSR consumer smoke) and exits `0`; `verify:treeshaking` verifies all `11` `esbuild` slices with `0` warnings and all gzipped sizes within ceilings and exits `0`; and any non-zero exit from either step fails the CI `quality` job

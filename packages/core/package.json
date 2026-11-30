@@ -10,19 +10,34 @@
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./worker": {
-      "types": "./dist/worker.d.ts",
-      "import": "./dist/worker.js",
-      "require": "./dist/worker.cjs"
+      "import": {
+        "types": "./dist/worker.d.ts",
+        "default": "./dist/worker.js"
+      },
+      "require": {
+        "types": "./dist/worker.d.cts",
+        "default": "./dist/worker.cjs"
+      }
     },
     "./node": {
-      "types": "./dist/node/index.d.ts",
-      "import": "./dist/node/index.js",
-      "require": "./dist/node/index.cjs"
+      "import": {
+        "types": "./dist/node/index.d.ts",
+        "default": "./dist/node/index.js"
+      },
+      "require": {
+        "types": "./dist/node/index.d.cts",
+        "default": "./dist/node/index.cjs"
+      }
     }
   },
   "scripts": {
@@ -47,5 +62,33 @@
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"
+  },
+  "author": "Nelo Martinez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelomr/trace-kit.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/nelomr/trace-kit#readme",
+  "bugs": {
+    "url": "https://github.com/nelomr/trace-kit/issues"
+  },
+  "keywords": [
+    "trace-kit",
+    "telemetry",
+    "dsp",
+    "decimation",
+    "lttb",
+    "spectrum",
+    "scientific",
+    "typed-arrays",
+    "worker"
+  ],
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

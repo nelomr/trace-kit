@@ -145,6 +145,12 @@ jobs:
           path: packages/renderers/test/visual/__screenshots__/__diffs__/
           if-no-files-found: ignore
 
+      - name: Verify package exports, tarballs, publint, attw, and consumer smoke
+        run: pnpm run verify:exports
+
+      - name: Verify ESM tree-shaking, zero warnings, and byte budgets
+        run: pnpm run verify:treeshaking
+
       - name: Dependency freshness (documentation only, not a blocking gate)
         run: |
           echo "Freshness is enforced manually, not by CI. Before updating a dependency, run:"
@@ -160,7 +166,9 @@ jobs:
             "pnpm exec turbo run typecheck" \
             "pnpm exec turbo run lint" \
             "pnpm run test" \
-            "pnpm exec turbo run build"; do
+            "pnpm exec turbo run build" \
+            "pnpm run verify:exports" \
+            "pnpm run verify:treeshaking"; do
             echo "::group::$CMD"
             OUTPUT="$($CMD 2>&1)" || true
             echo "$OUTPUT"

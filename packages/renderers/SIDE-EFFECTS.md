@@ -2,7 +2,8 @@
 
 `package.json` declares `"sideEffects": false`, which lets a bundler drop any import whose exports
 go unused. That is only true while no module runs code at import time. This note records the audit
-for the modules added with the SVG exporter, the shared layout and the shared rules.
+for every `.ts` file under `src/`; `test/node/side-effects-audit.test.ts` fails if a file is
+missing from, or stale in, the tables below, or if any row is not `none`.
 
 Rule applied to every file below: **no top-level side effect**. A file may contain only `import`
 and `export` statements, `const` declarations of literals, regular expressions and frozen local
@@ -89,6 +90,61 @@ global, acquires a rendering context, or registers an observer at import time.
 | `rules/decimation.ts` | a frozen selection literal, functions | none |
 | `rules/guard-band.ts` | one numeric `const` | none |
 | `rules/trace-style.ts` | a frozen empty dash array, one function | none |
+
+## `src/` root
+
+Canvas2D-facing public surface re-exported from the root entry. The root entry never reaches the
+WebGL2, controller, SVG or font-data modules.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `index.ts` | re-exports | none |
+| `figure-renderer.ts` | one type alias, one interface | none |
+| `style.ts` | type declarations, frozen style, axis-layout and palette literals | none |
+| `surface.ts` | type declarations, one function | none |
+
+## `src/canvas2d/`
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `canvas2d/axes.ts` | re-exports, functions | none |
+| `canvas2d/canvas2d-renderer.ts` | numeric constants, an empty dash array literal, a decimation selection literal, type declarations, one class | none |
+
+## `src/path/`
+
+Allocation-free path builders shared by the Canvas2D renderer; covered by the allocation-free lint
+block.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `path/build-trace-path.ts` | one function | none |
+| `path/guarded-projection.ts` | functions | none |
+| `path/isolated-markers.ts` | one interface, functions | none |
+| `path/polyline-sink.ts` | one interface | none |
+
+## `src/font/`
+
+Shipped only through the `@trace-kit/renderers/font` subpath, except `font/family.ts`, whose plain
+string constant is re-exported from the root entry. `font/index.ts` holds one module-private `let`
+that is declared uninitialised: it is only assigned inside `ensureDefaultFont()` when a caller
+invokes it, never at import time.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `font/family.ts` | one string constant | none |
+| `font/index.ts` | re-exports, one frozen two-field literal, one uninitialised module-private `let`, one async function | none |
+| `font/tracekit-inter.woff2.ts` | one base64 `data:font/woff2` URL string constant | none |
+
+## `src/fixtures/`
+
+Shipped only through the `@trace-kit/renderers/fixtures` subpath. `fixtures/scenarios.ts` builds its
+scenario payloads at import time, but that construction is deterministic, pure in-memory
+`TypedArray` allocation from fixed seeds and literals: it performs no I/O, reads no environment,
+touches no DOM or other global and registers nothing, so an unused import can still be dropped.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `fixtures/scenarios.ts` | type declarations, numeric constants, pure payload-builder functions, deterministic in-memory `TypedArray` payload and frozen fixture-list literals | none |
 
 ## Font data
 

@@ -1,3 +1,4 @@
+import { copyFileSync, mkdirSync } from "node:fs";
 import { defineConfig } from "tsup";
 
 // Dual ESM + CJS build mirroring `packages/core/tsup.config.ts`. `test/` sits outside `src/`,
@@ -39,4 +40,14 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   outDir: "dist",
+  // Each entry is emitted self-contained. ESM code splitting would otherwise leave bare
+  // `import "../chunk-*.js";` side-effect statements in the subpath entries, which downstream
+  // bundlers report as `[ignored-bare-import]` and which contradict `"sideEffects": false`.
+  splitting: false,
+  // Ship the SIL OFL 1.1 text next to `dist/font/index.{js,cjs}` so the tarball carries it
+  // without any `src/` files; `src/font/LICENSE-Inter.txt` stays the single source of truth.
+  onSuccess: () => {
+    mkdirSync("dist/font", { recursive: true });
+    copyFileSync("src/font/LICENSE-Inter.txt", "dist/font/LICENSE-Inter.txt");
+  },
 });

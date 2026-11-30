@@ -17,4 +17,6 @@ export default defineConfig({
   sourcemap: true,
   clean: true,
   outDir: "dist",
+  // RSC: keep the directive at byte 0 of both ESM and CJS entries.
+  banner: { js: '"use client";' },
 });

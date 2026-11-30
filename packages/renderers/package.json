@@ -4,41 +4,99 @@
   "description": "Headless Canvas2D/WebGL2 figure renderers for trace-kit",
   "type": "module",
   "license": "MIT",
+  "author": "Nelo Martinez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelomr/trace-kit.git",
+    "directory": "packages/renderers"
+  },
+  "homepage": "https://github.com/nelomr/trace-kit#readme",
+  "bugs": {
+    "url": "https://github.com/nelomr/trace-kit/issues"
+  },
+  "keywords": [
+    "trace-kit",
+    "canvas2d",
+    "webgl2",
+    "svg",
+    "spectrum",
+    "telemetry",
+    "scientific",
+    "headless",
+    "chart"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": false,
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./font": {
-      "types": "./dist/font/index.d.ts",
-      "import": "./dist/font/index.js",
-      "require": "./dist/font/index.cjs"
+      "import": {
+        "types": "./dist/font/index.d.ts",
+        "default": "./dist/font/index.js"
+      },
+      "require": {
+        "types": "./dist/font/index.d.cts",
+        "default": "./dist/font/index.cjs"
+      }
     },
     "./svg": {
-      "types": "./dist/svg/index.d.ts",
-      "import": "./dist/svg/index.js",
-      "require": "./dist/svg/index.cjs"
+      "import": {
+        "types": "./dist/svg/index.d.ts",
+        "default": "./dist/svg/index.js"
+      },
+      "require": {
+        "types": "./dist/svg/index.d.cts",
+        "default": "./dist/svg/index.cjs"
+      }
     },
     "./webgl2": {
-      "types": "./dist/webgl2/index.d.ts",
-      "import": "./dist/webgl2/index.js",
-      "require": "./dist/webgl2/index.cjs"
+      "import": {
+        "types": "./dist/webgl2/index.d.ts",
+        "default": "./dist/webgl2/index.js"
+      },
+      "require": {
+        "types": "./dist/webgl2/index.d.cts",
+        "default": "./dist/webgl2/index.cjs"
+      }
     },
     "./controller": {
-      "types": "./dist/controller/index.d.ts",
-      "import": "./dist/controller/index.js",
-      "require": "./dist/controller/index.cjs"
+      "import": {
+        "types": "./dist/controller/index.d.ts",
+        "default": "./dist/controller/index.js"
+      },
+      "require": {
+        "types": "./dist/controller/index.d.cts",
+        "default": "./dist/controller/index.cjs"
+      }
     },
     "./fixtures": {
-      "types": "./dist/fixtures/scenarios.d.ts",
-      "import": "./dist/fixtures/scenarios.js",
-      "require": "./dist/fixtures/scenarios.cjs"
+      "import": {
+        "types": "./dist/fixtures/scenarios.d.ts",
+        "default": "./dist/fixtures/scenarios.js"
+      },
+      "require": {
+        "types": "./dist/fixtures/scenarios.d.cts",
+        "default": "./dist/fixtures/scenarios.cjs"
+      }
     }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup && tsc -p tsconfig.svg-dts.json",
