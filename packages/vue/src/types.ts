@@ -54,6 +54,41 @@ export type TraceViewportInteractionOptions = Omit<
   | "onGestureStateChange"
 >;
 
+/** Configuration options for the visually hidden accessibility layer and focus-scoped keyboard controls. */
+export interface SpectrumA11yOptions {
+  /** Accessible label for `[data-trace-kit-viewer]`. Default: `"Spectrum chart"`. */
+  readonly label?: string | undefined;
+  /** Spoken role description for `[data-trace-kit-viewer]`. Default: `"interactive spectrum chart"`. */
+  readonly roleDescription?: string | undefined;
+  /**
+   * Explicit ID for `[data-trace-kit-a11y-summary]` linked via `aria-describedby`.
+   * When omitted and `<TraceSpectrumViewer id="...">` is provided, deterministically
+   * derives `${id}-a11y-summary`. When neither is provided, `aria-describedby` is omitted.
+   */
+  readonly descriptionId?: string | undefined;
+  /** Optional X column header prefix (e.g. `"Wavelength"` -> `"Wavelength (nm)"`). Default: `"X"`. */
+  readonly xLabel?: string | undefined;
+  /** Optional Y column header prefix (e.g. `"Power"` -> `"Power (dBm)"`). Default: `"Y"`. */
+  readonly yLabel?: string | undefined;
+  /** Maximum projected rows across all traces (clamped to `[2, 256]`). Default: `32`. */
+  readonly maxRows?: number | undefined;
+  /** Explicit decimal places for X values (`0..6`). Auto-derived when omitted. */
+  readonly xPrecision?: number | undefined;
+  /** Explicit decimal places for Y values (`0..6`). Auto-derived when omitted. */
+  readonly yPrecision?: number | undefined;
+  /** Trailing settle debounce in milliseconds for live & table updates. Default: `300`. */
+  readonly debounceMs?: number | undefined;
+  /** Emit polite `aria-live` updates on settled viewport/engine/context changes. Default: `true`. */
+  readonly liveAnnouncements?: boolean | undefined;
+  /** Render the visually hidden semantic `<table>`. Default: `true`. */
+  readonly includeTable?: boolean | undefined;
+  /** Enable focus-scoped keyboard controls when `interactive` is true. Default: `true`. */
+  readonly keyboard?: boolean | undefined;
+  /** Injectable timer seams for deterministic testing. */
+  readonly setTimeout?: ((callback: () => void, ms: number) => number) | undefined;
+  readonly clearTimeout?: ((handle: number) => void) | undefined;
+}
+
 /** Payload emitted by `onReady` / `ready` once the controller attaches to a host element. */
 export interface SpectrumEngineReadyEvent {
   readonly controller: SpectrumEngineController;
@@ -90,6 +125,12 @@ export interface UseSpectrumEngineOptions {
   readonly initialHeight?: number;
   readonly initialDpr?: number;
   readonly interactionOptions?: TraceViewportInteractionOptions;
+  /**
+   * Optional EventTarget receiving focus-scoped keyboard navigation events.
+   * Resolved strictly post-mount inside `onMounted`. Defaults to `controller.container`
+   * when omitted; pass `null` to skip keyboard listener attachment.
+   */
+  readonly keyboardTarget?: MaybeRefOrGetter<EventTarget | null | undefined>;
   readonly platform?: SpectrumEnginePlatformOptions;
 
   // Event callbacks
@@ -136,6 +177,8 @@ export interface SpectrumEngineHandle {
 export type UseSpectrumEngineReturn = SpectrumEngineHandle;
 
 export interface TraceSpectrumViewerProps {
+  readonly id?: string | undefined;
+  readonly a11y?: boolean | SpectrumA11yOptions | undefined;
   readonly data?: SpectrumDataPayload | null | undefined;
   /**
    * Multi-trace collection. Updating `:traces` without changing `:domain` lets

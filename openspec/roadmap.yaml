@@ -634,7 +634,29 @@ changes:
     prerequisites: 
       - vue-adapter
       - react-adapter
-    capabilities: not_yet_specified
+    capabilities:
+      - name: a11y-tabular-projection
+        deltas: [ADDED]
+      - name: aria-canvas-semantics
+        deltas: [ADDED]
+      - name: keyboard-viewport-control
+        deltas: [ADDED]
+      - name: playground-app
+        deltas: [ADDED]
+      - name: pointer-input-normalization
+        deltas: [ADDED, MODIFIED]
+      - name: react-sandbox-app
+        deltas: [ADDED]
+      - name: react-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: visually-hidden-table
+        deltas: [ADDED]
+      - name: vue-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: vue-ssr-and-lifecycle
+        deltas: [MODIFIED]
+      - name: workspace-toolchain
+        deltas: [ADDED]
     # Intended capability surface:
     #   a11y-tabular-projection  ADDED — DOM-free: decimated samples -> labelled rows, in core
     #   aria-canvas-semantics    ADDED — role/img, aria-label, live summary of the current domain

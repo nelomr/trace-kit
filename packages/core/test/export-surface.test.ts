@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import * as coreExports from "../src/index.js";
 import type {
+  A11yDomainWindow,
+  A11yLiveStatus,
+  A11yRowKind,
+  A11yTableOptions,
+  A11yTableProjection,
+  A11yTableRow,
+  A11yTableSource,
+  A11yTableSummary,
+  A11yTraceSummary,
   AxisMask,
   BinaryArrayExport,
   CsvExportOptions,
@@ -65,6 +74,15 @@ export type PublicExportTypes = [
   WindowDecimationAcceptedCallback,
   WindowDecimationAdapterOptions,
   WindowDecimationAdapter,
+  A11yTableSource,
+  A11yDomainWindow,
+  A11yRowKind,
+  A11yTableOptions,
+  A11yTableRow,
+  A11yTraceSummary,
+  A11yTableSummary,
+  A11yTableProjection,
+  A11yLiveStatus,
 ];
 
 // The public export surface of `@trace-kit/core` is explicit about what it exports and, just
@@ -161,6 +179,12 @@ describe("export surface", () => {
       "computeBoxZoomDomain",
       "createStreamingInvalidationAdapter",
       "createWindowDecimationAdapter",
+      "DEFAULT_A11Y_MAX_ROWS",
+      "MIN_A11Y_ROWS",
+      "MAX_A11Y_ROWS",
+      "formatA11yNumber",
+      "projectA11yTable",
+      "formatA11yDomainSummary",
     ];
     for (const name of expected) {
       expect(coreExports).toHaveProperty(name);
@@ -217,6 +241,9 @@ describe("export surface", () => {
       "createBufferPool",
       "formatExportNumber",
       "buildNpyHeader",
+      "clampOptionPrecision",
+      "deriveAutoXPrecision",
+      "formatA11yYValue",
     ];
     for (const name of forbidden) {
       expect(coreExports).not.toHaveProperty(name);

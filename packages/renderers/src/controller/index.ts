@@ -8,6 +8,10 @@ export {
   resolveHysteresisConfig,
 } from "./hysteresis.js";
 export {
+  DEFAULT_KEYBOARD_FINE_PAN_FRACTION,
+  DEFAULT_KEYBOARD_PAN_FRACTION,
+  DEFAULT_KEYBOARD_ZOOM_IN_FACTOR,
+  DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR,
   DEFAULT_MIN_BOX_SIZE_CSS,
   DEFAULT_SETTLE_DEBOUNCE_MS,
   DEFAULT_WHEEL_LINE_HEIGHT_PX,
@@ -15,9 +19,12 @@ export {
   DEFAULT_WHEEL_SENSITIVITY,
   MAX_WHEEL_DELTA_PX,
   classifyPointerRegion,
+  isInteractiveKeyboardTarget,
   normalizeWheelDeltaPx,
+  resolveKeyboardViewportAction,
   resolveWheelAxisMask,
 } from "./input-normalizer.js";
+export type { KeyboardViewportAction } from "./input-normalizer.js";
 export { createViewportInteractionController } from "./viewport-interaction-controller.js";
 export type {
   EngineKind,

@@ -215,3 +215,23 @@ export {
   exportNpy,
   NPY_DEFAULT_CHUNK_BYTES,
 } from './export/index.js';
+
+export type {
+  A11yTableSource,
+  A11yDomainWindow,
+  A11yRowKind,
+  A11yTableOptions,
+  A11yTableRow,
+  A11yTraceSummary,
+  A11yTableSummary,
+  A11yTableProjection,
+  A11yLiveStatus,
+} from './a11y/index.js';
+export {
+  DEFAULT_A11Y_MAX_ROWS,
+  MIN_A11Y_ROWS,
+  MAX_A11Y_ROWS,
+  formatA11yNumber,
+  projectA11yTable,
+  formatA11yDomainSummary,
+} from './a11y/index.js';

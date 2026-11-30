@@ -18,15 +18,21 @@ import {
 } from "@trace-kit/core";
 import { BoxZoomOverlay } from "./box-zoom-overlay.js";
 import {
+  DEFAULT_KEYBOARD_FINE_PAN_FRACTION,
+  DEFAULT_KEYBOARD_PAN_FRACTION,
+  DEFAULT_KEYBOARD_ZOOM_IN_FACTOR,
+  DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR,
   DEFAULT_MIN_BOX_SIZE_CSS,
   DEFAULT_SETTLE_DEBOUNCE_MS,
   DEFAULT_WHEEL_SENSITIVITY,
   classifyPointerRegion,
+  isInteractiveKeyboardTarget,
   mapCssToDeviceX,
   mapCssToDeviceY,
   mapDeviceToCssX,
   mapDeviceToCssY,
   normalizeWheelDeltaPx,
+  resolveKeyboardViewportAction,
   resolveWheelAxisMask,
 } from "./input-normalizer.js";
 import type {
@@ -122,6 +128,12 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
   readonly #controller: SpectrumEngineController;
   readonly #container: HTMLElement;
   readonly #escapeTarget: EventTarget;
+  readonly #keyboardTarget: EventTarget | null;
+  readonly #keyboardEnabled: boolean;
+  readonly #keyboardPanFraction: number;
+  readonly #keyboardFinePanFraction: number;
+  readonly #keyboardZoomInFactor: number;
+  readonly #keyboardZoomOutFactor: number;
   readonly #blurTarget: EventTarget | null;
   readonly #wheelAxis: WheelZoomAxis;
   readonly #wheelSensitivity: number;
@@ -155,6 +167,7 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
   #lastRegion: PointerRegion = "outside";
   #gestureLatched = false;
   #escapeAttached = false;
+  #keyboardAttached = false;
   #gestureEpoch = 0;
 
   // Cached container bounding rect scalars (refreshed on pointerdown/wheel/dblclick; NEVER in pointermove).
@@ -695,6 +708,42 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     }
   };
 
+  readonly #onKeyboardTargetKeyDown = (event: Event): void => {
+    if (this.#disposed || !this.#enabled || !this.#keyboardEnabled) return;
+    if (event.defaultPrevented) return;
+    if (!("key" in event)) return;
+    const kbEvent = event as KeyboardEvent;
+    if (kbEvent.ctrlKey || kbEvent.metaKey || kbEvent.altKey) return;
+    if (isInteractiveKeyboardTarget(kbEvent.target, this.#keyboardTarget)) return;
+
+    const action = resolveKeyboardViewportAction(
+      kbEvent.key,
+      kbEvent.shiftKey,
+      this.#keyboardPanFraction,
+      this.#keyboardFinePanFraction,
+      this.#keyboardZoomInFactor,
+      this.#keyboardZoomOutFactor,
+    );
+    if (action === null) return;
+
+    if (action.kind === "cancel") {
+      if (this.#state !== "idle") {
+        kbEvent.preventDefault();
+        this.#abortActiveGesture(true);
+      }
+      return;
+    }
+
+    kbEvent.preventDefault();
+    if (action.kind === "pan") {
+      this.#panByFractionWithReason(action.fractionX, action.fractionY, "keyboard");
+    } else if (action.kind === "zoom") {
+      this.#zoomByFactorWithReason(action.factorX, action.factorY, 0.5, 0.5, "keyboard");
+    } else {
+      this.resetDomain();
+    }
+  };
+
   readonly #onWindowBlur = (): void => {
     if (this.#disposed) return;
     if (
@@ -802,6 +851,22 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
       options.settleDebounceMs ?? DEFAULT_SETTLE_DEBOUNCE_MS,
       "settleDebounceMs",
     );
+    const keyboardPanFraction = assertPositiveFinite(
+      options.keyboardPanFraction ?? DEFAULT_KEYBOARD_PAN_FRACTION,
+      "keyboardPanFraction",
+    );
+    const keyboardFinePanFraction = assertPositiveFinite(
+      options.keyboardFinePanFraction ?? DEFAULT_KEYBOARD_FINE_PAN_FRACTION,
+      "keyboardFinePanFraction",
+    );
+    const keyboardZoomInFactor = assertPositiveFinite(
+      options.keyboardZoomInFactor ?? DEFAULT_KEYBOARD_ZOOM_IN_FACTOR,
+      "keyboardZoomInFactor",
+    );
+    const keyboardZoomOutFactor = assertPositiveFinite(
+      options.keyboardZoomOutFactor ?? DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR,
+      "keyboardZoomOutFactor",
+    );
 
     const initialHome = options.homeDomain ?? options.controller.domain;
     assertFiniteDomainBounds(
@@ -815,6 +880,13 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     this.#controller = options.controller;
     this.#container = options.controller.container;
     this.#escapeTarget = this.#container.ownerDocument ?? this.#container;
+    this.#keyboardEnabled = options.keyboard ?? true;
+    this.#keyboardTarget =
+      options.keyboardTarget === undefined ? this.#container : options.keyboardTarget;
+    this.#keyboardPanFraction = keyboardPanFraction;
+    this.#keyboardFinePanFraction = keyboardFinePanFraction;
+    this.#keyboardZoomInFactor = keyboardZoomInFactor;
+    this.#keyboardZoomOutFactor = keyboardZoomOutFactor;
     const defaultView = this.#container.ownerDocument?.defaultView ?? null;
     this.#blurTarget =
       defaultView !== null &&
@@ -901,6 +973,20 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
   }
 
   zoomByFactor(factorX: number, factorY: number, normX = 0.5, normY = 0.5): boolean {
+    return this.#zoomByFactorWithReason(factorX, factorY, normX, normY, "programmatic");
+  }
+
+  panByFraction(fractionX: number, fractionY: number): boolean {
+    return this.#panByFractionWithReason(fractionX, fractionY, "programmatic");
+  }
+
+  #zoomByFactorWithReason(
+    factorX: number,
+    factorY: number,
+    normX: number,
+    normY: number,
+    reason: ViewportMutationReason,
+  ): boolean {
     if (this.#disposed) return false;
     if (
       !Number.isFinite(factorX) ||
@@ -939,12 +1025,16 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
       this.#scratchDomain.xMax,
       this.#scratchDomain.yMin,
       this.#scratchDomain.yMax,
-      "programmatic",
+      reason,
     );
     return true;
   }
 
-  panByFraction(fractionX: number, fractionY: number): boolean {
+  #panByFractionWithReason(
+    fractionX: number,
+    fractionY: number,
+    reason: ViewportMutationReason,
+  ): boolean {
     if (this.#disposed) return false;
     if (!Number.isFinite(fractionX) || !Number.isFinite(fractionY)) return false;
     const axisMask = ((fractionX !== 0 ? AXIS_MASK_X : 0) |
@@ -981,7 +1071,7 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
       return false;
     }
 
-    this.#commitImperativeDomain(nextXMin, nextXMax, nextYMin, nextYMax, "programmatic");
+    this.#commitImperativeDomain(nextXMin, nextXMax, nextYMin, nextYMax, reason);
     return true;
   }
 
@@ -1088,6 +1178,10 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     this.#container.addEventListener("wheel", this.#onWheel, { passive: false });
     this.#container.addEventListener("dblclick", this.#onDblClick);
     this.#blurTarget?.addEventListener("blur", this.#onWindowBlur);
+    if (this.#keyboardEnabled && this.#keyboardTarget !== null && !this.#keyboardAttached) {
+      this.#keyboardAttached = true;
+      this.#keyboardTarget.addEventListener("keydown", this.#onKeyboardTargetKeyDown);
+    }
   }
 
   #detachContainerListeners(): void {
@@ -1099,6 +1193,10 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     this.#container.removeEventListener("wheel", this.#onWheel);
     this.#container.removeEventListener("dblclick", this.#onDblClick);
     this.#blurTarget?.removeEventListener("blur", this.#onWindowBlur);
+    if (this.#keyboardAttached && this.#keyboardTarget !== null) {
+      this.#keyboardAttached = false;
+      this.#keyboardTarget.removeEventListener("keydown", this.#onKeyboardTargetKeyDown);
+    }
   }
 
   #attachEscapeListener(): void {

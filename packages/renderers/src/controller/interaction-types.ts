@@ -35,6 +35,7 @@ export type ViewportMutationReason =
   | "pinch-end"
   | "box-zoom"
   | "reset"
+  | "keyboard"
   | "programmatic";
 
 /** Event delivered to `onInvalidate` during coalesced gesture previews and settled commits. */
@@ -85,6 +86,23 @@ export interface ViewportInteractionControllerOptions {
   readonly manageTouchAction?: boolean;
   /** Initial enabled state. Default: `true`. */
   readonly enabled?: boolean;
+  /** Enable focus-scoped keyboard pan/zoom/reset/cancel navigation. Default: `true`. */
+  readonly keyboard?: boolean;
+  /**
+   * EventTarget receiving focus-scoped `keydown` events.
+   * Defaults to `controller.container` when `undefined` (headless/vanilla usage).
+   * Pass `[data-trace-kit-viewer]` in framework adapters so focus never resides inside
+   * `aria-hidden="true"` `[data-trace-kit-surface]`. Pass `null` to skip attachment.
+   */
+  readonly keyboardTarget?: EventTarget | null | undefined;
+  /** Fraction of visible span panned on unmodified `Arrow*`. Default: `0.10` (10%). */
+  readonly keyboardPanFraction?: number;
+  /** Fraction of visible span panned on `Shift+Arrow*` (fine precision step). Default: `0.02` (2%). */
+  readonly keyboardFinePanFraction?: number;
+  /** Zoom-in multiplicative factor on `+`/`=` (`0 < factor < 1`). Default: `0.8`. */
+  readonly keyboardZoomInFactor?: number;
+  /** Zoom-out multiplicative factor on `-`/`_` (`factor > 1`). Default: `1.25`. */
+  readonly keyboardZoomOutFactor?: number;
   /** Optional domain bounds and span clamping constraints. */
   readonly constraints?: ViewportDomainConstraints;
   /** Explicit home domain restored by `resetDomain()` / `dblclick`. Defaults to `controller.domain` at attach. */

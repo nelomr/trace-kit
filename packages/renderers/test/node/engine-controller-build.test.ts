@@ -29,6 +29,10 @@ function reachable(entry: string): string[] {
 
 const EXPECTED_RUNTIME_EXPORTS = [
   "DEFAULT_HYSTERESIS_CONFIG",
+  "DEFAULT_KEYBOARD_FINE_PAN_FRACTION",
+  "DEFAULT_KEYBOARD_PAN_FRACTION",
+  "DEFAULT_KEYBOARD_ZOOM_IN_FACTOR",
+  "DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR",
   "DEFAULT_MIN_BOX_SIZE_CSS",
   "DEFAULT_SETTLE_DEBOUNCE_MS",
   "DEFAULT_WHEEL_LINE_HEIGHT_PX",
@@ -42,8 +46,10 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "createSpectrumEngineController",
   "createViewportInteractionController",
   "evaluateHysteresisTarget",
+  "isInteractiveKeyboardTarget",
   "normalizeWheelDeltaPx",
   "resolveHysteresisConfig",
+  "resolveKeyboardViewportAction",
   "resolveWheelAxisMask",
 ];
 
@@ -61,6 +67,7 @@ const EXPECTED_PUBLIC_TYPES = [
   "HysteresisEvaluationResult",
   "InteractionDragMode",
   "InteractionGestureState",
+  "KeyboardViewportAction",
   "PointerRegion",
   "ResizeObserverCallbackLike",
   "ResizeObserverEntryLike",
@@ -90,7 +97,7 @@ describe("the ./controller subpath", () => {
     });
   });
 
-  it("builds ESM, CJS, declarations and declaration maps with all 30 public types", () => {
+  it("builds ESM, CJS, declarations and declaration maps with all 31 public types", () => {
     for (const file of ["index.js", "index.cjs", "index.d.ts", "index.d.cts", "index.d.ts.map"]) {
       expect(existsSync(dist("controller", file)), file).toBe(true);
     }
@@ -103,7 +110,7 @@ describe("the ./controller subpath", () => {
     }
   });
 
-  it("resolves under ESM and CJS in Node with no DOM globals and exposes exact 17 runtime keys", async () => {
+  it("resolves under ESM and CJS in Node with no DOM globals and exposes exact 23 runtime keys", async () => {
     expect(typeof document).toBe("undefined");
     expect(typeof window).toBe("undefined");
     expect(typeof ResizeObserver).toBe("undefined");

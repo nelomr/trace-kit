@@ -240,6 +240,12 @@ export function useSpectrumEngine(
       const rawHomeDomain = opts?.homeDomain;
       const currentDragMode: InteractionDragMode = opts?.dragMode ?? "pan";
       const baseOpts = opts?.interactionOptions;
+      const resolvedKeyboardTarget =
+        baseOpts?.keyboardTarget !== undefined
+          ? baseOpts.keyboardTarget
+          : opts?.keyboardTargetRef !== undefined
+            ? opts.keyboardTargetRef.current
+            : undefined;
 
       const interactionOpts: ViewportInteractionControllerOptions = {
         ...baseOpts,
@@ -247,6 +253,9 @@ export function useSpectrumEngine(
         enabled: true,
         dragMode: currentDragMode,
         ...(rawHomeDomain !== undefined ? { homeDomain: rawHomeDomain } : {}),
+        ...(resolvedKeyboardTarget !== undefined
+          ? { keyboardTarget: resolvedKeyboardTarget }
+          : {}),
         onDomainChange(liveDomain, reason) {
           emitDomainSnapshot(liveDomain, reason);
         },

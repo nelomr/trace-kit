@@ -19,4 +19,5 @@ any external global at import time.
 | `types.ts` | TypeScript type and interface declarations only (zero runtime bytes) | none |
 | `domain-sync.ts` | one frozen default domain literal, pure helper functions | none |
 | `use-spectrum-engine.ts` | composable function declaration and pure internal helpers | none |
+| `a11y-region.ts` | one frozen sr-only style literal, pure helpers, and one `/*#__PURE__*/ defineComponent(...)` internal component | none |
 | `trace-spectrum-viewer.ts` | three frozen style literals and one `/*#__PURE__*/ defineComponent(...)` options export | none |

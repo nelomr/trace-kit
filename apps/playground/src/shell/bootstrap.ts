@@ -25,7 +25,7 @@ if (!root) {
 }
 
 // Persistent minimal navigation bar for non-home lab views so users can jump back to Home
-// or switch to the companion Vue 3 OSA-1550 sandbox without relying on browser Back.
+// or switch to either companion OSA-1550 sandbox (Vue 3 or React 19) without browser Back.
 const navBar = document.createElement("nav");
 navBar.setAttribute("aria-label", "Playground navigation");
 navBar.style.cssText =
@@ -49,14 +49,25 @@ routeBadge.style.cssText = "color:var(--tk-color-text-muted,#8a97a8)";
 
 navLeft.append(homeLink, routeBadge);
 
+const navRight = document.createElement("div");
+navRight.style.cssText = "display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap";
+
 const vueLink = document.createElement("a");
 vueLink.href = "./vue/";
-vueLink.textContent = "Vue 3 OSA Sandbox →";
+vueLink.textContent = "Vue 3 OSA →";
 vueLink.style.cssText =
+  "display:inline-flex;align-items:center;padding:0.2rem 0.55rem;border:1px solid #42b883;" +
+  "border-radius:4px;color:#42b883;text-decoration:none;font-weight:600";
+
+const reactLink = document.createElement("a");
+reactLink.href = "./react/";
+reactLink.textContent = "React 19 OSA →";
+reactLink.style.cssText =
   "display:inline-flex;align-items:center;padding:0.2rem 0.55rem;border:1px solid var(--tk-color-accent,#3fb6ff);" +
   "border-radius:4px;color:var(--tk-color-accent,#3fb6ff);text-decoration:none;font-weight:600";
 
-navBar.append(navLeft, vueLink);
+navRight.append(vueLink, reactLink);
+navBar.append(navLeft, navRight);
 
 const container = document.createElement("div");
 container.id = "tk-view-host";

@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Build Dual-Surface Showcase
+    name: Build Tri-Surface Showcase
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,11 +37,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build core, renderers, and vue packages
+      - name: Build core, renderers, vue, and react packages
         run: |
           pnpm --filter @trace-kit/core build
           pnpm --filter @trace-kit/renderers build
           pnpm --filter @trace-kit/vue build
+          pnpm --filter @trace-kit/react build
 
       - name: Build Vanilla Playground for /trace-kit/
         env:
@@ -53,12 +54,18 @@ jobs:
           SANDBOX_BASE: /trace-kit/vue/
         run: pnpm --filter @trace-kit/vue-sandbox build
 
+      - name: Build React 19 Instrument Sandbox for /trace-kit/react/
+        env:
+          SANDBOX_BASE: /trace-kit/react/
+        run: pnpm --filter @trace-kit/react-sandbox build
+
       - name: Stage combined GitHub Pages artifact
         run: |
           rm -rf _site
-          mkdir -p _site/vue
+          mkdir -p _site/vue _site/react
           cp -R apps/playground/dist/. _site/
           cp -R apps/vue-sandbox/dist/. _site/vue/
+          cp -R apps/react-sandbox/dist/. _site/react/
           touch _site/.nojekyll
 
       - name: Configure Pages

@@ -7,28 +7,39 @@
 ### Requirement: Zero DOM Global Access at Module Import Time and During `setup()` / Node SSR
 Evaluating `import("@trace-kit/vue")` or `require("@trace-kit/vue")` in a plain Node process where `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, and `requestAnimationFrame` are all `undefined` MUST succeed without throwing and MUST NOT access or mutate any DOM global. Executing `setup()` for `<TraceSpectrumViewer>` or invoking `useSpectrumEngine` during server-side rendering via `vue/server-renderer`'s `renderToString` MUST NOT access `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, or `requestAnimationFrame`, and MUST leave `controller.value === null`, `interaction.value === null`, and `isReady.value === false`.
 
+During Node SSR, `<TraceSpectrumViewer>` MUST emit deterministic static HTML containing:
+- `<div data-trace-kit-viewer=""` preserving consumer `class`, `style` (merged with `position:relative`), default ARIA attributes (`role="region"`, `aria-roledescription`, `aria-label`, optional prop-derived `aria-describedby`), and `tabindex="0"` when interactive keyboard navigation is active,
+- a childless `<div data-trace-kit-surface="" aria-hidden="true"` styled with `position:absolute;inset:0;width:100%;height:100%;` and zero `<canvas>` elements,
+- optional `<div data-trace-kit-slot-overlay=""` only when `#overlay` is provided,
+- deterministic `[data-trace-kit-a11y-live]` and `[data-trace-kit-a11y-table]` markup (projected via `@trace-kit/core`'s locale-independent `projectA11yTable`) when `a11y !== false`, and neither node when `a11y === false`.
+
 #### Scenario: Importing @trace-kit/vue in plain Node with zero DOM globals succeeds cleanly
 - **GIVEN**: a Vitest test running in the `vue` (`environment: "node"`) project where `typeof window === "undefined"`, `typeof document === "undefined"`, `typeof ResizeObserver === "undefined"`, `typeof HTMLCanvasElement === "undefined"`, and `typeof requestAnimationFrame === "undefined"`
 - **WHEN**: `@trace-kit/vue` is imported dynamically
 - **THEN**: the import resolves without throwing and exports `useSpectrumEngine`, `TraceSpectrumViewer`, and `snapshotDomain`
 
-#### Scenario: renderToString renders deterministic static HTML in Node without touching DOM globals
-- **GIVEN**: a `createSSRApp` rendering `<TraceSpectrumViewer class="ssr-chart" style="height: 300px" :data="payload" />` inside the `vue` (`environment: "node"`) project
-- **WHEN**: `renderToString(app)` executes in Node with zero DOM globals
-- **THEN**: `renderToString` resolves without throwing and produces deterministic HTML containing `<div data-trace-kit-viewer=""` (preserving `class="ssr-chart"` and `position:relative` + `height:300px`), a childless `<div data-trace-kit-surface=""`, zero `<canvas>` elements, and zero `[data-trace-kit-slot-overlay]` elements when no `#overlay` slot is provided
+#### Scenario: renderToString renders deterministic static HTML with aria-hidden surface and sr-only table in Node without touching DOM globals
+- **GIVEN**: a `createSSRApp` rendering `<TraceSpectrumViewer class="ssr-chart" style="height: 300px" :data="payload" />` inside the `vue` (`environment: "node"`) project where `typeof window === "undefined"` and `typeof document === "undefined"`
+- **WHEN**: `renderToString(app)` executes in Node
+- **THEN**: `renderToString` resolves without throwing and produces deterministic HTML containing `<div data-trace-kit-viewer=""` (with `class="ssr-chart"`, `position:relative`, `height:300px`, `role="region"`, and `tabindex="0"`), a childless `<div data-trace-kit-surface="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;"></div>` (with `packages/vue/test/node/ssr.test.ts` regexes updated to assert `aria-hidden="true"`), zero `<canvas>` elements, zero `[data-trace-kit-slot-overlay]` elements, and deterministic `[data-trace-kit-a11y-live]` + `[data-trace-kit-a11y-table]` (`<table>`, `<caption>`, `<thead>`, `<tbody>`) markup
 
-#### Scenario: renderToString renders sibling slot-overlay and default slot markup deterministically in Node
-- **GIVEN**: a `createSSRApp` rendering `<TraceSpectrumViewer>` with both `#overlay` (displaying static/initial slot props where `isReady === false`) and `#default` slots inside the `vue` (`environment: "node"`) project
+#### Scenario: renderToString omits a11y live and table nodes when a11y is false
+- **GIVEN**: a `createSSRApp` rendering `<TraceSpectrumViewer :data="payload" :a11y="false" />` inside the `vue` (`environment: "node"`) project
 - **WHEN**: `renderToString(app)` executes
-- **THEN**: the returned HTML contains `<div data-trace-kit-surface=""` (empty), followed by `<div data-trace-kit-slot-overlay=""` containing the `#overlay` content, followed by the `#default` slot content inside `<div data-trace-kit-viewer=""`
+- **THEN**: the returned HTML contains `<div data-trace-kit-surface="" aria-hidden="true"`, omits `tabindex`, and contains zero `data-trace-kit-a11y-live` and zero `data-trace-kit-a11y-table` markup
+
+#### Scenario: renderToString renders sibling slot-overlay, a11y region, and default slot deterministically in Node
+- **GIVEN**: a `createSSRApp` rendering `<TraceSpectrumViewer>` with both `#overlay` (displaying `isReady === false`) and `#default` slots inside the `vue` (`environment: "node"`) project
+- **WHEN**: `renderToString(app)` executes
+- **THEN**: the returned HTML contains childless `<div data-trace-kit-surface="" aria-hidden="true"`, followed by `<div data-trace-kit-slot-overlay=""`, followed by the visually hidden a11y nodes, followed by the `#default` slot content inside `<div data-trace-kit-viewer=""`
 
 ### Requirement: Zero-Warning Client Hydration (`createSSRApp`)
-Server-rendered HTML produced by `renderToString` for `<TraceSpectrumViewer>` — both without slots and with `#overlay` / `#default` slots — MUST hydrate cleanly on the client via `createSSRApp(...).mount(host)` with zero Vue hydration mismatch warnings (`app.config.warnHandler` invoked `0` times and zero `console.warn`/`console.error` hydration diagnostics). Imperative controller mounting and `<canvas>` insertion MUST occur strictly post-hydration inside `onMounted()`.
+Server-rendered HTML produced by `renderToString` for `<TraceSpectrumViewer>` — with default `a11y` enabled (including populated `data`/`traces` tables), with `a11y: false`, and with `#overlay` / `#default` slots — MUST hydrate cleanly on the client via `createSSRApp(...).mount(host)` with zero Vue hydration mismatch warnings (`app.config.warnHandler` invoked `0` times and zero `console.warn`/`console.error` hydration diagnostics). Imperative controller mounting, `<canvas>` insertion, and `keyboardTarget` listener attachment MUST occur strictly post-hydration inside `onMounted()`.
 
-#### Scenario: SSR markup hydrates cleanly via createSSRApp with zero warnings and mounts canvases post-hydration
-- **GIVEN**: an SSR HTML string rendered via `renderToString` for `<TraceSpectrumViewer>` (tested both bare and with `#overlay` + `#default` slots) injected into a Happy-DOM container (`vue-dom`), with `app.config.warnHandler` and `console.warn` spied
+#### Scenario: SSR markup with populated a11y table hydrates cleanly via createSSRApp with zero warnings
+- **GIVEN**: an SSR HTML string rendered via `renderToString` for `<TraceSpectrumViewer :data="payload" :domain="domain" id="ssr-osa" />` (tested both with default `a11y` and with `#overlay` + `#default` slots) injected into a Happy-DOM container (`vue-dom`), with `app.config.warnHandler` and `console.warn` spied
 - **WHEN**: `createSSRApp(...)` hydrates onto that container and `nextTick()` completes
-- **THEN**: `warnHandler` is called `0` times, zero hydration warnings are logged, `isReady.value === true`, and `SpectrumEngineController`'s `<canvas>` node(s) are mounted inside `[data-trace-kit-surface]`
+- **THEN**: `warnHandler` is called `0` times, zero hydration warnings are logged, `isReady.value === true`, `[data-trace-kit-surface]` remains `aria-hidden="true"` with `<canvas>` mounted post-hydration, and `[data-trace-kit-a11y-table]` matches the server-rendered table without mismatch
 
 ### Requirement: Dual Lifecycle Modes — Component (`onMounted` / `v-if` Rebind / `onBeforeUnmount`) vs Standalone `effectScope()`
 `useSpectrumEngine` MUST detect whether it is invoked inside a Vue component instance (`getCurrentInstance() !== null`) or inside a standalone `effectScope()` (`getCurrentInstance() === null`):

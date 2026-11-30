@@ -67,3 +67,15 @@ broken sandbox fails the pipeline.
 - **GIVEN**: a deliberately broken fixture type error committed under `apps/playground/src/`
 - **WHEN**: `pnpm exec turbo run typecheck` runs
 - **THEN**: the command exits non-zero, naming the playground's error
+
+### Requirement: Home Landing View Dual-Card Companion Showcase (Vue 3 & React 19)
+`apps/playground/src/views/home/mount.ts` MUST render a balanced dual-card companion showcase linking to both framework sandboxes deployed under the tri-surface GitHub Pages layout:
+1. A Vue 3 OSA-1550 Sandbox card containing a link with `href="./vue/"`.
+2. A React 19 OSA-1550 Sandbox card containing a link with `href="./react/"`.
+
+Adding these static navigation links MUST NOT introduce any `package.json` dependency on `@trace-kit/vue` or `@trace-kit/react`, MUST NOT attach leaked DOM listeners, and MUST remove the entire home DOM subtree cleanly when the returned `ViewTeardown` function executes.
+
+#### Scenario: Home view renders balanced links to ./vue/ and ./react/ and tears down cleanly
+- **GIVEN**: `mount(host)` from `apps/playground/src/views/home/mount.ts` invoked in `happy-dom`
+- **WHEN**: anchor elements inside `host.container` are queried, and then the returned teardown function is invoked
+- **THEN**: `host.container` contains both `a[href="./vue/"]` and `a[href="./react/"]` alongside the registered verification view links, `apps/playground/package.json` still has zero dependency on `@trace-kit/vue` or `@trace-kit/react`, and calling teardown leaves `host.container.childElementCount === 0`

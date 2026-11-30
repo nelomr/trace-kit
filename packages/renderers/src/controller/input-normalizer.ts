@@ -21,6 +21,21 @@ export const DEFAULT_WHEEL_SENSITIVITY = 0.001;
 export const DEFAULT_MIN_BOX_SIZE_CSS = 4;
 /** Default trailing settle debounce duration in milliseconds for wheel bursts. */
 export const DEFAULT_SETTLE_DEBOUNCE_MS = 120;
+/** Default fraction of visible span panned on unmodified `Arrow*` keys (10%). */
+export const DEFAULT_KEYBOARD_PAN_FRACTION = 0.1;
+/** Default fraction of visible span panned on `Shift+Arrow*` fine precision keys (2%). */
+export const DEFAULT_KEYBOARD_FINE_PAN_FRACTION = 0.02;
+/** Default zoom-in multiplicative factor on `+`/`=` keys (`0.8x`). */
+export const DEFAULT_KEYBOARD_ZOOM_IN_FACTOR = 0.8;
+/** Default zoom-out multiplicative factor on `-`/`_` keys (`1.25x`). */
+export const DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR = 1.25;
+
+/** Normalized viewport action produced by a focus-scoped keyboard shortcut. */
+export type KeyboardViewportAction =
+  | { readonly kind: "pan"; readonly fractionX: number; readonly fractionY: number }
+  | { readonly kind: "zoom"; readonly factorX: number; readonly factorY: number }
+  | { readonly kind: "reset" }
+  | { readonly kind: "cancel" };
 
 const DOM_DELTA_LINE = 1;
 const DOM_DELTA_PAGE = 2;
@@ -201,4 +216,146 @@ export function mapDeviceToCssY(
     return (deviceY / transform.deviceHeight) * rectHeight;
   }
   return transform.dpr > 0 ? deviceY / transform.dpr : deviceY;
+}
+
+interface KeyboardElementLike {
+  readonly tagName: string;
+  readonly parentElement?: EventTarget | null;
+  readonly isContentEditable?: boolean;
+  hasAttribute(qualifiedName: string): boolean;
+  getAttribute(qualifiedName: string): string | null;
+}
+
+function isKeyboardElementLike(node: unknown): node is KeyboardElementLike {
+  return (
+    typeof node === "object" &&
+    node !== null &&
+    "tagName" in node &&
+    typeof node.tagName === "string" &&
+    "hasAttribute" in node &&
+    typeof node.hasAttribute === "function" &&
+    "getAttribute" in node &&
+    typeof node.getAttribute === "function"
+  );
+}
+
+function isInteractiveTag(tag: string): boolean {
+  switch (tag) {
+    case "INPUT":
+    case "TEXTAREA":
+    case "SELECT":
+    case "BUTTON":
+    case "SUMMARY":
+    case "DETAILS":
+      return true;
+    default:
+      return false;
+  }
+}
+
+function isInteractiveAriaRole(role: string): boolean {
+  switch (role) {
+    case "button":
+    case "textbox":
+    case "searchbox":
+    case "combobox":
+    case "listbox":
+    case "spinbutton":
+    case "slider":
+    case "switch":
+    case "checkbox":
+    case "radio":
+    case "menuitem":
+    case "menuitemcheckbox":
+    case "menuitemradio":
+    case "option":
+    case "tab":
+    case "treeitem":
+    case "link":
+    case "gridcell":
+      return true;
+    default:
+      return false;
+  }
+}
+
+/**
+ * Returns `true` when `target` is (or is contained within) an interactive descendant strictly below
+ * `boundary` — native form/action controls, `a[href]`, `[contenteditable]`, or interactive ARIA
+ * widget roles — so focus-scoped viewport shortcuts never hijack typing or overlay controls.
+ */
+export function isInteractiveKeyboardTarget(
+  target: EventTarget | null,
+  boundary: EventTarget | null,
+): boolean {
+  let current: unknown = target;
+  while (current !== null && current !== undefined && current !== boundary) {
+    if (isKeyboardElementLike(current)) {
+      const tag = current.tagName.toUpperCase();
+      if (isInteractiveTag(tag)) {
+        return true;
+      }
+      if (tag === "A" && current.hasAttribute("href")) {
+        return true;
+      }
+      if (current.isContentEditable === true) {
+        return true;
+      }
+      const contentEditable = current.getAttribute("contenteditable");
+      if (contentEditable !== null) {
+        const normalized = contentEditable.trim().toLowerCase();
+        if (normalized === "" || normalized === "true" || normalized === "plaintext-only") {
+          return true;
+        }
+      }
+      const role = current.getAttribute("role");
+      if (role !== null && isInteractiveAriaRole(role.trim().toLowerCase())) {
+        return true;
+      }
+      current = current.parentElement ?? null;
+    } else if (typeof current === "object" && "parentElement" in current) {
+      current = current.parentElement;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+
+/**
+ * Resolves a keyboard `event.key` and `shiftKey` state into a normalized viewport action, or
+ * returns `null` when the key is unbound so callers apply `preventDefault()` selectively.
+ */
+export function resolveKeyboardViewportAction(
+  key: string,
+  shiftKey: boolean,
+  panFraction: number,
+  finePanFraction: number,
+  zoomInFactor: number,
+  zoomOutFactor: number,
+): KeyboardViewportAction | null {
+  const step = shiftKey ? finePanFraction : panFraction;
+  switch (key) {
+    case "ArrowLeft":
+      return { kind: "pan", fractionX: -step, fractionY: 0 };
+    case "ArrowRight":
+      return { kind: "pan", fractionX: step, fractionY: 0 };
+    case "ArrowUp":
+      return { kind: "pan", fractionX: 0, fractionY: step };
+    case "ArrowDown":
+      return { kind: "pan", fractionX: 0, fractionY: -step };
+    case "+":
+    case "=":
+      return { kind: "zoom", factorX: zoomInFactor, factorY: zoomInFactor };
+    case "-":
+    case "_":
+      return { kind: "zoom", factorX: zoomOutFactor, factorY: zoomOutFactor };
+    case "Home":
+    case "0":
+      return { kind: "reset" };
+    case "Escape":
+      return { kind: "cancel" };
+    default:
+      return null;
+  }
 }

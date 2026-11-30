@@ -27,7 +27,41 @@ import type {
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
 } from "@trace-kit/renderers/controller";
-import type { CSSProperties, ReactNode, RefObject } from "react";
+import type { AriaRole, CSSProperties, ReactNode, RefObject } from "react";
+
+/**
+ * Accessibility configuration for `<TraceSpectrumViewer />`.
+ * Identical 1:1 parity contract with `@trace-kit/vue`.
+ */
+export interface SpectrumA11yOptions {
+  /** Accessible label for `[data-trace-kit-viewer]`. Default: `"Spectrum chart"`. */
+  readonly label?: string | undefined;
+  /** Spoken role description for `[data-trace-kit-viewer]`. Default: `"interactive spectrum chart"`. */
+  readonly roleDescription?: string | undefined;
+  /**
+   * Explicit ID for `[data-trace-kit-a11y-summary]` linked via `aria-describedby`.
+   * When omitted and `<TraceSpectrumViewer id="...">` is provided, deterministically
+   * derives `${id}-a11y-summary`. When neither is provided, `aria-describedby` is omitted.
+   */
+  readonly descriptionId?: string | undefined;
+  readonly xLabel?: string | undefined;
+  readonly yLabel?: string | undefined;
+  /** Clamped to `[2, 256]`. Default: `32`. */
+  readonly maxRows?: number | undefined;
+  readonly xPrecision?: number | undefined;
+  readonly yPrecision?: number | undefined;
+  /** Trailing settle debounce in milliseconds for live & table updates. Default: `300`. */
+  readonly debounceMs?: number | undefined;
+  /** Emit polite `aria-live` updates on settled viewport/engine/context changes. Default: `true`. */
+  readonly liveAnnouncements?: boolean | undefined;
+  /** Render the visually hidden semantic `<table>`. Default: `true`. */
+  readonly includeTable?: boolean | undefined;
+  /** Enable focus-scoped keyboard controls when `interactive` is true. Default: `true`. */
+  readonly keyboard?: boolean | undefined;
+  /** Injectable timer seams for deterministic testing. */
+  readonly setTimeout?: ((callback: () => void, ms: number) => number) | undefined;
+  readonly clearTimeout?: ((handle: number) => void) | undefined;
+}
 
 /** Grouped injectable platform and test seams forwarded to `createSpectrumEngineController`. */
 export type SpectrumEnginePlatformOptions = Pick<
@@ -96,6 +130,12 @@ export interface UseSpectrumEngineOptions {
   readonly initialHeight?: number | undefined;
   readonly initialDpr?: number | undefined;
   readonly interactionOptions?: TraceViewportInteractionOptions | undefined;
+  /**
+   * Optional ref to the focusable `EventTarget` receiving focus-scoped `keydown` events.
+   * Dereferenced strictly post-commit when constructing `ViewportInteractionController`.
+   * Defaults to `controller.container` when omitted.
+   */
+  readonly keyboardTargetRef?: RefObject<EventTarget | null> | undefined;
   readonly platform?: SpectrumEnginePlatformOptions | undefined;
 
   /**
@@ -158,6 +198,21 @@ export interface TraceSpectrumViewerProps extends Omit<UseSpectrumEngineOptions,
   readonly className?: string | undefined;
   readonly style?: CSSProperties | undefined;
   readonly id?: string | undefined;
+  /**
+   * Accessibility configuration (`true` by default; pass `false` to opt out completely
+   * or an options object to customize labels, row budget, debounce, and timer seams).
+   */
+  readonly a11y?: boolean | SpectrumA11yOptions | undefined;
+  /** Optional explicit ARIA role override for `[data-trace-kit-viewer]`. */
+  readonly role?: AriaRole | undefined;
+  /** Optional explicit `aria-label` override for `[data-trace-kit-viewer]`. */
+  readonly "aria-label"?: string | undefined;
+  /** Optional explicit `aria-roledescription` override for `[data-trace-kit-viewer]`. */
+  readonly "aria-roledescription"?: string | undefined;
+  /** Optional explicit `aria-describedby` override for `[data-trace-kit-viewer]`. */
+  readonly "aria-describedby"?: string | undefined;
+  /** Optional explicit `tabIndex` override for `[data-trace-kit-viewer]`. */
+  readonly tabIndex?: number | undefined;
   /**
    * Optional overlay render prop mounted inside an isolated sibling `[data-trace-kit-slot-overlay]`.
    * Subscribes independently via `useSyncExternalStore` so rapid pan/zoom updates never re-render

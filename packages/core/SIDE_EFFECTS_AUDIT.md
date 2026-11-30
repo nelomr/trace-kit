@@ -56,3 +56,7 @@ does. The audit cannot silently go stale in either direction.
 | `src/export/binary-export.ts` | Yes | Exports the `BinaryArrayExport` type only; it emits no runtime code. |
 | `src/export/npy.ts` | Yes | Exports the `NpyArrayKind`/`NpyExportOptions` types, the `NPY_DEFAULT_CHUNK_BYTES` constant and the `exportNpy`/`buildNpyHeader` functions; the scratch buffer is allocated per export inside the generator, never at module level. No code runs at module-evaluation time. |
 | `src/export/index.ts` | Yes | Internal re-export barrel for the export module only. No code runs at module-evaluation time. |
+| `src/a11y/types.ts` | Yes | Exports DOM-free accessibility projection interfaces and union types only; emits zero runtime code. |
+| `src/a11y/number-format.ts` | Yes | Exports pure, locale-independent formatting functions (`formatA11yNumber` and internal precision helpers) only. No code runs at module-evaluation time. |
+| `src/a11y/project-table.ts` | Yes | Exports numeric row-budget constants (`DEFAULT_A11Y_MAX_ROWS`, `MIN_A11Y_ROWS`, `MAX_A11Y_ROWS`) and pure functions (`projectA11yTable`, `formatA11yDomainSummary`) only. No code runs at module-evaluation time beyond primitive constant bindings. |
+| `src/a11y/index.ts` | Yes | Internal re-export barrel for the accessibility projection module only. No code runs at module-evaluation time. |

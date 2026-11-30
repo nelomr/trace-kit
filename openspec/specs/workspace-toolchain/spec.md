@@ -553,3 +553,39 @@ therefore be reshaped rather than the coverage reduced.
 - **GIVEN**: The monorepo workspace with `packages/react` added
 - **WHEN**: `verify-catalog-discipline.mjs`, `CI=true turbo run lint`, and `@trace-kit/react` static build/lint meta-tests run
 - **THEN**: All checks exit 0, `packages/core`, `packages/renderers`, `packages/vue`, and `apps/playground` have zero `react`/`react-dom` dependencies, and ESLint flags violations in `packages/react/src` and `packages/react/test`
+
+### Requirement: Tri-Surface GitHub Pages Staging Workflow
+`.github/workflows/pages.yml` MUST build all four workspace packages (`@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, `@trace-kit/react`) and all three static showcase apps with their respective subpath bases:
+1. `@trace-kit/playground` with `PLAYGROUND_BASE: /trace-kit/` staged into `_site/`.
+2. `@trace-kit/vue-sandbox` with `SANDBOX_BASE: /trace-kit/vue/` staged into `_site/vue/`.
+3. `@trace-kit/react-sandbox` with `SANDBOX_BASE: /trace-kit/react/` staged into `_site/react/`.
+
+The workflow MUST preserve Node `24`, `pnpm install --frozen-lockfile`, and `_site/.nojekyll` creation before uploading `_site` via `actions/upload-pages-artifact`.
+
+#### Scenario: GitHub Pages workflow stages Vanilla Playground, Vue 3 Sandbox, and React 19 Sandbox under _site/
+- **GIVEN**: `.github/workflows/pages.yml`
+- **WHEN**: its build and staging steps are inspected and validated
+- **THEN**: it builds `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`, builds `@trace-kit/playground` (`PLAYGROUND_BASE: /trace-kit/`), `@trace-kit/vue-sandbox` (`SANDBOX_BASE: /trace-kit/vue/`), and `@trace-kit/react-sandbox` (`SANDBOX_BASE: /trace-kit/react/`), and stages `_site/`, `_site/vue/`, `_site/react/`, and `_site/.nojekyll`
+
+### Requirement: Workspace Integration for `apps/react-sandbox` Preserving 12-Project Root Vitest Gate and `**/*.ts` ESLint Glob
+Registering `apps/react-sandbox` in the workspace MUST satisfy every existing monorepo toolchain invariant:
+1. Root `vitest.config.ts` MUST remain at its exact 12-project workspace list (preserving assertions in `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts`); `apps/react-sandbox` MUST use its own standalone `apps/react-sandbox/vitest.config.ts` executed via `"test": "vitest run"` under Turborepo.
+2. Root `eslint.config.js` MUST retain its `**/*.ts` lint glob and enforce `@typescript-eslint/no-explicit-any` and `no-restricted-syntax` (`as never`, `as unknown as`) across `apps/react-sandbox/src/**/*.ts` and `apps/react-sandbox/test/**/*.ts` with type information (wiring `apps/react-sandbox/tsconfig.json` / `apps/react-sandbox/tsconfig.test.json` as needed, with zero `@vitejs/plugin-react` catalog additions).
+3. `apps/react-sandbox/package.json` MUST resolve all catalog-governed dependencies via `"catalog:"` (`scripts/verify-catalog-discipline.mjs` exits `0`), and `apps/react-sandbox/tsconfig.json` MUST extend `../../tsconfig.base.json` without relaxing strictness flags (`checkTsconfigStrictness` returns `[]`).
+
+#### Scenario: Full workspace verification gates remain green with apps/react-sandbox registered
+- **GIVEN**: the live monorepo workspace with `apps/react-sandbox` present
+- **WHEN**: `node scripts/verify-catalog-discipline.mjs`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm run test` execute
+- **THEN**: every command exits `0`, `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts` pass their 12-project root `vitest.config.ts` assertions, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@trace-kit/react-sandbox`
+
+### Requirement: Bilingual README Synchronization for Tri-Surface Showcase and Step 11.5 Accessibility
+Both `README.md` (English) and `README.es.md` (Spanish) MUST be synchronized to document:
+1. All three live GitHub Pages showcase links (`/trace-kit/`, `/trace-kit/vue/`, `/trace-kit/react/`).
+2. Step 11.5 DOM Accessibility (`a11y` prop, `sr-only` semantic table, debounced `aria-live="polite"`, `projectA11yTable`) and focus-scoped keyboard shortcut navigation (`Arrow*` 10%, `Shift+Arrow*` 2% fine step, `+`/`=` zoom in, `-`/`_` zoom out, `Home`/`0` reset, `Escape` cancel) for both `@trace-kit/vue` and `@trace-kit/react`.
+3. Updated monorepo directory tree including `apps/react-sandbox`.
+4. Development command `pnpm --filter @trace-kit/react-sandbox dev`.
+
+#### Scenario: Both README.md and README.es.md contain tri-surface links, Step 11.5 keyboard/a11y docs, and react-sandbox commands
+- **GIVEN**: `README.md` and `README.es.md` at the repository root
+- **WHEN**: both files are inspected
+- **THEN**: each file links to `/trace-kit/`, `/trace-kit/vue/`, and `/trace-kit/react/`, documents the Step 11.5 accessibility layer and keyboard shortcuts (including `Shift+Arrow` 2% fine step), lists `apps/react-sandbox` in the repository structure, and includes `pnpm --filter @trace-kit/react-sandbox dev`

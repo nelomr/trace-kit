@@ -9,6 +9,7 @@ export { snapshotDomain } from "./domain-sync.js";
 export { TraceSpectrumViewer } from "./trace-spectrum-viewer.js";
 export { useSpectrumEngine } from "./use-spectrum-engine.js";
 export type {
+  SpectrumA11yOptions,
   SpectrumEngineHandle,
   SpectrumEnginePlatformOptions,
   SpectrumEngineReadyEvent,

@@ -70,9 +70,13 @@ describe("<TraceSpectrumViewer> component (happy-dom)", () => {
     expect(viewer!.style.position).toBe("relative");
 
     const surface = viewer!.querySelector<HTMLElement>("[data-trace-kit-surface]");
+    const a11yRoot = viewer!.querySelector<HTMLElement>("[data-trace-kit-a11y]");
     expect(surface).not.toBeNull();
-    expect(viewer!.children.length).toBe(1);
+    expect(a11yRoot).not.toBeNull();
+    expect(viewer!.children.length).toBe(2);
     expect(viewer!.children[0]).toBe(surface);
+    expect(viewer!.children[1]).toBe(a11yRoot);
+    expect(surface!.getAttribute("aria-hidden")).toBe("true");
     expect(surface!.style.position).toBe("absolute");
     expect(surface!.style.width).toBe("100%");
     expect(surface!.style.height).toBe("100%");
@@ -205,11 +209,13 @@ describe("<TraceSpectrumViewer> component (happy-dom)", () => {
     const viewer = mountTarget.querySelector("[data-trace-kit-viewer]") as HTMLElement;
     const surface = viewer.querySelector("[data-trace-kit-surface]") as HTMLElement;
     const overlay = viewer.querySelector("[data-trace-kit-slot-overlay]") as HTMLElement;
+    const a11yRoot = viewer.querySelector("[data-trace-kit-a11y]") as HTMLElement;
     const defaultNode = viewer.querySelector('[data-testid="a11y-slot"]') as HTMLElement;
 
     expect(viewer.children[0]).toBe(surface);
     expect(viewer.children[1]).toBe(overlay);
-    expect(viewer.children[2]).toBe(defaultNode);
+    expect(viewer.children[2]).toBe(a11yRoot);
+    expect(viewer.children[3]).toBe(defaultNode);
     expect(capturedSlotProps).toEqual({
       isReady: true,
       activeKind: "canvas2d",

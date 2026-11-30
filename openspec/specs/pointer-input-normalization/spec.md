@@ -5,17 +5,21 @@
 ## Requirements
 
 ### Requirement: Listeners Attach Exclusively to `controller.container` and Survive Engine Swaps
-`createViewportInteractionController` MUST register all pointer, wheel, and double-click DOM listeners (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`, `lostpointercapture`, `wheel` with `{ passive: false }`, and `dblclick`) directly on `controller.container` and NEVER on any managed `<canvas>` child element. Active-gesture `Escape` cancellation (`keydown`) MUST be listened to on `container.ownerDocument` (or `container` when `ownerDocument` is unavailable) only while a gesture is active or attached cleanly and removed on `dispose()`. Because `SpectrumEngineController` mounts and swaps 1-canvas (`Canvas2DRenderer`) and 3-canvas (`WebGL2FigureRenderer`) stacks inside `controller.container` without replacing `controller.container`, every input listener MUST remain active across any number of engine switches with zero re-registration.
+`createViewportInteractionController` MUST register all pointer, wheel, and double-click DOM listeners (`pointerdown`, `pointermove`, `pointerup`, `pointercancel`, `lostpointercapture`, `wheel` with `{ passive: false }`, and `dblclick`) directly on `controller.container` and NEVER on any managed `<canvas>` child element.
+- Active-gesture `Escape` cancellation (`keydown`) MUST remain attached on `container.ownerDocument` (or `container` when `ownerDocument` is unavailable) strictly while a pointer/wheel gesture is active and removed when the gesture ends or on `dispose()`.
+- Focus-scoped keyboard viewport navigation (`keydown`, enabled when `options.keyboard !== false`, default `true`) MUST attach persistently to `options.keyboardTarget ?? controller.container` (unless `options.keyboardTarget === null`), remain decoupled from the active-gesture document `Escape` listener, survive any number of 1-canvas <-> 3-canvas engine swaps without re-registration, and be removed deterministically on `dispose()`.
 
-#### Scenario: Drag and wheel interactions continue working after a 1-canvas to 3-canvas engine swap
-- **GIVEN**: a `ViewportInteractionController` attached to a `SpectrumEngineController` initially on `canvas2d` (`1` canvas)
-- **WHEN**: the engine swaps to `webgl2` (`3` canvases) via `controller.setMode("webgl2")` and `controller.render()`, and a `wheel` event followed by a `pointerdown`/`pointermove`/`pointerup` sequence is dispatched on `controller.container`
-- **THEN**: both the wheel zoom and drag pan mutate `controller.domain` normally without re-creating or re-attaching `ViewportInteractionController`
+Because `SpectrumEngineController` mounts and swaps 1-canvas (`Canvas2DRenderer`) and 3-canvas (`WebGL2FigureRenderer`) stacks inside `controller.container` without replacing `controller.container` or `keyboardTarget`, every pointer, wheel, and keyboard listener MUST remain active across engine switches with zero re-registration.
 
-#### Scenario: Listener registration and removal are strictly balanced on dispose
-- **GIVEN**: a `controller.container` whose `addEventListener` and `removeEventListener` calls are counted
-- **WHEN**: `createViewportInteractionController({ controller })` is constructed and then `dispose()` is called twice
-- **THEN**: after the first `dispose()`, every listener registered during construction has been removed once (`removeCount === addCount`), and the second `dispose()` call is an idempotent no-op that throws nothing and performs no additional removals
+#### Scenario: Drag, wheel, and focus-scoped keyboard interactions survive a 1-canvas to 3-canvas engine swap
+- **GIVEN**: a `ViewportInteractionController` created with `{ controller, keyboardTarget: viewerEl }` initially on `canvas2d` (`1` canvas)
+- **WHEN**: the engine swaps to `webgl2` (`3` canvases) via `controller.setMode("webgl2")` and `controller.render()`, and a `wheel` event on `controller.container`, a `pointerdown`/`pointermove`/`pointerup` sequence on `controller.container`, and an `ArrowRight` `keydown` event on `viewerEl` are dispatched
+- **THEN**: wheel zoom, drag pan, and keyboard pan all mutate `controller.domain` normally without re-creating or re-attaching `ViewportInteractionController`
+
+#### Scenario: Listener registration and removal are strictly balanced across both container and keyboardTarget on dispose
+- **GIVEN**: distinct `controller.container` and `keyboardTarget` elements whose `addEventListener` and `removeEventListener` calls are counted separately
+- **WHEN**: `createViewportInteractionController({ controller, keyboardTarget })` is constructed and then `dispose()` is called twice
+- **THEN**: after the first `dispose()`, every listener registered on `controller.container` AND every listener registered on `keyboardTarget` has been removed once (`removeCount === addCount` on each target), and the second `dispose()` call is an idempotent no-op with zero additional removals
 
 ### Requirement: `touch-action: none` Save-and-Restore Lifecycle
 When `manageTouchAction` is `true` (the default), attaching `ViewportInteractionController` MUST record the container's prior inline `container.style.touchAction` value, set `container.style.touchAction = "none"`, and restore the exact prior inline value on `dispose()`. When `manageTouchAction` is `false`, the controller MUST NOT modify `container.style.touchAction` on attach or `dispose()`.
@@ -137,3 +141,11 @@ Every abnormal exit path — `pointercancel`, `lostpointercapture`, active-gestu
 - **GIVEN**: a `ViewportInteractionController` mid-drag (`controller.gestureActive === true`, `interaction.state === "panning"`)
 - **WHEN**: `pointercancel` (or `lostpointercapture`) is dispatched on `controller.container`
 - **THEN**: `controller.gestureActive` becomes `false`, `interaction.state` becomes `"idle"`, and a subsequent `pointermove` without a new `pointerdown` does not mutate `controller.domain`
+
+### Requirement: Explicit `"keyboard"` Member in `ViewportMutationReason`
+`ViewportMutationReason` MUST include `"keyboard"` alongside `"pan"`, `"pan-end"`, `"wheel"`, `"wheel-settle"`, `"pinch"`, `"pinch-end"`, `"box-zoom"`, `"reset"`, and `"programmatic"`. Keyboard pan (`Arrow*`, `Shift+Arrow*`) and keyboard zoom (`+`, `=`, `-`, `_`) commits MUST emit `reason: "keyboard"` to both `onDomainChange` and `onInvalidate({ phase: "settled", ... })`, while `Home` / `0` emits `reason: "reset"` and imperative `panByFraction` / `zoomByFactor` calls continue emitting `reason: "programmatic"`.
+
+#### Scenario: ViewportMutationReason distinguishes keyboard navigation from programmatic and reset mutations
+- **GIVEN**: a `ViewportInteractionController` recording `(domain, reason)` from `onDomainChange` and `event.reason` from `onInvalidate`
+- **WHEN**: (1) `ArrowLeft` is dispatched on `keyboardTarget`, (2) `interaction.panByFraction(0.1, 0)` is called, and (3) `Home` is dispatched on `keyboardTarget`
+- **THEN**: recorded reasons are `"keyboard"`, `"programmatic"`, and `"reset"` respectively on both `onDomainChange` and settled `onInvalidate`

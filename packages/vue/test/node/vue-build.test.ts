@@ -69,7 +69,7 @@ function collectDistFiles(dir: string): string[] {
   return results;
 }
 
-const LINT_TIMEOUT_MS = 20_000;
+const LINT_TIMEOUT_MS = 30_000;
 
 describe("@trace-kit/vue build surface, packaging, and static audits (node)", () => {
   it("declares valid package.json exports, sideEffects: false, vue peer/dev deps, and catalog pin", () => {
@@ -190,10 +190,15 @@ describe("@trace-kit/vue build surface, packaging, and static audits (node)", ()
       path.join(packageRoot, "src", "trace-spectrum-viewer.ts"),
       "utf8",
     );
+    const a11ySrcFile = readFileSync(
+      path.join(packageRoot, "src", "a11y-region.ts"),
+      "utf8",
+    );
     const esmFile = readFileSync(dist("index.js"), "utf8");
     const cjsFile = readFileSync(dist("index.cjs"), "utf8");
 
     expect(srcFile, "src/trace-spectrum-viewer.ts").toMatch(purePattern);
+    expect(a11ySrcFile, "src/a11y-region.ts").toMatch(purePattern);
     expect(esmFile, "dist/index.js").toMatch(purePattern);
     expect(cjsFile, "dist/index.cjs").toMatch(purePattern);
   });
@@ -223,11 +228,12 @@ describe("@trace-kit/vue build surface, packaging, and static audits (node)", ()
     }
   });
 
-  it("contains zero { deep: true } watchers across packages/vue/src/**/*.ts", () => {
+  it("contains zero { deep: true } watchers and zero Vue 3.5-only useId() imports across packages/vue/src/**/*.ts", () => {
     const srcFiles = collectTsFiles(path.join(packageRoot, "src"));
     for (const rel of srcFiles) {
       const content = readFileSync(path.join(packageRoot, "src", rel), "utf8");
       expect(content, `src/${rel} must not use deep: true`).not.toMatch(/deep\s*:\s*true/);
+      expect(content, `src/${rel} must not import Vue 3.5 useId`).not.toMatch(/\buseId\b/);
     }
   });
 

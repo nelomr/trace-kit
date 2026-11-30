@@ -30,7 +30,9 @@ import {
   type SlotsType,
   type VNodeChild,
 } from "vue";
+import { A11yRegion, type A11yStatusRef } from "./a11y-region.js";
 import type {
+  SpectrumA11yOptions,
   SpectrumEngineHandle,
   SpectrumEnginePlatformOptions,
   SpectrumEngineReadyEvent,
@@ -40,14 +42,17 @@ import type {
 } from "./types.js";
 import { useSpectrumEngine } from "./use-spectrum-engine.js";
 
-const VIEWER_STYLE = Object.freeze({ position: "relative" });
-const SURFACE_STYLE = Object.freeze({
+const DEFAULT_ARIA_LABEL = "Spectrum chart";
+const DEFAULT_ROLE_DESCRIPTION = "interactive spectrum chart";
+
+const VIEWER_STYLE = /*#__PURE__*/ Object.freeze({ position: "relative" });
+const SURFACE_STYLE = /*#__PURE__*/ Object.freeze({
   position: "absolute",
   inset: "0",
   width: "100%",
   height: "100%",
 });
-const SLOT_OVERLAY_STYLE = Object.freeze({
+const SLOT_OVERLAY_STYLE = /*#__PURE__*/ Object.freeze({
   position: "absolute",
   inset: "0",
   pointerEvents: "none",
@@ -63,6 +68,14 @@ const SLOT_OVERLAY_STYLE = Object.freeze({
 export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
   name: "TraceSpectrumViewer",
   props: {
+    id: {
+      type: String as PropType<string | undefined>,
+      default: undefined,
+    },
+    a11y: {
+      type: [Boolean, Object] as PropType<boolean | SpectrumA11yOptions | undefined>,
+      default: true,
+    },
     data: {
       type: Object as PropType<SpectrumDataPayload | null | undefined>,
       default: undefined,
@@ -164,8 +177,25 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       typeof event.restoreCount === "number",
   },
   slots: Object as SlotsType<TraceSpectrumViewerSlots>,
-  setup(props, { slots, emit, expose }): SpectrumEngineHandle | RenderFunction {
+  setup(props, { attrs, slots, emit, expose }): SpectrumEngineHandle | RenderFunction {
+    const viewerRef = shallowRef<HTMLDivElement | null>(null);
     const surfaceRef = shallowRef<HTMLDivElement | null>(null);
+    const lastStatusRef: A11yStatusRef = {
+      reason: undefined,
+      contextRestored: false,
+    };
+
+    const initialA11yEnabled = props.a11y !== false;
+    const initialA11yOpts =
+      typeof props.a11y === "object" && props.a11y !== null ? props.a11y : undefined;
+    const disableKeyboardViaA11y = !initialA11yEnabled || initialA11yOpts?.keyboard === false;
+    const resolvedInteractionOptions: TraceViewportInteractionOptions | undefined =
+      disableKeyboardViaA11y
+        ? {
+            ...props.interactionOptions,
+            keyboard: false,
+          }
+        : props.interactionOptions;
 
     const handle = useSpectrumEngine(surfaceRef, {
       data: () => props.data,
@@ -187,14 +217,18 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       ...(props.initialWidth !== undefined ? { initialWidth: props.initialWidth } : {}),
       ...(props.initialHeight !== undefined ? { initialHeight: props.initialHeight } : {}),
       ...(props.initialDpr !== undefined ? { initialDpr: props.initialDpr } : {}),
-      ...(props.interactionOptions !== undefined
-        ? { interactionOptions: props.interactionOptions }
+      ...(resolvedInteractionOptions?.keyboardTarget === undefined
+        ? { keyboardTarget: viewerRef }
+        : {}),
+      ...(resolvedInteractionOptions !== undefined
+        ? { interactionOptions: resolvedInteractionOptions }
         : {}),
       ...(props.platform !== undefined ? { platform: props.platform } : {}),
       onReady(event) {
         emit("ready", event);
       },
       onDomainChange(snapshot, reason) {
+        lastStatusRef.reason = reason;
         emit("update:domain", snapshot);
         emit("domainChange", snapshot, reason);
       },
@@ -214,9 +248,11 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
         emit("webgl2Fallback", event);
       },
       onContextLost(event) {
+        lastStatusRef.contextRestored = false;
         emit("contextLost", event);
       },
       onContextRestored(event) {
+        lastStatusRef.contextRestored = true;
         emit("contextRestored", event);
       },
     });
@@ -253,10 +289,27 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
     };
 
     return () => {
+      const a11yEnabled = props.a11y !== false;
+      const a11yOpts =
+        typeof props.a11y === "object" && props.a11y !== null ? props.a11y : undefined;
+      const explicitDescId = a11yOpts?.descriptionId;
+      const resolvedDescriptionId =
+        explicitDescId !== undefined && explicitDescId.length > 0
+          ? explicitDescId
+          : props.id !== undefined && props.id.length > 0
+            ? `${props.id}-a11y-summary`
+            : undefined;
+      const effectiveKeyboard =
+        a11yEnabled &&
+        props.interactive !== false &&
+        a11yOpts?.keyboard !== false &&
+        props.interactionOptions?.keyboard !== false;
+
       const children: VNodeChild[] = [
         h("div", {
           ref: surfaceRef,
           "data-trace-kit-surface": "",
+          "aria-hidden": "true",
           style: SURFACE_STYLE,
         }),
       ];
@@ -281,18 +334,57 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
         );
       }
 
+      if (a11yEnabled) {
+        children.push(
+          h(A11yRegion, {
+            handle,
+            data: props.data,
+            traces: props.traces,
+            revision: props.revision,
+            domain: props.domain,
+            options: a11yOpts,
+            summaryId: resolvedDescriptionId,
+            keyboardActive: effectiveKeyboard,
+            lastStatusRef,
+          }),
+        );
+      }
+
       if (slots.default !== undefined) {
         children.push(slots.default(slotProps));
       }
 
-      return h(
-        "div",
-        {
-          "data-trace-kit-viewer": "",
-          style: VIEWER_STYLE,
-        },
-        children,
-      );
+      const viewerProps: Record<string, unknown> = {
+        ref: viewerRef,
+        "data-trace-kit-viewer": "",
+        style: VIEWER_STYLE,
+        ...(props.id !== undefined ? { id: props.id } : {}),
+      };
+
+      if (a11yEnabled) {
+        if (attrs["role"] === undefined) {
+          viewerProps["role"] = "region";
+        }
+        if (attrs["aria-roledescription"] === undefined) {
+          viewerProps["aria-roledescription"] =
+            a11yOpts?.roleDescription ?? DEFAULT_ROLE_DESCRIPTION;
+        }
+        if (attrs["aria-label"] === undefined) {
+          viewerProps["aria-label"] = a11yOpts?.label ?? DEFAULT_ARIA_LABEL;
+        }
+        if (attrs["aria-describedby"] === undefined && resolvedDescriptionId !== undefined) {
+          viewerProps["aria-describedby"] = resolvedDescriptionId;
+        }
+        if (
+          attrs["tabindex"] === undefined &&
+          attrs["tabIndex"] === undefined &&
+          effectiveKeyboard
+        ) {
+          viewerProps["tabindex"] = 0;
+        }
+      }
+
+      return h("div", viewerProps, children);
     };
   },
 });

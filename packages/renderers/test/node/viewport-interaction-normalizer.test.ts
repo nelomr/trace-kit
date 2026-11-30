@@ -8,6 +8,10 @@ import {
 } from "@trace-kit/core";
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_KEYBOARD_FINE_PAN_FRACTION,
+  DEFAULT_KEYBOARD_PAN_FRACTION,
+  DEFAULT_KEYBOARD_ZOOM_IN_FACTOR,
+  DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR,
   DEFAULT_MIN_BOX_SIZE_CSS,
   DEFAULT_SETTLE_DEBOUNCE_MS,
   DEFAULT_WHEEL_LINE_HEIGHT_PX,
@@ -15,7 +19,9 @@ import {
   DEFAULT_WHEEL_SENSITIVITY,
   MAX_WHEEL_DELTA_PX,
   classifyPointerRegion,
+  isInteractiveKeyboardTarget,
   normalizeWheelDeltaPx,
+  resolveKeyboardViewportAction,
   resolveWheelAxisMask,
 } from "../../src/controller/input-normalizer.js";
 
@@ -29,6 +35,10 @@ describe("input-normalizer (pure DOM-free Node execution)", () => {
     expect(DEFAULT_WHEEL_SENSITIVITY).toBe(0.001);
     expect(DEFAULT_MIN_BOX_SIZE_CSS).toBe(4);
     expect(DEFAULT_SETTLE_DEBOUNCE_MS).toBe(120);
+    expect(DEFAULT_KEYBOARD_PAN_FRACTION).toBe(0.1);
+    expect(DEFAULT_KEYBOARD_FINE_PAN_FRACTION).toBe(0.02);
+    expect(DEFAULT_KEYBOARD_ZOOM_IN_FACTOR).toBe(0.8);
+    expect(DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR).toBe(1.25);
   });
 
   describe("classifyPointerRegion", () => {
@@ -149,6 +159,80 @@ describe("input-normalizer (pure DOM-free Node execution)", () => {
       // Modifiers still override wheelAxis inside plot.
       expect(resolveWheelAxisMask("plot", "x", true, false, true)).toBe(AXIS_MASK_Y);
       expect(resolveWheelAxisMask("plot", "y", true, true, false)).toBe(AXIS_MASK_X);
+    });
+  });
+
+  describe("resolveKeyboardViewportAction", () => {
+    it("maps Arrow*, Shift+Arrow*, +/-/=/_, Home/0, Escape, and returns null for unbound keys", () => {
+      const resolve = (key: string, shift = false) =>
+        resolveKeyboardViewportAction(key, shift, 0.1, 0.02, 0.8, 1.25);
+
+      expect(resolve("ArrowLeft", false)).toEqual({ kind: "pan", fractionX: -0.1, fractionY: 0 });
+      expect(resolve("ArrowRight", false)).toEqual({ kind: "pan", fractionX: 0.1, fractionY: 0 });
+      expect(resolve("ArrowUp", false)).toEqual({ kind: "pan", fractionX: 0, fractionY: 0.1 });
+      expect(resolve("ArrowDown", false)).toEqual({ kind: "pan", fractionX: 0, fractionY: -0.1 });
+
+      expect(resolve("ArrowLeft", true)).toEqual({ kind: "pan", fractionX: -0.02, fractionY: 0 });
+      expect(resolve("ArrowRight", true)).toEqual({ kind: "pan", fractionX: 0.02, fractionY: 0 });
+      expect(resolve("ArrowUp", true)).toEqual({ kind: "pan", fractionX: 0, fractionY: 0.02 });
+      expect(resolve("ArrowDown", true)).toEqual({ kind: "pan", fractionX: 0, fractionY: -0.02 });
+
+      expect(resolve("+")).toEqual({ kind: "zoom", factorX: 0.8, factorY: 0.8 });
+      expect(resolve("=")).toEqual({ kind: "zoom", factorX: 0.8, factorY: 0.8 });
+      expect(resolve("-")).toEqual({ kind: "zoom", factorX: 1.25, factorY: 1.25 });
+      expect(resolve("_", true)).toEqual({ kind: "zoom", factorX: 1.25, factorY: 1.25 });
+
+      expect(resolve("Home")).toEqual({ kind: "reset" });
+      expect(resolve("0")).toEqual({ kind: "reset" });
+      expect(resolve("Escape")).toEqual({ kind: "cancel" });
+
+      expect(resolve("Tab")).toBeNull();
+      expect(resolve("Enter")).toBeNull();
+      expect(resolve(" ")).toBeNull();
+      expect(resolve("a")).toBeNull();
+    });
+  });
+
+  describe("isInteractiveKeyboardTarget", () => {
+    function mockElement(
+      tagName: string,
+      attrs: Record<string, string> = {},
+      parentElement: EventTarget | null = null,
+      isContentEditable = false,
+    ): EventTarget {
+      const target = new EventTarget();
+      Object.assign(target, {
+        tagName,
+        parentElement,
+        isContentEditable,
+        hasAttribute: (name: string) => Object.prototype.hasOwnProperty.call(attrs, name),
+        getAttribute: (name: string) => attrs[name] ?? null,
+      });
+      return target;
+    }
+
+    it("detects interactive tags, a[href], contenteditable, ARIA roles, and stops at boundary in plain Node", () => {
+      const boundary = mockElement("DIV", { role: "region" });
+      const plainChild = mockElement("SPAN", {}, boundary);
+      const plainAnchor = mockElement("A", {}, boundary);
+      const hrefAnchor = mockElement("A", { href: "#x" }, boundary);
+      const input = mockElement("INPUT", {}, boundary);
+      const nestedInsideButton = mockElement("SPAN", {}, mockElement("BUTTON", {}, boundary));
+      const editableFalse = mockElement("DIV", { contenteditable: "false" }, boundary, false);
+      const editableTrue = mockElement("DIV", { contenteditable: "true" }, boundary, false);
+      const sliderRole = mockElement("DIV", { role: "slider" }, boundary);
+
+      expect(isInteractiveKeyboardTarget(null, boundary)).toBe(false);
+      expect(isInteractiveKeyboardTarget(boundary, boundary)).toBe(false);
+      expect(isInteractiveKeyboardTarget(plainChild, boundary)).toBe(false);
+      expect(isInteractiveKeyboardTarget(plainAnchor, boundary)).toBe(false);
+      expect(isInteractiveKeyboardTarget(editableFalse, boundary)).toBe(false);
+
+      expect(isInteractiveKeyboardTarget(hrefAnchor, boundary)).toBe(true);
+      expect(isInteractiveKeyboardTarget(input, boundary)).toBe(true);
+      expect(isInteractiveKeyboardTarget(nestedInsideButton, boundary)).toBe(true);
+      expect(isInteractiveKeyboardTarget(editableTrue, boundary)).toBe(true);
+      expect(isInteractiveKeyboardTarget(sliderRole, boundary)).toBe(true);
     });
   });
 });

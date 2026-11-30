@@ -49,18 +49,122 @@ describe("react-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
     );
 
     expect(html).toContain('data-trace-kit-viewer=""');
+    expect(html).toContain('role="region"');
+    expect(html).toContain('aria-roledescription="interactive spectrum chart"');
+    expect(html).toContain('aria-label="Spectrum chart"');
+    expect(html).toContain('aria-describedby="ssr-viewer-a11y-summary"');
+    expect(html).toContain('tabindex="0"');
     expect(html).toContain('data-trace-kit-surface=""');
+    expect(html).toMatch(/<div[^>]*data-trace-kit-surface=""[^>]*aria-hidden="true"[^>]*>/);
+    const surfaceTagMatch = html.match(/<div[^>]*data-trace-kit-surface=""[^>]*>/);
+    expect(surfaceTagMatch).not.toBeNull();
+    expect(surfaceTagMatch![0]).not.toContain("tabindex");
     expect(html).toContain('data-trace-kit-slot-overlay=""');
+    expect(html).toContain('data-trace-kit-a11y=""');
+    expect(html).toContain('data-trace-kit-a11y-summary=""');
+    expect(html).toContain('id="ssr-viewer-a11y-summary"');
+    expect(html).toMatch(
+      /<div[^>]*data-trace-kit-a11y-live=""[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*><\/div>/,
+    );
+    expect(html).toContain('data-trace-kit-a11y-table=""');
+    expect(html).toContain("<table>");
+    expect(html).toContain("<caption>");
+    expect(html).toContain('<th scope="col">');
+    expect(html).toContain("<tbody>");
     expect(html).toContain('id="ssr-viewer"');
     expect(html).toContain('class="ssr-chart"');
     expect(html).toContain("canvas2d:1550");
     expect(html).toContain("SSR Legend");
+
+    // Deterministic sibling ordering: surface -> slot-overlay -> a11y -> children
+    const surfaceIdx = html.indexOf('data-trace-kit-surface=""');
+    const overlayIdx = html.indexOf('data-trace-kit-slot-overlay=""');
+    const a11yIdx = html.indexOf('data-trace-kit-a11y=""');
+    const legendIdx = html.indexOf("SSR Legend");
+    expect(surfaceIdx).toBeGreaterThan(-1);
+    expect(overlayIdx).toBeGreaterThan(surfaceIdx);
+    expect(a11yIdx).toBeGreaterThan(overlayIdx);
+    expect(legendIdx).toBeGreaterThan(a11yIdx);
+  });
+
+  it("emits byte-identical SSR HTML across repeated renders and derives aria-describedby strictly from id or a11y.descriptionId", () => {
+    const payload = createSpectrumDataPayload({
+      capacity: 16,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    for (let i = 0; i < 16; i += 1) {
+      payload.x[i] = i * 0.05;
+      payload.y[i] = -50 + i;
+    }
+    commitPayloadRevision(payload, 16);
+
+    const domain = { xMin: 1550, xMax: 1551, yMin: -60, yMax: -20 };
+
+    // Without id or descriptionId: no random or counter-based aria-describedby fabricated
+    const noIdHtml1 = renderToString(createElement(TraceSpectrumViewer, { data: payload, domain }));
+    const noIdHtml2 = renderToString(createElement(TraceSpectrumViewer, { data: payload, domain }));
+    expect(noIdHtml1).toBe(noIdHtml2);
+    expect(noIdHtml1).not.toContain("aria-describedby=");
+    expect(noIdHtml1).toContain('role="region"');
+    expect(noIdHtml1).toContain('aria-label="Spectrum chart"');
+
+    // With explicit id: deterministic `${id}-a11y-summary`
+    const withIdHtml = renderToString(
+      createElement(TraceSpectrumViewer, { id: "osa-main", data: payload, domain }),
+    );
+    expect(withIdHtml).toContain('aria-describedby="osa-main-a11y-summary"');
+    expect(withIdHtml).toContain('id="osa-main-a11y-summary"');
+
+    // With explicit a11y.descriptionId: exact descriptionId preserved
+    const withDescIdHtml = renderToString(
+      createElement(TraceSpectrumViewer, {
+        data: payload,
+        domain,
+        a11y: { descriptionId: "external-help", label: "C-band OSA" },
+      }),
+    );
+    expect(withDescIdHtml).toContain('aria-describedby="external-help"');
+    expect(withDescIdHtml).toContain('aria-label="C-band OSA"');
+  });
+
+  it("omits a11y live/table/summary and outer ARIA/tabindex when a11y={false} while keeping surface aria-hidden", () => {
+    const payload = createSpectrumDataPayload({
+      capacity: 16,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    for (let i = 0; i < 16; i += 1) {
+      payload.x[i] = i * 0.1;
+      payload.y[i] = -45;
+    }
+    commitPayloadRevision(payload, 16);
+
+    const html = renderToString(
+      createElement(TraceSpectrumViewer, {
+        id: "no-a11y",
+        data: payload,
+        a11y: false,
+      }),
+    );
+
+    expect(html).toContain('data-trace-kit-viewer=""');
+    expect(html).toMatch(/<div[^>]*data-trace-kit-surface=""[^>]*aria-hidden="true"[^>]*>/);
+    expect(html).not.toContain("data-trace-kit-a11y");
+    expect(html).not.toContain("data-trace-kit-a11y-live");
+    expect(html).not.toContain("data-trace-kit-a11y-table");
+    expect(html).not.toContain("aria-describedby=");
+    expect(html).not.toContain('role="region"');
+    expect(html).not.toContain("tabindex=");
   });
 
   it("omits slot overlay wrapper during SSR when renderOverlay is absent", () => {
     const html = renderToString(createElement(TraceSpectrumViewer, {}));
     expect(html).toContain('data-trace-kit-viewer=""');
     expect(html).toContain('data-trace-kit-surface=""');
+    expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("data-trace-kit-slot-overlay");
   });
 
