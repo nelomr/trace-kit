@@ -1,5 +1,13 @@
 # @trace-kit/playground
 
+## 0.0.14
+
+### Patch Changes
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+
 ## 0.0.13
 
 ### Patch Changes

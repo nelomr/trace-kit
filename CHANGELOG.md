@@ -5,6 +5,86 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.15](https://github.com/nelomr/trace-kit/releases/tag/v0.0.15) (2026-12-01)
+
+### ⚡ Core Engine (`@trace-kit/core` @ 0.0.15)
+
+**Patch Changes**
+
+- [`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4) Thanks [@nelomr](https://github.com/nelomr)! - Implement zero-GC range selection events, 5-state brush controller, compositor selection overlay, and 1:1 Vue/React opt-in integration (Step 13.3: `range-selection-events`):
+
+  - **`@trace-kit/core` additive zero-GC `"range"` channel and `RangeWireEnvelope`**: Extended `CrosshairSyncBus` with independent range-selection state (`rangeListenerCount`, `getRangeState`, `publishRange`, `clearRange`, `subscribeRange`, `snapshotRangeState`, and dual-channel `dispose()`) preserving positional-scalar zero-GC guarantees (`0` GC events across `200,000` steady-state calls) and automatic `xMin < xMax` / `yMin < yMax` normalization; extended `attachBroadcastSync` with `RangeWireEnvelope` (`kind: "range"`) and independent `crosshairDirty`/`rangeDirty` coalesced flush without channel starvation.
+  - **`@trace-kit/renderers/controller` 5-state `BrushState` machine, gesture arbitration, and compositor selection overlay**: Added `InteractionDragMode = "brush"` and `yieldAltDrag` arbitration on `ViewportInteractionController`; added `createRangeSelectionOverlay`, `DEFAULT_RANGE_SELECTION_STYLE` (`zIndex: 15`, `translate3d` positioning, zero canvas repaints), and `createRangeSelectionController` implementing the explicit 5-state `BrushState` machine (`idle`, `armed`, `brushing`, `selected`, `cancelled`), all 9 `BrushCancelReason` codes, `computeBoxZoomDomain` linear/log10 unprojection, deep-zoom domain pre-clamping, and Canvas2D <-> WebGL2 engine-swap survival (`30` runtime exports / `51` public types).
+  - **`@trace-kit/vue` and `@trace-kit/react` 1:1 opt-in integration**: Added opt-in `rangeSelection`, `onRangeChange` / `@rangeChange`, and `TraceRangeSelectionOptions` across `useSpectrumEngine` and `<TraceSpectrumViewer>` with zero `pointermove`/sync component re-renders, strict 4-stage `rangeSelection -> crosshair -> interaction -> controller` teardown order, React `<StrictMode>` idempotency, SSR/hydration safety, and unchanged 3-symbol runtime export surfaces (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+
+### ⚛️ React Components (`@trace-kit/react` @ 0.0.5)
+
+**Patch Changes**
+
+- [`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4) Thanks [@nelomr](https://github.com/nelomr)! - Implement zero-GC range selection events, 5-state brush controller, compositor selection overlay, and 1:1 Vue/React opt-in integration (Step 13.3: `range-selection-events`):
+
+  - **`@trace-kit/core` additive zero-GC `"range"` channel and `RangeWireEnvelope`**: Extended `CrosshairSyncBus` with independent range-selection state (`rangeListenerCount`, `getRangeState`, `publishRange`, `clearRange`, `subscribeRange`, `snapshotRangeState`, and dual-channel `dispose()`) preserving positional-scalar zero-GC guarantees (`0` GC events across `200,000` steady-state calls) and automatic `xMin < xMax` / `yMin < yMax` normalization; extended `attachBroadcastSync` with `RangeWireEnvelope` (`kind: "range"`) and independent `crosshairDirty`/`rangeDirty` coalesced flush without channel starvation.
+  - **`@trace-kit/renderers/controller` 5-state `BrushState` machine, gesture arbitration, and compositor selection overlay**: Added `InteractionDragMode = "brush"` and `yieldAltDrag` arbitration on `ViewportInteractionController`; added `createRangeSelectionOverlay`, `DEFAULT_RANGE_SELECTION_STYLE` (`zIndex: 15`, `translate3d` positioning, zero canvas repaints), and `createRangeSelectionController` implementing the explicit 5-state `BrushState` machine (`idle`, `armed`, `brushing`, `selected`, `cancelled`), all 9 `BrushCancelReason` codes, `computeBoxZoomDomain` linear/log10 unprojection, deep-zoom domain pre-clamping, and Canvas2D <-> WebGL2 engine-swap survival (`30` runtime exports / `51` public types).
+  - **`@trace-kit/vue` and `@trace-kit/react` 1:1 opt-in integration**: Added opt-in `rangeSelection`, `onRangeChange` / `@rangeChange`, and `TraceRangeSelectionOptions` across `useSpectrumEngine` and `<TraceSpectrumViewer>` with zero `pointermove`/sync component re-renders, strict 4-stage `rangeSelection -> crosshair -> interaction -> controller` teardown order, React `<StrictMode>` idempotency, SSR/hydration safety, and unchanged 3-symbol runtime export surfaces (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+
+### 🎨 Renderers (`@trace-kit/renderers` @ 0.0.13)
+
+**Patch Changes**
+
+- [`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4) Thanks [@nelomr](https://github.com/nelomr)! - Implement zero-GC range selection events, 5-state brush controller, compositor selection overlay, and 1:1 Vue/React opt-in integration (Step 13.3: `range-selection-events`):
+
+  - **`@trace-kit/core` additive zero-GC `"range"` channel and `RangeWireEnvelope`**: Extended `CrosshairSyncBus` with independent range-selection state (`rangeListenerCount`, `getRangeState`, `publishRange`, `clearRange`, `subscribeRange`, `snapshotRangeState`, and dual-channel `dispose()`) preserving positional-scalar zero-GC guarantees (`0` GC events across `200,000` steady-state calls) and automatic `xMin < xMax` / `yMin < yMax` normalization; extended `attachBroadcastSync` with `RangeWireEnvelope` (`kind: "range"`) and independent `crosshairDirty`/`rangeDirty` coalesced flush without channel starvation.
+  - **`@trace-kit/renderers/controller` 5-state `BrushState` machine, gesture arbitration, and compositor selection overlay**: Added `InteractionDragMode = "brush"` and `yieldAltDrag` arbitration on `ViewportInteractionController`; added `createRangeSelectionOverlay`, `DEFAULT_RANGE_SELECTION_STYLE` (`zIndex: 15`, `translate3d` positioning, zero canvas repaints), and `createRangeSelectionController` implementing the explicit 5-state `BrushState` machine (`idle`, `armed`, `brushing`, `selected`, `cancelled`), all 9 `BrushCancelReason` codes, `computeBoxZoomDomain` linear/log10 unprojection, deep-zoom domain pre-clamping, and Canvas2D <-> WebGL2 engine-swap survival (`30` runtime exports / `51` public types).
+  - **`@trace-kit/vue` and `@trace-kit/react` 1:1 opt-in integration**: Added opt-in `rangeSelection`, `onRangeChange` / `@rangeChange`, and `TraceRangeSelectionOptions` across `useSpectrumEngine` and `<TraceSpectrumViewer>` with zero `pointermove`/sync component re-renders, strict 4-stage `rangeSelection -> crosshair -> interaction -> controller` teardown order, React `<StrictMode>` idempotency, SSR/hydration safety, and unchanged 3-symbol runtime export surfaces (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+
+### 🖖 Vue Components (`@trace-kit/vue` @ 0.0.3)
+
+**Patch Changes**
+
+- [`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4) Thanks [@nelomr](https://github.com/nelomr)! - Implement zero-GC range selection events, 5-state brush controller, compositor selection overlay, and 1:1 Vue/React opt-in integration (Step 13.3: `range-selection-events`):
+
+  - **`@trace-kit/core` additive zero-GC `"range"` channel and `RangeWireEnvelope`**: Extended `CrosshairSyncBus` with independent range-selection state (`rangeListenerCount`, `getRangeState`, `publishRange`, `clearRange`, `subscribeRange`, `snapshotRangeState`, and dual-channel `dispose()`) preserving positional-scalar zero-GC guarantees (`0` GC events across `200,000` steady-state calls) and automatic `xMin < xMax` / `yMin < yMax` normalization; extended `attachBroadcastSync` with `RangeWireEnvelope` (`kind: "range"`) and independent `crosshairDirty`/`rangeDirty` coalesced flush without channel starvation.
+  - **`@trace-kit/renderers/controller` 5-state `BrushState` machine, gesture arbitration, and compositor selection overlay**: Added `InteractionDragMode = "brush"` and `yieldAltDrag` arbitration on `ViewportInteractionController`; added `createRangeSelectionOverlay`, `DEFAULT_RANGE_SELECTION_STYLE` (`zIndex: 15`, `translate3d` positioning, zero canvas repaints), and `createRangeSelectionController` implementing the explicit 5-state `BrushState` machine (`idle`, `armed`, `brushing`, `selected`, `cancelled`), all 9 `BrushCancelReason` codes, `computeBoxZoomDomain` linear/log10 unprojection, deep-zoom domain pre-clamping, and Canvas2D <-> WebGL2 engine-swap survival (`30` runtime exports / `51` public types).
+  - **`@trace-kit/vue` and `@trace-kit/react` 1:1 opt-in integration**: Added opt-in `rangeSelection`, `onRangeChange` / `@rangeChange`, and `TraceRangeSelectionOptions` across `useSpectrumEngine` and `<TraceSpectrumViewer>` with zero `pointermove`/sync component re-renders, strict 4-stage `rangeSelection -> crosshair -> interaction -> controller` teardown order, React `<StrictMode>` idempotency, SSR/hydration safety, and unchanged 3-symbol runtime export surfaces (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+
+### 📦 Playground (`@trace-kit/playground` @ 0.0.14)
+
+**Patch Changes**
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+
+### 📦 React Sandbox (`@trace-kit/react-sandbox` @ 0.0.3)
+
+**Patch Changes**
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+  - @trace-kit/react@0.0.5
+
+### 📦 Vue Sandbox (`@trace-kit/vue-sandbox` @ 0.0.3)
+
+**Patch Changes**
+
+- Updated dependencies [[`139e61b`](https://github.com/nelomr/trace-kit/commit/139e61b5e83c1150f832ed5d7f1fa0779b8cfbc4)]:
+  - @trace-kit/core@0.0.15
+  - @trace-kit/renderers@0.0.13
+  - @trace-kit/vue@0.0.3
+
+
 ## [0.0.14](https://github.com/nelomr/trace-kit/releases/tag/v0.0.14) (2026-12-01)
 
 ### ⚡ Core Engine (`@trace-kit/core` @ 0.0.14)
