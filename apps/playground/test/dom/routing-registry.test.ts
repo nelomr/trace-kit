@@ -31,7 +31,7 @@ describe("route registry", () => {
 });
 
 describe("the real view registration", () => {
-  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller and /viewport-interaction once views/index.ts is imported, and nothing else it didn't already have", async () => {
+  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction and /multi-chart-sync once views/index.ts is imported, and nothing else it didn't already have", async () => {
     const before = registeredViews().map((view) => view.path);
     await import("../../src/views/index.js");
     const after = registeredViews().map((view) => view.path);
@@ -41,6 +41,7 @@ describe("the real view registration", () => {
       "/engine-controller",
       "/engine-parity",
       "/home",
+      "/multi-chart-sync",
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",
@@ -48,5 +49,8 @@ describe("the real view registration", () => {
     const viewportView = resolveView(asRoutePath("/viewport-interaction"));
     expect(viewportView).toBeDefined();
     expect(typeof viewportView?.mount).toBe("function");
+    const syncView = resolveView(asRoutePath("/multi-chart-sync"));
+    expect(syncView).toBeDefined();
+    expect(typeof syncView?.mount).toBe("function");
   });
 });

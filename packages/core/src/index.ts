@@ -94,6 +94,7 @@ export type {
 export {
   createViewportTransform,
   projectX,
+  projectAbsoluteX,
   projectY,
   unprojectX,
   unprojectY,
@@ -235,3 +236,30 @@ export {
   projectA11yTable,
   formatA11yDomainSummary,
 } from './a11y/index.js';
+
+export type {
+  SyncChannelKind,
+  CrosshairSyncState,
+  CrosshairSyncListener,
+  CrosshairSyncBusOptions,
+  CrosshairSyncBus,
+  BroadcastMessageEventLike,
+  BroadcastChannelLike,
+  CrosshairWireEnvelope,
+  SyncWireEnvelope,
+  BroadcastSyncOptions,
+  BroadcastSyncBridge,
+  SampleReadout,
+  TraceSampleReadout,
+  NearestSampleOptions,
+} from './sync/index.js';
+export {
+  createCrosshairSyncBus,
+  snapshotCrosshairState,
+  allocateSourceId,
+  attachBroadcastSync,
+  createSampleReadout,
+  createTraceSampleReadout,
+  resolveNearestSample,
+  resolveTraceCollectionReadout,
+} from './sync/index.js';

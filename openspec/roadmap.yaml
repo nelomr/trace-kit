@@ -685,7 +685,33 @@ changes:
     prerequisites: 
       - vue-adapter
       - react-adapter
-    capabilities: not_yet_specified
+    capabilities:
+      - name: allocation-free-hot-path
+        deltas: [ADDED]
+      - name: crosshair-overlay-controller
+        deltas: [ADDED]
+      - name: crosshair-sync-bus
+        deltas: [ADDED]
+      - name: nearest-sample-lookup
+        deltas: [ADDED]
+      - name: package-build-pipeline
+        deltas: [MODIFIED]
+      - name: playground-multi-chart-sync-view
+        deltas: [ADDED]
+      - name: playground-routing
+        deltas: [ADDED, MODIFIED]
+      - name: react-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: react-spectrum-hook
+        deltas: [ADDED, MODIFIED]
+      - name: renderer-lifecycle-manager
+        deltas: [ADDED, MODIFIED]
+      - name: treeshaking-bundle-gate
+        deltas: [MODIFIED]
+      - name: vue-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: vue-spectrum-composable
+        deltas: [ADDED, MODIFIED]
 
   # Inserted at revision 6.
   #

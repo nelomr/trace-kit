@@ -2,6 +2,7 @@
 export {
   createViewportTransform,
   projectX,
+  projectAbsoluteX,
   projectY,
   unprojectX,
   unprojectY,

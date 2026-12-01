@@ -74,6 +74,10 @@ global, acquires a rendering context, or registers an observer at import time.
 | `controller/box-zoom-overlay.ts` | string constants, helper function, one class | none |
 | `controller/invalidation-scheduler.ts` | helper functions, type declarations, one class | none |
 | `controller/viewport-interaction-controller.ts` | helper functions, one private class, one factory function | none |
+| `controller/crosshair-types.ts` | type declarations only | none |
+| `controller/crosshair-overlay.ts` | string constants, a frozen style literal, helper functions, one private class, one factory function | none |
+| `controller/crosshair-controller.ts` | frozen listener-option literals, helper functions, one private class, one factory function | none |
+| `controller/broadcast-bridge.ts` | one factory function (checks `typeof BroadcastChannel` strictly at call time) | none |
 
 ## `src/layout/`
 

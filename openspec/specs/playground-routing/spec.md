@@ -19,8 +19,9 @@ file `apps/playground/src/views/index.ts`.
 - **GIVEN**: the playground with every view module imported by
   `apps/playground/src/views/index.ts` registered
 - **WHEN**: the registry's list of resolvable paths is inspected
-- **THEN**: it equals exactly the set `/home`, `/core-math`, `/svg-export`, `/engine-parity`,
-  `/streaming-transport`, `/engine-controller`, and `/viewport-interaction`, and no other path
+- **THEN**: it equals exactly the 8-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`,
+  `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, and `/multi-chart-sync`,
+  and no other path
 
 ### Requirement: Landing View and Default Route
 A `/home` view MUST be registered, listing every other registered view (read from the registry
@@ -154,3 +155,21 @@ landing view sources, and it MUST appear automatically as a link on `/home`.
 - **GIVEN**: `/home` mounted with all registered views
 - **WHEN**: its navigation links are enumerated
 - **THEN**: one link targets `/viewport-interaction` without any edit to the `/home` view source
+
+### Requirement: The Multi-Chart Sync View Registers at `/multi-chart-sync` Without Shell Edits
+The multi-chart sync view (`playground-multi-chart-sync-view`) MUST be registered through the
+registry's registration function at the path `/multi-chart-sync` with a human-readable label
+(e.g., `"Multi-Chart Sync"`), a mount function, and an unmount function, from a `register.ts`
+under `apps/playground/src/views/multi-chart-sync/` imported by `apps/playground/src/views/index.ts`.
+Registering it MUST require no edit to shell, router, or landing view sources, and it MUST appear
+automatically as a link on `/home`.
+
+#### Scenario: The route resolves to the multi-chart sync view
+- **GIVEN**: the playground with all views registered
+- **WHEN**: the registry resolves `/multi-chart-sync`
+- **THEN**: it returns the multi-chart sync view's mount function
+
+#### Scenario: The landing view lists `/multi-chart-sync` automatically
+- **GIVEN**: `/home` mounted with all registered views
+- **WHEN**: its navigation links are enumerated
+- **THEN**: one link targets `/multi-chart-sync` without any edit to the `/home` view source

@@ -1,6 +1,6 @@
 # Capability: treeshaking-bundle-gate
 
-> Changes: `package-exports-and-treeshaking-gates` (initial, Roadmap Step 12 — real `esbuild` ESM bundling, zero-warning gate, anti-vacuity positive liveness, strict DCE isolation, and gzipped byte ceilings across 11 consumer slices).
+> Changes: `package-exports-and-treeshaking-gates` (initial, Roadmap Step 12 — real `esbuild` ESM bundling, zero-warning gate, anti-vacuity positive liveness, strict DCE isolation, and gzipped byte ceilings across 11 consumer slices); `crosshair-sync-bus` (Roadmap Step 13 — extended negative DCE isolation markers including minification-surviving literals across unrelated slices with all 11 Step 12 gzipped byte ceilings preserved).
 
 ## Requirements
 
@@ -46,33 +46,35 @@ Every consumer slice fixture in `scripts/verify-treeshaking.mjs` MUST actively r
 - **THEN**: it fails the slice on the anti-vacuity positive liveness check even though all negative symbol assertions would trivially hold
 
 ### Requirement: Strict Negative Symbol and Cross-Subpath Dead-Code Isolation
-For each of the `11` representative consumer slices, `scripts/verify-treeshaking.mjs` MUST inspect both the bundled ESM output text and the `esbuild` `metafile.inputs` map to prove that unreachable subsystems are 100% eliminated:
-1. `@trace-kit/core` (`{ lttb }`): MUST exclude CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `projectA11yTable`, `createViewportTransform`, `handleDecimationMessage`, `node:worker_threads`, and `d3-`.
-2. `@trace-kit/core` (`{ minMaxEnvelope }`): MUST exclude `lttb`, CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `projectA11yTable`, `handleDecimationMessage`, `node:worker_threads`, and `d3-`.
-3. `@trace-kit/core/worker` (`{ handleDecimationMessage }`): MUST exclude CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `createViewportTransform`, `projectA11yTable`, `node:worker_threads`, and `d3-`.
-4. `@trace-kit/renderers` (`{ Canvas2DRenderer }`): MUST exclude `WebGL2FigureRenderer`, `floatBitsToUint`, `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, and `createSpectrumEngineController`.
-5. `@trace-kit/renderers/svg` (`{ exportToSvg }`): MUST exclude `Canvas2DRenderer`, `WebGL2FigureRenderer`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, and `createSpectrumEngineController`.
-6. `@trace-kit/renderers/webgl2` (`{ WebGL2FigureRenderer }`): MUST exclude `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, and `createSpectrumEngineController`.
-7. `@trace-kit/renderers/controller` (`{ createSpectrumEngineController }`): MUST exclude `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, and `node:worker_threads`.
-8. `@trace-kit/vue` (`{ snapshotDomain }`, external `vue`): MUST exclude `TraceSpectrumViewer`, `useSpectrumEngine`, `createSpectrumEngineController`, `WebGL2FigureRenderer`, `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `react`, and `d3-`.
-9. `@trace-kit/vue` (`{ useSpectrumEngine }`, external `vue`): MUST exclude `TraceSpectrumViewer`, `A11yRegion`, `projectA11yTable`, `exportToSvg`, `data:font/woff2;base64`, `react`, and `d3-`.
-10. `@trace-kit/react` (`{ snapshotDomain }`, external `react`): MUST exclude `TraceSpectrumViewer`, `useSpectrumEngine`, `createSpectrumEngineController`, `WebGL2FigureRenderer`, `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `vue`, and `d3-`.
-11. `@trace-kit/react` (`{ useSpectrumEngine }`, external `react`): MUST exclude `TraceSpectrumViewer`, `A11yHost`, `projectA11yTable`, `exportToSvg`, `data:font/woff2;base64`, `vue`, and `d3-`.
+For each of the `11` representative consumer slices, `scripts/verify-treeshaking.mjs` MUST inspect both the bundled minified ESM output text (checking both identifier names and minification-surviving property/string literals) and the `esbuild` `metafile.inputs` map to prove that unreachable subsystems — including Step 13 sync bus, nearest-sample lookup, and crosshair controller/overlay/broadcast modules — are 100% eliminated:
+1. `@trace-kit/core` (`{ lttb }`): MUST exclude CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `projectA11yTable`, `createViewportTransform`, `handleDecimationMessage`, `node:worker_threads`, `d3-`, AND Step 13 sync/lookup markers (`createCrosshairSyncBus`, `resolveNearestSample`, `attachBroadcastSync`, `publishCrosshair`, `subscribeCrosshair`, `tk-sync-`, `originId`, `isGap`, `sampleIndex`).
+2. `@trace-kit/core` (`{ minMaxEnvelope }`): MUST exclude `lttb`, CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `projectA11yTable`, `handleDecimationMessage`, `node:worker_threads`, `d3-`, AND Step 13 sync/lookup markers (`createCrosshairSyncBus`, `resolveNearestSample`, `attachBroadcastSync`, `publishCrosshair`, `subscribeCrosshair`, `tk-sync-`, `originId`, `isGap`, `sampleIndex`).
+3. `@trace-kit/core/worker` (`{ handleDecimationMessage }`): MUST exclude CSV/NPY exporters (`exportToCsv`, `exportToNpy`), `createViewportTransform`, `projectA11yTable`, `node:worker_threads`, `d3-`, AND Step 13 sync/lookup markers (`createCrosshairSyncBus`, `resolveNearestSample`, `attachBroadcastSync`, `publishCrosshair`, `subscribeCrosshair`, `tk-sync-`, `originId`, `isGap`, `sampleIndex`).
+4. `@trace-kit/renderers` (`{ Canvas2DRenderer }`): MUST exclude `WebGL2FigureRenderer`, `floatBitsToUint`, `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, `createSpectrumEngineController`, AND Step 13 crosshair/broadcast markers (`createCrosshairController`, `createCrosshairOverlay`, `createBrowserBroadcastBridge`, `data-trace-kit-crosshair`, `hideDuringGesture`, `snapToSample`, `BroadcastChannel`).
+5. `@trace-kit/renderers/svg` (`{ exportToSvg }`): MUST exclude `Canvas2DRenderer`, `WebGL2FigureRenderer`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, `createSpectrumEngineController`, AND Step 13 crosshair/broadcast markers (`createCrosshairController`, `createCrosshairOverlay`, `createBrowserBroadcastBridge`, `data-trace-kit-crosshair`, `hideDuringGesture`, `snapToSample`, `BroadcastChannel`).
+6. `@trace-kit/renderers/webgl2` (`{ WebGL2FigureRenderer }`): MUST exclude `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, `createSpectrumEngineController`, AND Step 13 crosshair/broadcast markers (`createCrosshairController`, `createCrosshairOverlay`, `createBrowserBroadcastBridge`, `data-trace-kit-crosshair`, `hideDuringGesture`, `snapToSample`, `BroadcastChannel`).
+7. `@trace-kit/renderers/controller` (`{ createSpectrumEngineController }`): MUST exclude `exportToSvg`, `data:font/woff2;base64`, `TRACEKIT_INTER_EMBEDDED_FONT`, `node:worker_threads`, AND Step 13 crosshair/broadcast markers (`createCrosshairController`, `createCrosshairOverlay`, `createBrowserBroadcastBridge`, `data-trace-kit-crosshair`, `hideDuringGesture`, `snapToSample`, `BroadcastChannel`), proving that consuming `createSpectrumEngineController` alone tree-shakes out the entire crosshair and broadcast stack.
+8. `@trace-kit/vue` (`{ snapshotDomain }`, external `vue`): MUST exclude `TraceSpectrumViewer`, `useSpectrumEngine`, `createSpectrumEngineController`, `WebGL2FigureRenderer`, `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `react`, `d3-`, AND Step 13 crosshair/sync markers (`createCrosshairController`, `data-trace-kit-crosshair`, `publishCrosshair`).
+9. `@trace-kit/vue` (`{ useSpectrumEngine }`, external `vue`): MUST exclude `TraceSpectrumViewer`, `A11yRegion`, `projectA11yTable`, `exportToSvg`, `data:font/woff2;base64`, `react`, and `d3-`, while remaining within its unchanged `<= 40960` bytes gzipped ceiling.
+10. `@trace-kit/react` (`{ snapshotDomain }`, external `react`): MUST exclude `TraceSpectrumViewer`, `useSpectrumEngine`, `createSpectrumEngineController`, `WebGL2FigureRenderer`, `Canvas2DRenderer`, `exportToSvg`, `data:font/woff2;base64`, `vue`, `d3-`, AND Step 13 crosshair/sync markers (`createCrosshairController`, `data-trace-kit-crosshair`, `publishCrosshair`).
+11. `@trace-kit/react` (`{ useSpectrumEngine }`, external `react`): MUST exclude `TraceSpectrumViewer`, `A11yHost`, `projectA11yTable`, `exportToSvg`, `data:font/woff2;base64`, `vue`, and `d3-`, while remaining within its unchanged `<= 40960` bytes gzipped ceiling.
 
-#### Scenario: Core and worker slices eliminate unreachable DSP, export, a11y, viewport, and Node worker code
-- **GIVEN**: bundled ESM outputs and metafiles for `@trace-kit/core` `{ lttb }`, `@trace-kit/core` `{ minMaxEnvelope }`, and `@trace-kit/core/worker` `{ handleDecimationMessage }`
-- **WHEN**: `scripts/verify-treeshaking.mjs` checks forbidden symbol strings and forbidden metafile input paths
-- **THEN**: zero forbidden symbols or modules appear in any of the three bundles
+All `11` gzipped byte ceilings from Step 12 MUST remain strictly unchanged (zero ceiling increases permitted), and every slice MUST continue to record `0` `esbuild` warnings.
 
-#### Scenario: Renderer slices isolate Canvas2D, SVG, WebGL2, controller, and embedded WOFF2 font payloads
-- **GIVEN**: bundled ESM outputs and metafiles for `@trace-kit/renderers` `{ Canvas2DRenderer }`, `./svg` `{ exportToSvg }`, `./webgl2` `{ WebGL2FigureRenderer }`, and `./controller` `{ createSpectrumEngineController }`
-- **WHEN**: `scripts/verify-treeshaking.mjs` checks forbidden symbol strings and forbidden metafile input paths
-- **THEN**: zero cross-subpath leaks or embedded font payloads appear in any of the four bundles
+#### Scenario: Core and worker slices eliminate all Step 13 sync bus and nearest-sample lookup modules
+- **GIVEN**: bundled minified ESM outputs and metafiles for `@trace-kit/core` `{ lttb }`, `@trace-kit/core` `{ minMaxEnvelope }`, and `@trace-kit/core/worker` `{ handleDecimationMessage }`
+- **WHEN**: `scripts/verify-treeshaking.mjs` evaluates forbidden symbols and minification-surviving literals (`publishCrosshair`, `subscribeCrosshair`, `tk-sync-`, `originId`, `isGap`, `sampleIndex`)
+- **THEN**: zero forbidden symbols, literals, or `src/sync/` module inputs appear in any of the three bundles, and all three stay within their unchanged Step 12 gzipped ceilings (`<= 2560 B`, `<= 1536 B`, `<= 6144 B`)
 
-#### Scenario: Vue and React slices eliminate unused viewer components, a11y layers, cold renderers, and cross-framework runtimes
-- **GIVEN**: bundled ESM outputs and metafiles for `@trace-kit/vue` (`{ snapshotDomain }`, `{ useSpectrumEngine }`) and `@trace-kit/react` (`{ snapshotDomain }`, `{ useSpectrumEngine }`) with their peer frameworks marked external
-- **WHEN**: `scripts/verify-treeshaking.mjs` checks forbidden symbol strings and forbidden metafile input paths
-- **THEN**: `TraceSpectrumViewer` and a11y host/region components are completely eliminated in all four slices, controller/renderer code is eliminated in both `snapshotDomain` slices, and zero SVG, embedded font, `d3-`, or cross-framework references appear
+#### Scenario: Renderer and controller slices eliminate all Step 13 crosshair and BroadcastChannel modules
+- **GIVEN**: bundled minified ESM outputs and metafiles for `@trace-kit/renderers` `{ Canvas2DRenderer }`, `./svg` `{ exportToSvg }`, `./webgl2` `{ WebGL2FigureRenderer }`, and `./controller` `{ createSpectrumEngineController }`
+- **WHEN**: `scripts/verify-treeshaking.mjs` evaluates forbidden crosshair/broadcast markers (`createCrosshairController`, `createCrosshairOverlay`, `createBrowserBroadcastBridge`, `data-trace-kit-crosshair`, `hideDuringGesture`, `snapToSample`, `BroadcastChannel`)
+- **THEN**: zero forbidden markers appear in any of the four bundles — specifically including `renderers-controller` (`{ createSpectrumEngineController }`) — with `0` esbuild warnings and every slice within its unchanged Step 12 gzipped ceiling
+
+#### Scenario: Vue and React slices preserve snapshotDomain isolation and stay within 40,960 B useSpectrumEngine ceilings
+- **GIVEN**: bundled minified ESM outputs and metafiles for `@trace-kit/vue` and `@trace-kit/react` (`{ snapshotDomain }` and `{ useSpectrumEngine }`) with peer frameworks externalized
+- **WHEN**: `node scripts/verify-treeshaking.mjs` runs across all `11` slices
+- **THEN**: both `snapshotDomain` slices exclude all crosshair/sync markers (`<= 1024 B` gz), both `useSpectrumEngine` slices exclude `TraceSpectrumViewer`, a11y components, SVG, and embedded fonts while staying strictly `<= 40960 B` gz, and the gate reports `11/11` passing slices with `0` warnings
 
 ### Requirement: Calibrated Gzipped Byte-Size Ceilings Per Representative Slice
 `scripts/verify-treeshaking.mjs` MUST measure minified raw bytes and `zlib.gzipSync(bundleBytes, { level: 9 }).byteLength` for every slice, print a deterministic tabular report showing slice name, raw bytes, gzipped bytes, ceiling bytes, and status, and MUST fail with a non-zero exit code if any slice's gzipped size exceeds its declared ceiling:

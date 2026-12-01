@@ -1,5 +1,9 @@
 /** @vitest-environment node */
-import { commitPayloadRevision, createSpectrumDataPayload } from "@trace-kit/core";
+import {
+  commitPayloadRevision,
+  createCrosshairSyncBus,
+  createSpectrumDataPayload,
+} from "@trace-kit/core";
 import { describe, expect, it } from "vitest";
 import { createSSRApp, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
@@ -209,10 +213,69 @@ describe("vue-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
     expect(captured).not.toBeNull();
     expect(captured!.controller.value).toBeNull();
     expect(captured!.interaction.value).toBeNull();
+    expect(captured!.crosshair.value).toBeNull();
     expect(captured!.isReady.value).toBe(false);
 
     expect(() => {
       scope.stop();
     }).not.toThrow();
+  });
+
+  it("renders zero crosshair overlay markup during Node SSR when syncBus and crosshair are passed", async () => {
+    expect(typeof window).toBe("undefined");
+    expect(typeof document).toBe("undefined");
+
+    const { TraceSpectrumViewer, useSpectrumEngine } = await import("../../src/index.js");
+    const payload = createSpectrumDataPayload({
+      capacity: 16,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    commitPayloadRevision(payload, 16);
+    const bus = createCrosshairSyncBus({ groupId: "ssr-bus" });
+
+    const baselineHtml = await renderToString(
+      createSSRApp({
+        render() {
+          return h(TraceSpectrumViewer, {
+            data: payload,
+          });
+        },
+      }),
+    );
+
+    const withCrosshairHtml = await renderToString(
+      createSSRApp({
+        render() {
+          return h(TraceSpectrumViewer, {
+            data: payload,
+            syncBus: bus,
+            crosshair: true,
+            syncId: "ssr-chart",
+          });
+        },
+      }),
+    );
+
+    expect(withCrosshairHtml).toBe(baselineHtml);
+    expect(withCrosshairHtml).not.toContain('data-trace-kit-overlay="crosshair"');
+    expect(withCrosshairHtml).not.toContain("data-trace-kit-crosshair");
+    expect(bus.listenerCount).toBe(0);
+
+    const scope = effectScope();
+    let captured: UseSpectrumEngineReturn | null = null;
+    scope.run(() => {
+      captured = useSpectrumEngine(shallowRef(null), {
+        data: payload,
+        syncBus: bus,
+        crosshair: true,
+        syncId: "ssr-scope",
+      });
+    });
+    expect(captured!.crosshair.value).toBeNull();
+    expect(bus.listenerCount).toBe(0);
+    scope.stop();
+    bus.dispose();
   });
 });

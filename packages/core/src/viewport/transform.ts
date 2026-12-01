@@ -208,6 +208,15 @@ export function projectX(t: ViewportTransform, xOffset: number): number {
   return t.plotLeft + (xOffset - t.xOffsetMin) * t.xScale;
 }
 
+/**
+ * Projects an absolute physical X coordinate (`xOrigin + x[i]` space) directly to device pixels.
+ * Safe across heterogeneous charts with differing `xOrigin` values and multi-trace collections
+ * whose transform carries `xOrigin === 0`.
+ */
+export function projectAbsoluteX(t: ViewportTransform, xAbs: number): number {
+  return t.plotLeft + (xAbs - t.xDomainMin) * t.xScale;
+}
+
 export function projectY(t: ViewportTransform, yValue: number): number {
   // The scale kind is fixed for the lifetime of a transform, so this branch is loop-invariant
   // within any render pass and the predictor resolves it after the first sample.

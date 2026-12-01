@@ -1,4 +1,5 @@
 import type {
+  CrosshairSyncBus,
   DecimationPort,
   DecimationSelection,
   SettlementSink,
@@ -9,6 +10,9 @@ import type {
 import type { AxisLayout, FigureStyle } from "@trace-kit/renderers";
 import type {
   BoxSelectEvent,
+  CrosshairController,
+  CrosshairControllerOptions,
+  CrosshairReadoutEvent,
   EngineChangeEvent,
   EngineKind,
   EngineSelectionMode,
@@ -54,6 +58,12 @@ export type TraceViewportInteractionOptions = Omit<
   | "onGestureStateChange"
 >;
 
+/** Opt-in crosshair configuration forwarded to `createCrosshairController`. */
+export type TraceCrosshairOptions = Omit<
+  CrosshairControllerOptions,
+  "controller" | "bus" | "sourceId" | "enabled" | "onReadout"
+>;
+
 /** Configuration options for the visually hidden accessibility layer and focus-scoped keyboard controls. */
 export interface SpectrumA11yOptions {
   /** Accessible label for `[data-trace-kit-viewer]`. Default: `"Spectrum chart"`. */
@@ -93,6 +103,7 @@ export interface SpectrumA11yOptions {
 export interface SpectrumEngineReadyEvent {
   readonly controller: SpectrumEngineController;
   readonly interaction: ViewportInteractionController | null;
+  readonly crosshair: CrosshairController | null;
 }
 
 export interface UseSpectrumEngineOptions {
@@ -112,6 +123,9 @@ export interface UseSpectrumEngineOptions {
   readonly interactive?: MaybeRefOrGetter<boolean | undefined>;
   readonly dragMode?: MaybeRefOrGetter<InteractionDragMode | undefined>;
   readonly homeDomain?: MaybeRefOrGetter<ViewportDomain | undefined>;
+  readonly syncBus?: MaybeRefOrGetter<CrosshairSyncBus | null | undefined>;
+  readonly crosshair?: MaybeRefOrGetter<boolean | TraceCrosshairOptions | undefined>;
+  readonly syncId?: MaybeRefOrGetter<string | undefined>;
 
   // Mount-time (immutable) engine options
   readonly figureStyle?: Partial<FigureStyle>;
@@ -143,12 +157,14 @@ export interface UseSpectrumEngineOptions {
   readonly onWebGL2Fallback?: (event: WebGL2FallbackEvent) => void;
   readonly onContextLost?: (event: WebGL2ContextLostEvent) => void;
   readonly onContextRestored?: (event: WebGL2ContextRestoredEvent) => void;
+  readonly onCrosshairChange?: (event: CrosshairReadoutEvent) => void;
 }
 
 export interface SpectrumEngineHandle {
   // Non-reactive raw controller refs (instances tagged with markRaw)
   readonly controller: Readonly<ShallowRef<SpectrumEngineController | null>>;
   readonly interaction: Readonly<ShallowRef<ViewportInteractionController | null>>;
+  readonly crosshair: Readonly<ShallowRef<CrosshairController | null>>;
 
   // Readonly shallow reactive state refs
   readonly isReady: Readonly<ShallowRef<boolean>>;
@@ -194,6 +210,9 @@ export interface TraceSpectrumViewerProps {
   readonly interactive?: boolean | undefined;
   readonly dragMode?: InteractionDragMode | undefined;
   readonly homeDomain?: ViewportDomain | undefined;
+  readonly syncBus?: CrosshairSyncBus | null | undefined;
+  readonly crosshair?: boolean | TraceCrosshairOptions | undefined;
+  readonly syncId?: string | undefined;
   readonly figureStyle?: Partial<FigureStyle> | undefined;
   readonly axes?: Partial<AxisLayout> | undefined;
   readonly yAxes?: readonly YAxisRegistration[] | undefined;
@@ -219,6 +238,7 @@ export interface TraceSpectrumViewerEmits {
   readonly webgl2Fallback: [event: WebGL2FallbackEvent];
   readonly contextLost: [event: WebGL2ContextLostEvent];
   readonly contextRestored: [event: WebGL2ContextRestoredEvent];
+  readonly crosshairChange: [event: CrosshairReadoutEvent];
 }
 
 export interface TraceSpectrumViewerSlotProps {

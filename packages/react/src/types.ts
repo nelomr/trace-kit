@@ -1,4 +1,5 @@
 import type {
+  CrosshairSyncBus,
   DecimationPort,
   DecimationSelection,
   SettlementSink,
@@ -9,6 +10,9 @@ import type {
 import type { AxisLayout, FigureStyle } from "@trace-kit/renderers";
 import type {
   BoxSelectEvent,
+  CrosshairController,
+  CrosshairControllerOptions,
+  CrosshairReadoutEvent,
   EngineChangeEvent,
   EngineKind,
   EngineSelectionMode,
@@ -88,10 +92,17 @@ export type TraceViewportInteractionOptions = Omit<
   | "onGestureStateChange"
 >;
 
+/** Opt-in crosshair configuration forwarded to `createCrosshairController`. */
+export type TraceCrosshairOptions = Omit<
+  CrosshairControllerOptions,
+  "controller" | "bus" | "sourceId" | "enabled" | "onReadout"
+>;
+
 /** Payload delivered to `onReady` once the controller attaches to a host element. */
 export interface SpectrumEngineReadyEvent {
   readonly controller: SpectrumEngineController;
   readonly interaction: ViewportInteractionController | null;
+  readonly crosshair: CrosshairController | null;
 }
 
 /** Frozen discrete metadata snapshot exposed via `useSyncExternalStore`. */
@@ -117,6 +128,9 @@ export interface UseSpectrumEngineOptions {
   readonly interactive?: boolean | undefined;
   readonly dragMode?: InteractionDragMode | undefined;
   readonly homeDomain?: ViewportDomain | undefined;
+  readonly syncBus?: CrosshairSyncBus | null | undefined;
+  readonly crosshair?: boolean | TraceCrosshairOptions | undefined;
+  readonly syncId?: string | undefined;
 
   // Mount-time (immutable) engine options
   readonly figureStyle?: Partial<FigureStyle> | undefined;
@@ -156,6 +170,7 @@ export interface UseSpectrumEngineOptions {
   readonly onWebGL2Fallback?: ((event: WebGL2FallbackEvent) => void) | undefined;
   readonly onContextLost?: ((event: WebGL2ContextLostEvent) => void) | undefined;
   readonly onContextRestored?: ((event: WebGL2ContextRestoredEvent) => void) | undefined;
+  readonly onCrosshairChange?: ((event: CrosshairReadoutEvent) => void) | undefined;
 }
 
 /** Imperative ref handle exposed by `TraceSpectrumViewer` via `forwardRef` / `useImperativeHandle`. */
@@ -164,6 +179,8 @@ export interface SpectrumEngineHandle {
   readonly controller: SpectrumEngineController | null;
   /** Live active `ViewportInteractionController` instance, or `null` when detached/disabled. */
   readonly interaction: ViewportInteractionController | null;
+  /** Live active `CrosshairController` instance, or `null` when detached/not opted in. */
+  readonly crosshair: CrosshairController | null;
 
   // 11 no-op-guarded imperative methods matching `@trace-kit/vue` 1:1 (arrow-typed for safe destructuring)
   readonly render: () => void;
@@ -188,6 +205,7 @@ export interface SpectrumEngineHandle {
 export interface UseSpectrumEngineReturn extends SpectrumEngineSnapshot, SpectrumEngineHandle {
   readonly controllerRef: RefObject<SpectrumEngineController | null>;
   readonly interactionRef: RefObject<ViewportInteractionController | null>;
+  readonly crosshairRef: RefObject<CrosshairController | null>;
   readonly subscribe: (listener: () => void) => () => void;
   readonly getSnapshot: () => SpectrumEngineSnapshot;
   readonly getServerSnapshot: () => SpectrumEngineSnapshot;

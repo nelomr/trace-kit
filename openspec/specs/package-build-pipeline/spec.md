@@ -39,10 +39,13 @@ This nested shape eliminates `FalseESM` ("Masquerading as ESM") under TypeScript
 - **THEN**: both steps verify that no `exports` field exists on root `package.json` and fail if one is added
 
 ### Requirement: Audited `sideEffects` Declaration
-Every publishable package MUST declare `"sideEffects": false` in its `package.json`, and that declaration MUST be backed by a committed side-effects audit document (`packages/core/SIDE_EFFECTS_AUDIT.md`, `packages/renderers/SIDE-EFFECTS.md`, `packages/vue/SIDE-EFFECTS.md`, `packages/react/SIDE-EFFECTS.md`) enforced by an automated **bidirectional exact set-equality test** against every `.ts` file under that package's `src/**/*.ts`. Specifically, `packages/renderers/SIDE-EFFECTS.md` MUST cover all `50/50` `.ts` files under `packages/renderers/src/` (adding the `14` previously omitted files across `src/index.ts`, `src/figure-renderer.ts`, `src/style.ts`, `src/surface.ts`, `src/canvas2d/*`, `src/path/*`, `src/font/*`, and `src/fixtures/scenarios.ts`, accurately documenting pure in-memory typed-array allocation with no external mutation or DOM access), enforced by `packages/renderers/test/node/side-effects-audit.test.ts`.
+Every publishable package MUST declare `"sideEffects": false` in its `package.json`, and that declaration MUST be backed by a committed side-effects audit document (`packages/core/SIDE_EFFECTS_AUDIT.md`, `packages/renderers/SIDE-EFFECTS.md`, `packages/vue/SIDE-EFFECTS.md`, `packages/react/SIDE-EFFECTS.md`) enforced by an automated **bidirectional exact set-equality test** against every `.ts` file under that package's `src/**/*.ts`. Specifically:
+- `packages/core/SIDE_EFFECTS_AUDIT.md` MUST cover all `45/45` `.ts` files under `packages/core/src/` (adding the `4` pure ES2022 `src/sync/*.ts` modules with side-effect status `none`).
+- `packages/renderers/SIDE-EFFECTS.md` MUST cover all `54/54` `.ts` files under `packages/renderers/src/` (adding the `4` controller crosshair/broadcast modules with side-effect status `none`), enforced by `packages/renderers/test/node/side-effects-audit.test.ts`.
+- `packages/vue/SIDE-EFFECTS.md` (`6/6`) and `packages/react/SIDE-EFFECTS.md` (`6/6`) MUST maintain exact bidirectional set equality with status `none`.
 
 #### Scenario: All four publishable packages pass bidirectional exact set-equality side-effects audits
-- **GIVEN**: `packages/core/SIDE_EFFECTS_AUDIT.md` (41/41), `packages/renderers/SIDE-EFFECTS.md` (50/50), `packages/vue/SIDE-EFFECTS.md` (6/6), and `packages/react/SIDE-EFFECTS.md` (6/6)
+- **GIVEN**: `packages/core/SIDE_EFFECTS_AUDIT.md` (45/45), `packages/renderers/SIDE-EFFECTS.md` (54/54), `packages/vue/SIDE-EFFECTS.md` (6/6), and `packages/react/SIDE-EFFECTS.md` (6/6)
 - **WHEN**: `packages/core/test/side-effects-audit.test.ts`, `packages/renderers/test/node/side-effects-audit.test.ts`, `packages/vue/test/node/vue-build.test.ts`, and `packages/react/test/node/react-build.test.ts` run
 - **THEN**: every audit table's listed file set equals the exact set of `.ts` files under its package's `src/` directory in both directions (zero missing, zero extraneous) and records `none` in its side-effect column for every file
 
@@ -137,18 +140,20 @@ unrelated viewport, CSV export, or SVG modules.
 
 ### Requirement: `packages/core/SIDE_EFFECTS_AUDIT.md` Covers Every New Core Module
 `packages/core/SIDE_EFFECTS_AUDIT.md` MUST maintain exact bidirectional set equality with all
-source files matching `packages/core/src/**/*.ts` (including every new transport, streaming,
-`src/worker.ts`, `src/node/index.ts`, `src/viewport/interaction.ts`, and
-`src/transport/window-invalidation.ts` module), documenting that none performs an import-time
-side effect and keeping `@trace-kit/core` 100% DOM-free (`"lib": ["ES2022"]`) with
-`"sideEffects": false`.
+source files matching `packages/core/src/**/*.ts` — including the `4` new Step 13 modules
+(`src/sync/index.ts`, `src/sync/sync-bus.ts`, `src/sync/nearest-sample.ts`, and
+`src/sync/broadcast-bridge.ts`) — documenting that none performs an import-time side effect and
+keeping `@trace-kit/core` 100% DOM-free (`"lib": ["ES2022"], "types": []`) with
+`"sideEffects": false` and zero new package subpaths (`"."`, `"./worker"`, `"./node"` unchanged).
+`packages/core/test/export-surface.test.ts` MUST explicitly assert the new root runtime exports
+(`projectAbsoluteX`, `createCrosshairSyncBus`, `snapshotCrosshairState`, `allocateSourceId`,
+`attachBroadcastSync`, `createSampleReadout`, `createTraceSampleReadout`, `resolveNearestSample`,
+`resolveTraceCollectionReadout`).
 
-#### Scenario: Bidirectional side-effects audit test passes with all new viewport-interaction core files
-- **GIVEN**: `packages/core/src/**/*.ts` (including `src/viewport/interaction.ts` and
-  `src/transport/window-invalidation.ts`) and `packages/core/SIDE_EFFECTS_AUDIT.md`
-- **WHEN**: `packages/core/test/side-effects-audit.test.ts` runs
-- **THEN**: the file set listed in `SIDE_EFFECTS_AUDIT.md` equals the exact set of `.ts` files
-  under `packages/core/src/` with zero missing and zero extraneous entries
+#### Scenario: Bidirectional side-effects audit and export-surface tests pass with all new core sync modules
+- **GIVEN**: `packages/core/src/**/*.ts` (including `src/sync/{index,sync-bus,nearest-sample,broadcast-bridge}.ts`), `packages/core/SIDE_EFFECTS_AUDIT.md`, and `packages/core/test/export-surface.test.ts`
+- **WHEN**: `packages/core/test/side-effects-audit.test.ts` and `packages/core/test/export-surface.test.ts` run
+- **THEN**: `SIDE_EFFECTS_AUDIT.md` matches `packages/core/src/**/*.ts` with zero missing and zero extraneous entries, `export-surface.test.ts` confirms all new sync/lookup runtime exports on `@trace-kit/core`, and `scripts/verify-package-exports.mjs` confirms exact `11` entrypoints and isolated ES2022 zero-DOM compilation
 
 ### Requirement: `@trace-kit/renderers` Exposes a `./controller` Subpath Built by tsup
 `packages/renderers/package.json` `exports` MUST declare a `"./controller"` entry using nested per-condition resolution:
@@ -158,30 +163,20 @@ side effect and keeping `@trace-kit/core` 100% DOM-free (`"lib": ["ES2022"]`) wi
   "require": { "types": "./dist/controller/index.d.cts", "default": "./dist/controller/index.cjs" }
 }
 ```
-alongside `"."`, `"./font"`, `"./svg"`, `"./webgl2"`, and `"./fixtures"`. `packages/renderers/tsup.config.ts` MUST build `src/controller/index.ts` as a separate entry emitting ESM (`.js`), CJS (`.cjs`), declarations (`.d.ts`, `.d.cts`), sourcemaps, and `.d.ts.map`. The `./controller` subpath MUST preserve its exact sorted set of `23` concrete runtime exports and `31` public TypeScript types, and the root `"."` entry MUST NOT include controller, WebGL2, shader, or SVG code. `packages/renderers/test/node/engine-controller-build.test.ts` MUST assert the nested per-condition `exports["./controller"]` shape.
+alongside `"."`, `"./font"`, `"./svg"`, `"./webgl2"`, and `"./fixtures"` (preserving the exact `11` total entrypoints across all four publishable packages and `splitting: false` for zero bare ESM chunk imports). `packages/renderers/tsup.config.ts` MUST build `src/controller/index.ts` as a separate entry emitting ESM (`.js`), CJS (`.cjs`), declarations (`.d.ts`, `.d.cts`), sourcemaps, and `.d.ts.map`. The `./controller` subpath MUST expose the exact sorted set of `27` concrete runtime exports (adding `DEFAULT_CROSSHAIR_STYLE`, `createBrowserBroadcastBridge`, `createCrosshairController`, and `createCrosshairOverlay` to the existing `23`) and its declared public TypeScript types (adding `LayoutChangeListener`, `CrosshairSyncMode`, `CrosshairStyle`, `CrosshairReadoutEntry`, `CrosshairReadoutEvent`, `CrosshairOverlay`, `CrosshairOverlayOptions`, `CrosshairControllerOptions`, and `CrosshairController` to the existing `31`, totaling `40` public types). The root `"."` entry MUST NOT include controller, crosshair, WebGL2, shader, or SVG code.
 
-#### Scenario: The `./controller` subpath declares nested per-condition exports and preserves all 23 runtime exports and 31 public types
+#### Scenario: The `./controller` subpath declares nested per-condition exports and exposes exact 27 runtime exports and 40 public types
 - **GIVEN**: `packages/renderers/package.json` and the built `@trace-kit/renderers` package
 - **WHEN**: `packages/renderers/test/node/engine-controller-build.test.ts` inspects `exports["./controller"]`, `dist/controller/`, and resolves `@trace-kit/renderers/controller` under ESM and CJS
-- **THEN**: `exports["./controller"]` equals `{ import: { types: "./dist/controller/index.d.ts", default: "./dist/controller/index.js" }, require: { types: "./dist/controller/index.d.cts", default: "./dist/controller/index.cjs" } }`, `dist/controller/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, all `23` concrete runtime exports and `31` public types remain intact, and the root entry excludes controller/WebGL2/SVG code
+- **THEN**: `exports["./controller"]` equals `{ import: { types: "./dist/controller/index.d.ts", default: "./dist/controller/index.js" }, require: { types: "./dist/controller/index.d.cts", default: "./dist/controller/index.cjs" } }`, `dist/controller/` contains `index.js`, `index.cjs`, `index.d.ts`, `index.d.cts`, and `index.d.ts.map`, all `27` concrete runtime exports and `40` public types match exactly, and the root entry excludes controller/crosshair/WebGL2/SVG code
 
 ### Requirement: The `./controller` Subpath Is Included in the `sideEffects` Audit and Reaches Neither the SVG Exporter Nor the Embedded Font Entry
-`packages/renderers/SIDE-EFFECTS.md` MUST list every file under `packages/renderers/src/controller/` (`controller/index.ts`, `controller/types.ts`, `controller/hysteresis.ts`, `controller/engine-controller.ts`, `controller/interaction-types.ts`, `controller/input-normalizer.ts`, `controller/box-zoom-overlay.ts`, `controller/invalidation-scheduler.ts`, `controller/viewport-interaction-controller.ts`) and state that none performs a top-level side effect (`| none |`: no import-time DOM creation, context acquisition, listener/observer registration, or global mutation). The built `./controller` ESM/CJS outputs (`dist/controller/index.js`, `dist/controller/index.cjs`) and their reachable chunks MUST NOT import or inline the `./svg` exporter (`exportToSvg` or `svg/index`) or the `./font` entry (embedded base64 WOFF2 font data URL), and the built `./webgl2` output and its chunks MUST continue not to reach `exportToSvg` or `./font`.
+`packages/renderers/SIDE-EFFECTS.md` MUST list all `13` files under `packages/renderers/src/controller/` (`controller/index.ts`, `controller/types.ts`, `controller/hysteresis.ts`, `controller/engine-controller.ts`, `controller/interaction-types.ts`, `controller/input-normalizer.ts`, `controller/box-zoom-overlay.ts`, `controller/invalidation-scheduler.ts`, `controller/viewport-interaction-controller.ts`, `controller/crosshair-types.ts`, `controller/crosshair-overlay.ts`, `controller/crosshair-controller.ts`, `controller/broadcast-bridge.ts`) and state that none performs a top-level side effect (`| none |`: no import-time DOM creation, `BroadcastChannel` access, context acquisition, listener/observer registration, or global mutation). The built `./controller` ESM/CJS outputs (`dist/controller/index.js`, `dist/controller/index.cjs`) MUST NOT import or inline the `./svg` exporter (`exportToSvg` or `svg/index`) or the `./font` entry (`data:font/woff2;base64` / `TRACEKIT_INTER_EMBEDDED_FONT`), and root `vitest.config.ts` MUST preserve its exact `12` projects while `apps/playground/package.json` retains zero `vue` or `react` dependencies.
 
-#### Scenario: The side-effects audit names every controller module
-- **GIVEN**: `packages/renderers/SIDE-EFFECTS.md` and `packages/renderers/src/controller/*.ts`
-- **WHEN**: the committed audit note is inspected by `packages/renderers/test/node/engine-controller-build.test.ts`
-- **THEN**: it names all `9` `.ts` files under `src/controller/` with a `none` side-effect entry
-
-#### Scenario: Importing ./controller in Node has no import-time side effect
-- **GIVEN**: a Node process with no DOM globals (`document`, `window`, `ResizeObserver`, `OffscreenCanvas` undefined)
-- **WHEN**: `import('@trace-kit/renderers/controller')` is evaluated
-- **THEN**: it resolves without throwing and without accessing any DOM global at import time
-
-#### Scenario: The ./controller bundle does not pull the SVG exporter or embedded font data URL
-- **GIVEN**: the built `./controller` outputs `packages/renderers/dist/controller/index.js`, `packages/renderers/dist/controller/index.cjs`, and their reachable chunks
-- **WHEN**: they are searched for `exportToSvg`, `svg/index`, `data:font/woff2;base64`, and `TRACEKIT_INTER_EMBEDDED_FONT`
-- **THEN**: there is no match in any file
+#### Scenario: The side-effects audit names all 13 controller modules and Node import triggers zero global access
+- **GIVEN**: `packages/renderers/SIDE-EFFECTS.md`, `packages/renderers/src/controller/*.ts`, and a Node process with `document`, `window`, `ResizeObserver`, `OffscreenCanvas`, and `BroadcastChannel` all `undefined`
+- **WHEN**: `packages/renderers/test/node/engine-controller-build.test.ts` runs and `import('@trace-kit/renderers/controller')` is evaluated
+- **THEN**: `SIDE-EFFECTS.md` lists all `13` `.ts` files under `src/controller/` with `none`, Node import resolves without throwing or accessing any browser global, zero SVG/font strings appear in `dist/controller/*`, and `@trace-kit/vue` and `@trace-kit/react` each continue exporting exact sorted keys `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`
 
 ### Requirement: `@trace-kit/vue` Dual ESM/CJS Build, Declarations, and `exports` Map
 `packages/vue/package.json` MUST declare `"name": "@trace-kit/vue"`, `"type": "module"`, `"sideEffects": false`, `"peerDependencies": { "vue": "^3.4.0" }`, `"build": "tsup && tsc -p tsconfig.dts.json"`, and nested per-condition `exports["."]`:

@@ -1,8 +1,9 @@
 /** @vitest-environment node */
+import { createCrosshairSyncBus } from "@trace-kit/core";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const packageRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -33,6 +34,7 @@ function reachable(entry: string): string[] {
 }
 
 const EXPECTED_RUNTIME_EXPORTS = [
+  "DEFAULT_CROSSHAIR_STYLE",
   "DEFAULT_HYSTERESIS_CONFIG",
   "DEFAULT_KEYBOARD_FINE_PAN_FRACTION",
   "DEFAULT_KEYBOARD_PAN_FRACTION",
@@ -48,6 +50,9 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "classifyPointerRegion",
   "computePayloadSampleCount",
   "computeTracesSampleCount",
+  "createBrowserBroadcastBridge",
+  "createCrosshairController",
+  "createCrosshairOverlay",
   "createSpectrumEngineController",
   "createViewportInteractionController",
   "evaluateHysteresisTarget",
@@ -61,6 +66,14 @@ const EXPECTED_RUNTIME_EXPORTS = [
 const EXPECTED_PUBLIC_TYPES = [
   "BoxSelectEvent",
   "BoxZoomState",
+  "CrosshairController",
+  "CrosshairControllerOptions",
+  "CrosshairOverlay",
+  "CrosshairOverlayOptions",
+  "CrosshairReadoutEntry",
+  "CrosshairReadoutEvent",
+  "CrosshairStyle",
+  "CrosshairSyncMode",
   "EngineChangeEvent",
   "EngineChangeReason",
   "EngineKind",
@@ -73,6 +86,7 @@ const EXPECTED_PUBLIC_TYPES = [
   "InteractionDragMode",
   "InteractionGestureState",
   "KeyboardViewportAction",
+  "LayoutChangeListener",
   "PointerRegion",
   "ResizeObserverCallbackLike",
   "ResizeObserverEntryLike",
@@ -107,12 +121,13 @@ describe("the ./controller subpath", () => {
     });
   });
 
-  it("builds ESM, CJS, declarations and declaration maps with all 31 public types", () => {
+  it("builds ESM, CJS, declarations and declaration maps with all 40 public types", () => {
     for (const file of ["index.js", "index.cjs", "index.d.ts", "index.d.cts", "index.d.ts.map"]) {
       expect(existsSync(dist("controller", file)), file).toBe(true);
     }
 
     const dtsSource = readFileSync(dist("controller", "index.d.ts"), "utf8");
+    expect(EXPECTED_PUBLIC_TYPES.length).toBe(40);
     for (const typeName of EXPECTED_PUBLIC_TYPES) {
       expect(dtsSource, `dist/controller/index.d.ts must export ${typeName}`).toMatch(
         new RegExp(`\\b${typeName}\\b`),
@@ -120,31 +135,78 @@ describe("the ./controller subpath", () => {
     }
   });
 
-  it("resolves under ESM and CJS in Node with no DOM globals and exposes exact 23 runtime keys", async () => {
+  it("resolves under ESM and CJS in Node with no DOM/BroadcastChannel access and exposes exact 27 runtime keys", async () => {
     expect(typeof document).toBe("undefined");
     expect(typeof window).toBe("undefined");
     expect(typeof ResizeObserver).toBe("undefined");
     expect(typeof OffscreenCanvas).toBe("undefined");
+    expect(EXPECTED_RUNTIME_EXPORTS.length).toBe(27);
 
-    const esm = (await import("@trace-kit/renderers/controller")) as Record<string, unknown>;
-    expect(Object.keys(esm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
-    expect(typeof esm["createSpectrumEngineController"]).toBe("function");
-    expect(typeof esm["createViewportInteractionController"]).toBe("function");
+    const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "BroadcastChannel");
+    let broadcastChannelReads = 0;
+    Object.defineProperty(globalThis, "BroadcastChannel", {
+      configurable: true,
+      get() {
+        broadcastChannelReads += 1;
+        return undefined;
+      },
+    });
 
-    const cjs = createRequire(import.meta.url)(
-      "@trace-kit/renderers/controller",
-    ) as Record<string, unknown>;
-    expect(Object.keys(cjs).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
-    expect(typeof cjs["createSpectrumEngineController"]).toBe("function");
-    expect(typeof cjs["createViewportInteractionController"]).toBe("function");
+    try {
+      const freshEsmUrl = `${pathToFileURL(dist("controller", "index.js")).href}?bc-guard=1`;
+      const freshEsm = (await import(freshEsmUrl)) as Record<string, unknown>;
+      expect(broadcastChannelReads).toBe(0);
+      expect(Object.keys(freshEsm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
+
+      const esm = (await import("@trace-kit/renderers/controller")) as Record<string, unknown>;
+      expect(Object.keys(esm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
+      expect(typeof esm["createSpectrumEngineController"]).toBe("function");
+      expect(typeof esm["createViewportInteractionController"]).toBe("function");
+      expect(typeof esm["createCrosshairController"]).toBe("function");
+      expect(typeof esm["createCrosshairOverlay"]).toBe("function");
+      expect(typeof esm["createBrowserBroadcastBridge"]).toBe("function");
+      expect(typeof esm["DEFAULT_CROSSHAIR_STYLE"]).toBe("object");
+
+      const cjs = createRequire(import.meta.url)(
+        "@trace-kit/renderers/controller",
+      ) as Record<string, unknown>;
+      expect(broadcastChannelReads).toBe(0);
+      expect(Object.keys(cjs).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
+      expect(typeof cjs["createSpectrumEngineController"]).toBe("function");
+      expect(typeof cjs["createViewportInteractionController"]).toBe("function");
+      expect(typeof cjs["createCrosshairController"]).toBe("function");
+
+      // Calling createBrowserBroadcastBridge when BroadcastChannel is undefined returns null safely.
+      const bus = createCrosshairSyncBus();
+      try {
+        const bridgeFn = esm["createBrowserBroadcastBridge"] as (
+          syncBus: ReturnType<typeof createCrosshairSyncBus>,
+          channelName?: string,
+        ) => unknown;
+        expect(bridgeFn(bus, "trace-kit-sync")).toBeNull();
+      } finally {
+        bus.dispose();
+      }
+    } finally {
+      if (originalDescriptor !== undefined) {
+        Object.defineProperty(globalThis, "BroadcastChannel", originalDescriptor);
+      } else {
+        Reflect.deleteProperty(globalThis, "BroadcastChannel");
+      }
+    }
   });
 
-  it("keeps controller, WebGL2, and SVG exporter code out of the root entry", () => {
+  it("keeps controller, crosshair, WebGL2, and SVG exporter code out of the root entry", () => {
     for (const file of ["index.js", "index.cjs"]) {
       const source = readFileSync(dist(file), "utf8");
       for (const banned of [
         "createSpectrumEngineController",
         "createViewportInteractionController",
+        "createCrosshairController",
+        "createCrosshairOverlay",
+        "createBrowserBroadcastBridge",
+        "DEFAULT_CROSSHAIR_STYLE",
+        "data-trace-kit-crosshair",
         "WebGL2FigureRenderer",
         'getContext("webgl2"',
         "floatBitsToUint",
@@ -182,6 +244,10 @@ describe("the ./controller subpath", () => {
     );
     expect(controllerFiles.sort()).toEqual([
       "box-zoom-overlay.ts",
+      "broadcast-bridge.ts",
+      "crosshair-controller.ts",
+      "crosshair-overlay.ts",
+      "crosshair-types.ts",
       "engine-controller.ts",
       "hysteresis.ts",
       "index.ts",

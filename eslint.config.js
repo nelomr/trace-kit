@@ -189,6 +189,7 @@ export default tseslint.config(
       "packages/core/src/transport/streaming-contract.ts",
       "packages/core/src/transport/materialize.ts",
       "packages/core/src/transport/window-invalidation.ts",
+      "packages/core/src/sync/**/*.ts",
     ],
     rules: {
       "no-restricted-syntax": [

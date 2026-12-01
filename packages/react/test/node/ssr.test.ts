@@ -2,6 +2,7 @@ import {
   AXIS_SIDE_LEFT,
   Y_SCALE_KIND_LINEAR,
   commitPayloadRevision,
+  createCrosshairSyncBus,
   createSpectrumDataPayload,
   createTraceCollection,
 } from "@trace-kit/core";
@@ -196,5 +197,44 @@ describe("react-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
 
     const html = renderToString(createElement(CustomHookComponent));
     expect(html).toContain("false:webgl2:canvas2d");
+  });
+
+  it("emits zero crosshair overlay markup during Node SSR even when syncBus and crosshair={true} are provided", () => {
+    const payload = createSpectrumDataPayload({
+      capacity: 32,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    for (let i = 0; i < 32; i += 1) {
+      payload.x[i] = i * 0.1;
+      payload.y[i] = -40;
+    }
+    commitPayloadRevision(payload, 32);
+
+    const bus = createCrosshairSyncBus({ groupId: "node-ssr" });
+    const htmlWithCrosshair = renderToString(
+      createElement(TraceSpectrumViewer, {
+        id: "ssr-xh",
+        data: payload,
+        domain: { xMin: 1550, xMax: 1554, yMin: -70, yMax: 0 },
+        syncBus: bus,
+        crosshair: true,
+        syncId: "r1",
+      }),
+    );
+    const htmlWithoutCrosshair = renderToString(
+      createElement(TraceSpectrumViewer, {
+        id: "ssr-xh",
+        data: payload,
+        domain: { xMin: 1550, xMax: 1554, yMin: -70, yMax: 0 },
+      }),
+    );
+
+    expect(htmlWithCrosshair).not.toContain("data-trace-kit-overlay");
+    expect(htmlWithCrosshair).not.toContain("data-trace-kit-crosshair");
+    expect(htmlWithCrosshair).toBe(htmlWithoutCrosshair);
+    expect(bus.listenerCount).toBe(0);
+    bus.dispose();
   });
 });

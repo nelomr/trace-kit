@@ -30,6 +30,7 @@ import {
 import type {
   EngineChangeEvent,
   EngineChangeReason,
+  LayoutChangeListener,
   ResizeObserverCallbackLike,
   ResizeObserverEntryLike,
   ResizeObserverLike,
@@ -46,6 +47,21 @@ const DEFAULT_HEIGHT_CSS = 400;
 const DEFAULT_DPR = 1;
 const DEFAULT_CONTEXT_LOST_MESSAGE = "WebGL2 context lost.";
 const EMPTY_CANVASES: readonly HTMLCanvasElement[] = Object.freeze([]);
+const EMPTY_LAYOUT_LISTENERS: readonly LayoutChangeListener[] = Object.freeze([]);
+
+function noopUnsubscribe(): void {
+  // Intentionally empty; returned for disposed controllers without allocating a closure.
+}
+
+function findLayoutListenerIndex(
+  list: readonly LayoutChangeListener[],
+  target: LayoutChangeListener,
+): number {
+  for (let i = 0; i < list.length; i += 1) {
+    if (list[i] === target) return i;
+  }
+  return -1;
+}
 
 function extractStatusMessage(event: Event): string {
   const raw: unknown = Reflect.get(event, "statusMessage");
@@ -170,6 +186,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
   #rafHandle: number | null = null;
   #resizeObserver: ResizeObserverLike | null = null;
+  #layoutListeners: readonly LayoutChangeListener[] = EMPTY_LAYOUT_LISTENERS;
 
   readonly #onFrame: FrameRequestCallback = () => {
     this.#rafHandle = null;
@@ -585,6 +602,18 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
     return this.#domainView;
   }
 
+  get data(): SpectrumDataPayload | null {
+    return this.#activeData;
+  }
+
+  get traces(): TraceCollection | null {
+    return this.#activeTraces;
+  }
+
+  get yAxes(): readonly YAxisRegistration[] | undefined {
+    return this.#yAxes;
+  }
+
   get decimation(): DecimationSelection | undefined {
     return this.#decimation;
   }
@@ -626,6 +655,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
     this.#hysteresisDirty = true;
     this.#refreshPendingKind();
+    this.#notifyLayoutChange();
   }
 
   setTraces(collection: TraceCollection): void {
@@ -663,6 +693,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
     this.#hysteresisDirty = true;
     this.#refreshPendingKind();
+    this.#notifyLayoutChange();
   }
 
   setDomain(xMin: number, xMax: number, yMin: number, yMax: number): void {
@@ -672,6 +703,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
     this.#effectiveDomain.yMin = yMin;
     this.#effectiveDomain.yMax = yMax;
     this.#activeRenderer?.setDomain(xMin, xMax, yMin, yMax);
+    this.#notifyLayoutChange();
   }
 
   resize(width: number, height: number, dpr: number): void {
@@ -683,6 +715,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
     this.#height = validH;
     this.#dpr = validDpr;
     this.#activeRenderer?.resize(validW, validH, validDpr);
+    this.#notifyLayoutChange();
   }
 
   setDecimation(selection: DecimationSelection | undefined): void {
@@ -731,6 +764,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
     if (active) {
       this.#refreshPendingKind();
+      this.#notifyLayoutChange();
       return;
     }
 
@@ -746,12 +780,41 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
     if (desired !== this.#activeKind) {
       const shouldPreRender = this.#activeData !== null || this.#activeTraces !== null;
+      const beforeKind = this.#activeKind;
       this.#transitionTo(desired, "gesture-end", shouldPreRender, shouldPreRender);
+      // If a WebGL2 transition fell back without swapping from Canvas2D, #commitDomAndSwap did
+      // not run, so still notify layout listeners of the gestureActive true -> false edge.
+      if (!this.#disposed && this.#activeKind === beforeKind) {
+        this.#notifyLayoutChange();
+      }
       return;
     }
 
     this.#pendingKind = null;
     this.#hysteresisDirty = false;
+    this.#notifyLayoutChange();
+  }
+
+  subscribeLayoutChange(listener: LayoutChangeListener): () => void {
+    if (this.#disposed) {
+      return noopUnsubscribe;
+    }
+    if (findLayoutListenerIndex(this.#layoutListeners, listener) === -1) {
+      const prev = this.#layoutListeners;
+      const len = prev.length;
+      const next = new Array<LayoutChangeListener>(len + 1);
+      for (let i = 0; i < len; i += 1) {
+        next[i] = prev[i]!;
+      }
+      next[len] = listener;
+      this.#layoutListeners = next;
+    }
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      this.#removeLayoutListener(listener);
+    };
   }
 
   retryWebGL2(): boolean {
@@ -847,12 +910,22 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
   clear(): void {
     if (this.#disposed || this.#contextLost) return;
+    this.#activeData = null;
+    this.#activeTraces = null;
+    this.#sampleCount = 0;
+    this.#lastPayloadRevision = -1;
+    this.#lastXOrigin = Number.NaN;
+    this.#lastTraceCount = 0;
+    this.#hysteresisDirty = true;
+    this.#refreshPendingKind();
     this.#activeRenderer?.clear();
+    this.#notifyLayoutChange();
   }
 
   dispose(): void {
     if (this.#disposed) return;
     this.#disposed = true;
+    this.#layoutListeners = EMPTY_LAYOUT_LISTENERS;
     this.#detachContextListeners();
     this.#contextLost = false;
 
@@ -886,6 +959,33 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
     this.#settlementSink = null;
     this.#pendingKind = null;
     this.#hysteresisDirty = false;
+  }
+
+  #removeLayoutListener(target: LayoutChangeListener): void {
+    if (this.#disposed) return;
+    const prev = this.#layoutListeners;
+    const idx = findLayoutListenerIndex(prev, target);
+    if (idx === -1) return;
+    const len = prev.length;
+    if (len === 1) {
+      this.#layoutListeners = EMPTY_LAYOUT_LISTENERS;
+      return;
+    }
+    const next = new Array<LayoutChangeListener>(len - 1);
+    for (let i = 0; i < idx; i += 1) {
+      next[i] = prev[i]!;
+    }
+    for (let i = idx + 1; i < len; i += 1) {
+      next[i - 1] = prev[i]!;
+    }
+    this.#layoutListeners = next;
+  }
+
+  #notifyLayoutChange(): void {
+    const current = this.#layoutListeners;
+    for (let i = 0; i < current.length; i += 1) {
+      current[i]!();
+    }
   }
 
   #refreshPendingKind(): void {
@@ -1079,6 +1179,10 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
           this.#attachContextListeners(plotCanvas);
         }
       }
+    }
+
+    if (!this.#disposed && this.#transitionSeq === committedSeq) {
+      this.#notifyLayoutChange();
     }
 
     return committedSeq;

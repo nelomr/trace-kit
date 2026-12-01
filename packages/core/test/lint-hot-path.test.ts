@@ -124,6 +124,8 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
       const results = await eslint.lintFiles([
         "packages/core/src/viewport/interaction.ts",
         "packages/core/src/transport/window-invalidation.ts",
+        "packages/core/src/sync/sync-bus.ts",
+        "packages/core/src/sync/nearest-sample.ts",
       ]);
       const violations = results.flatMap((result) =>
         result.messages.map((message) => `${result.filePath}:${message.line} ${message.message}`),
@@ -140,6 +142,8 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
     "packages/core/src/transport/materialize.ts",
     "packages/core/src/viewport/interaction.ts",
     "packages/core/src/transport/window-invalidation.ts",
+    "packages/core/src/sync/sync-bus.ts",
+    "packages/core/src/sync/nearest-sample.ts",
   ]) {
     it(
       `trips every loop-allocation selector at ${relativePath}`,
@@ -164,6 +168,8 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
     "packages/core/src/transport/materialize.ts",
     "packages/core/src/viewport/interaction.ts",
     "packages/core/src/transport/window-invalidation.ts",
+    "packages/core/src/sync/sync-bus.ts",
+    "packages/core/src/sync/nearest-sample.ts",
   ]) {
     it(
       `rejects .subarray inside a loop at ${relativePath}`,
@@ -230,11 +236,13 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
   );
 });
 
-// The two viewport-interaction modules join the hot-path glob: the same fixtures that prove the
-// rule block is live must fail there, and the committed sources must stay violation-free.
+// The viewport-interaction and sync modules join the hot-path glob: the same fixtures that prove
+// the rule block is live must fail there, and the committed sources must stay violation-free.
 const VIEWPORT_INTERACTION_HOT_PATH_FILES = [
   "packages/core/src/viewport/interaction.ts",
   "packages/core/src/transport/window-invalidation.ts",
+  "packages/core/src/sync/sync-bus.ts",
+  "packages/core/src/sync/nearest-sample.ts",
 ] as const;
 
 describe("lint-hot-path glob covers the viewport interaction modules", () => {

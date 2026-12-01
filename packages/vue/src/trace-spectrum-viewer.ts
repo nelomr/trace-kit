@@ -1,4 +1,5 @@
 import type {
+  CrosshairSyncBus,
   DecimationPort,
   DecimationSelection,
   SettlementSink,
@@ -9,6 +10,7 @@ import type {
 import type { AxisLayout, FigureStyle } from "@trace-kit/renderers";
 import type {
   BoxSelectEvent,
+  CrosshairReadoutEvent,
   EngineChangeEvent,
   EngineSelectionMode,
   GestureStateChangeEvent,
@@ -36,6 +38,7 @@ import type {
   SpectrumEngineHandle,
   SpectrumEnginePlatformOptions,
   SpectrumEngineReadyEvent,
+  TraceCrosshairOptions,
   TraceSpectrumViewerSlotProps,
   TraceSpectrumViewerSlots,
   TraceViewportInteractionOptions,
@@ -62,7 +65,7 @@ const SLOT_OVERLAY_STYLE = /*#__PURE__*/ Object.freeze({
  * Pure-TypeScript Vue 3 component wrapping `useSpectrumEngine` with strict two-layer
  * VDOM/hydration-safe DOM isolation (`[data-trace-kit-viewer]` -> childless
  * `[data-trace-kit-surface]` -> optional sibling `[data-trace-kit-slot-overlay]` -> optional
- * trailing `#default`), non-colliding `figureStyle` prop, 10 typed `emits`, lazy getter-backed
+ * trailing `#default`), non-colliding `figureStyle` prop, 11 typed `emits`, lazy getter-backed
  * scoped slots, and `expose(SpectrumEngineHandle)`.
  */
 export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
@@ -110,6 +113,18 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
     },
     homeDomain: {
       type: Object as PropType<ViewportDomain | undefined>,
+      default: undefined,
+    },
+    syncBus: {
+      type: Object as PropType<CrosshairSyncBus | null | undefined>,
+      default: undefined,
+    },
+    crosshair: {
+      type: [Boolean, Object] as PropType<boolean | TraceCrosshairOptions | undefined>,
+      default: undefined,
+    },
+    syncId: {
+      type: String as PropType<string | undefined>,
       default: undefined,
     },
     figureStyle: {
@@ -175,6 +190,7 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       typeof event.statusMessage === "string",
     contextRestored: (event: WebGL2ContextRestoredEvent): boolean =>
       typeof event.restoreCount === "number",
+    crosshairChange: (event: CrosshairReadoutEvent): boolean => typeof event.active === "boolean",
   },
   slots: Object as SlotsType<TraceSpectrumViewerSlots>,
   setup(props, { attrs, slots, emit, expose }): SpectrumEngineHandle | RenderFunction {
@@ -207,6 +223,9 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       interactive: () => props.interactive,
       dragMode: () => props.dragMode,
       homeDomain: () => props.homeDomain,
+      syncBus: () => props.syncBus,
+      crosshair: () => props.crosshair,
+      syncId: () => props.syncId,
       ...(props.figureStyle !== undefined ? { figureStyle: props.figureStyle } : {}),
       ...(props.axes !== undefined ? { axes: props.axes } : {}),
       ...(props.yAxes !== undefined ? { yAxes: props.yAxes } : {}),
@@ -254,6 +273,9 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       onContextRestored(event) {
         lastStatusRef.contextRestored = true;
         emit("contextRestored", event);
+      },
+      onCrosshairChange(event) {
+        emit("crosshairChange", event);
       },
     });
 

@@ -20,6 +20,7 @@ import type { FigureRenderer, FigureRendererKind } from "../../src/figure-render
 import {
   createSpectrumEngineController,
   type EngineChangeEvent,
+  type LayoutChangeListener,
   type ResizeObserverLike,
   type SpectrumEngineController,
   type WebGL2FallbackEvent,
@@ -1798,5 +1799,153 @@ describe("SpectrumEngineController lifecycle & validation", () => {
     expect(renderersB[0]!.disposeCount).toBe(1);
     expect(disconnectCalls).toBe(1);
     expect(hostB.containerRecord.children.length).toBe(0);
+  });
+
+  it("exposes zero-cost readonly data, traces, and yAxes getters across setData, setTraces, and clear", () => {
+    const host = createStubHost();
+    const yAxes: readonly YAxisRegistration[] = [
+      { id: "power", scaleKind: Y_SCALE_KIND_LINEAR, domainMin: -80, domainMax: 0, side: AXIS_SIDE_LEFT },
+    ];
+    const controller = createSpectrumEngineController({
+      container: host.container,
+      createCanvas: host.createCanvas,
+      autoResize: false,
+      yAxes,
+      createCanvas2DRenderer: (opts) =>
+        new RecordingFakeRenderer("canvas2d", "c2d", [extractStub(opts.surface)], undefined, opts.decimation, opts.yAxes),
+      createWebGL2Renderer: () => {
+        throw new Error("unused");
+      },
+    });
+
+    expect(controller.data).toBeNull();
+    expect(controller.traces).toBeNull();
+    expect(controller.yAxes).toBe(yAxes);
+
+    const payload = makePayload(256, 1550);
+    controller.setData(payload);
+    expect(controller.data).toBe(payload);
+    expect(controller.traces).toBeNull();
+
+    const collection = makeTraces([makePayload(128, 1550), makePayload(64, 1555)], 1550, 1560, "power");
+    controller.setTraces(collection);
+    expect(controller.traces).toBe(collection);
+    expect(controller.data).toBeNull();
+
+    controller.clear();
+    expect(controller.data).toBeNull();
+    expect(controller.traces).toBeNull();
+    expect(controller.sampleCount).toBe(0);
+    expect(controller.yAxes).toBe(yAxes);
+
+    controller.dispose();
+    expect(controller.data).toBeNull();
+    expect(controller.traces).toBeNull();
+  });
+
+  it("fires subscribeLayoutChange on setData, setTraces, setDomain, resize, clear, engine swap, and gesture edges, and stays silent on steady render()", () => {
+    const host = createStubHost();
+    const renderers: RecordingFakeRenderer[] = [];
+    const controller = createSpectrumEngineController({
+      container: host.container,
+      createCanvas: host.createCanvas,
+      autoResize: false,
+      createCanvas2DRenderer: (opts) => {
+        const r = new RecordingFakeRenderer("canvas2d", "c2d", [extractStub(opts.surface)]);
+        renderers.push(r);
+        return r;
+      },
+      createWebGL2Renderer: (opts) => {
+        const r = new RecordingFakeRenderer("webgl2", "gl", [
+          extractStub(opts.surfaces.underlay),
+          extractStub(opts.surfaces.plot),
+          extractStub(opts.surfaces.overlay),
+        ]);
+        renderers.push(r);
+        return r;
+      },
+    });
+
+    const spy = vi.fn<LayoutChangeListener>();
+    const unsub = controller.subscribeLayoutChange(spy);
+
+    const smallPayload = makePayload(256, 1550);
+    controller.setData(smallPayload);
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    controller.setDomain(1550, 1560, -80, 0);
+    expect(spy).toHaveBeenCalledTimes(2);
+
+    controller.resize(800, 500, 2);
+    expect(spy).toHaveBeenCalledTimes(3);
+
+    controller.setGestureActive(true);
+    expect(spy).toHaveBeenCalledTimes(4);
+
+    // Duplicate gestureActive=true (no edge) must NOT notify
+    controller.setGestureActive(true);
+    expect(spy).toHaveBeenCalledTimes(4);
+
+    controller.setGestureActive(false);
+    expect(spy).toHaveBeenCalledTimes(5);
+
+    // Duplicate gestureActive=false (no edge) must NOT notify
+    controller.setGestureActive(false);
+    expect(spy).toHaveBeenCalledTimes(5);
+
+    // Steady-state render() calls must NOT notify
+    for (let i = 0; i < 10; i += 1) {
+      controller.render();
+    }
+    expect(spy).toHaveBeenCalledTimes(5);
+
+    // setTraces notifies once
+    controller.setTraces(makeTraces([makePayload(128, 1550)], 1550, 1560));
+    expect(spy).toHaveBeenCalledTimes(6);
+
+    // clear notifies once
+    controller.clear();
+    expect(spy).toHaveBeenCalledTimes(7);
+
+    // Engine swap via hysteresis on render() notifies once
+    controller.setData(makePayload(90_000, 1550));
+    expect(spy).toHaveBeenCalledTimes(8);
+    controller.render();
+    expect(controller.activeKind).toBe("webgl2");
+    expect(spy).toHaveBeenCalledTimes(9);
+
+    // Unsubscribe is idempotent and stops further notifications
+    unsub();
+    unsub();
+    controller.setDomain(1551, 1559, -70, -10);
+    expect(spy).toHaveBeenCalledTimes(9);
+
+    // Re-entrant unsubscribe during dispatch preserves order and does not skip subsequent listeners
+    const order: string[] = [];
+    let unsubA: (() => void) | null = null;
+    unsubA = controller.subscribeLayoutChange(() => {
+      order.push("A");
+      unsubA?.();
+    });
+    const unsubB = controller.subscribeLayoutChange(() => {
+      order.push("B");
+    });
+
+    controller.setDomain(1552, 1558, -60, -20);
+    expect(order).toEqual(["A", "B"]);
+
+    order.length = 0;
+    controller.setDomain(1553, 1557, -50, -30);
+    expect(order).toEqual(["B"]);
+
+    // dispose() clears listeners and post-dispose subscribeLayoutChange is a no-op
+    controller.dispose();
+    unsubB();
+
+    const postDisposeSpy = vi.fn<LayoutChangeListener>();
+    const postUnsub = controller.subscribeLayoutChange(postDisposeSpy);
+    controller.setDomain(0, 1, -1, 1);
+    postUnsub();
+    expect(postDisposeSpy).toHaveBeenCalledTimes(0);
   });
 });

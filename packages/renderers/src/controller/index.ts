@@ -1,3 +1,16 @@
+export { createBrowserBroadcastBridge } from "./broadcast-bridge.js";
+export { createCrosshairController } from "./crosshair-controller.js";
+export { DEFAULT_CROSSHAIR_STYLE, createCrosshairOverlay } from "./crosshair-overlay.js";
+export type {
+  CrosshairController,
+  CrosshairControllerOptions,
+  CrosshairOverlay,
+  CrosshairOverlayOptions,
+  CrosshairReadoutEntry,
+  CrosshairReadoutEvent,
+  CrosshairStyle,
+  CrosshairSyncMode,
+} from "./crosshair-types.js";
 export { createSpectrumEngineController } from "./engine-controller.js";
 export {
   DEFAULT_HYSTERESIS_CONFIG,
@@ -52,6 +65,7 @@ export type {
 export type {
   EngineChangeEvent,
   EngineChangeReason,
+  LayoutChangeListener,
   ResizeObserverCallbackLike,
   ResizeObserverEntryLike,
   ResizeObserverLike,

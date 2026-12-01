@@ -1,11 +1,14 @@
 import type {
+  CrosshairSyncBus,
   DecimationSelection,
   SpectrumDataPayload,
   TraceCollection,
 } from "@trace-kit/core";
 import {
+  createCrosshairController,
   createSpectrumEngineController,
   createViewportInteractionController,
+  type CrosshairController,
   type EngineKind,
   type EngineSelectionMode,
   type InteractionDragMode,
@@ -36,9 +39,27 @@ import {
 } from "./domain-sync.js";
 import type {
   SpectrumEngineSnapshot,
+  TraceCrosshairOptions,
   UseSpectrumEngineOptions,
   UseSpectrumEngineReturn,
 } from "./types.js";
+
+function shouldEnableCrosshair(
+  crosshairProp: boolean | TraceCrosshairOptions | undefined,
+  syncBus: CrosshairSyncBus | null | undefined,
+): boolean {
+  if (crosshairProp === false) return false;
+  if (crosshairProp === true || (typeof crosshairProp === "object" && crosshairProp !== null)) {
+    return true;
+  }
+  return syncBus != null;
+}
+
+function extractCrosshairOptions(
+  crosshairProp: boolean | TraceCrosshairOptions | undefined,
+): TraceCrosshairOptions | undefined {
+  return typeof crosshairProp === "object" && crosshairProp !== null ? crosshairProp : undefined;
+}
 
 interface MetadataStore {
   snapshot: SpectrumEngineSnapshot;
@@ -144,6 +165,8 @@ interface SyncTracker {
   prevMode: EngineSelectionMode | undefined;
   prevDecimation: DecimationSelection | undefined;
   prevRevision: number | undefined;
+  prevSyncId: string | undefined;
+  prevCrosshair: boolean | TraceCrosshairOptions | undefined;
   isCleared: boolean;
 }
 
@@ -165,6 +188,7 @@ export function useSpectrumEngine(
 
   const controllerRef = useRef<SpectrumEngineController | null>(null);
   const interactionRef = useRef<ViewportInteractionController | null>(null);
+  const crosshairRef = useRef<CrosshairController | null>(null);
   const emittedDomainsRef = useRef<WeakSet<ViewportDomain> | null>(null);
   if (emittedDomainsRef.current === null) {
     emittedDomainsRef.current = new WeakSet<ViewportDomain>();
@@ -199,6 +223,8 @@ export function useSpectrumEngine(
     prevMode: undefined,
     prevDecimation: undefined,
     prevRevision: undefined,
+    prevSyncId: undefined,
+    prevCrosshair: undefined,
     isCleared: false,
   });
 
@@ -279,14 +305,46 @@ export function useSpectrumEngine(
     [emitDomainSnapshot, store],
   );
 
+  const attachCrosshair = useCallback(
+    (controller: SpectrumEngineController): CrosshairController => {
+      const opts = latestOptionsRef.current;
+      const crosshairOpts = extractCrosshairOptions(opts?.crosshair);
+      const platform = opts?.platform;
+      const syncBus = opts?.syncBus ?? null;
+      const syncId = opts?.syncId;
+      const reqRaf = crosshairOpts?.requestAnimationFrame ?? platform?.requestAnimationFrame;
+      const cancelRaf = crosshairOpts?.cancelAnimationFrame ?? platform?.cancelAnimationFrame;
+
+      const created = createCrosshairController({
+        ...(crosshairOpts !== undefined ? crosshairOpts : {}),
+        controller,
+        bus: syncBus,
+        enabled: true,
+        ...(syncId !== undefined ? { sourceId: syncId } : {}),
+        ...(reqRaf !== undefined ? { requestAnimationFrame: reqRaf } : {}),
+        ...(cancelRaf !== undefined ? { cancelAnimationFrame: cancelRaf } : {}),
+        onReadout(event) {
+          latestOptionsRef.current?.onCrosshairChange?.(event);
+        },
+      });
+      crosshairRef.current = created;
+      trackerRef.current.prevSyncId = syncId;
+      trackerRef.current.prevCrosshair = opts?.crosshair;
+      return created;
+    },
+    [],
+  );
+
   const disposeInternal = useCallback(
     (isManual: boolean): void => {
+      const activeCrosshair = crosshairRef.current;
       const activeInteraction = interactionRef.current;
       const activeController = controllerRef.current;
       const tracker = trackerRef.current;
       const previousContainer = tracker.mountedContainer;
 
       // Null refs BEFORE invoking .dispose() so re-entrant callbacks observe torn-down state.
+      crosshairRef.current = null;
       interactionRef.current = null;
       controllerRef.current = null;
       tracker.mountedContainer = null;
@@ -299,6 +357,8 @@ export function useSpectrumEngine(
       tracker.prevMode = undefined;
       tracker.prevDecimation = undefined;
       tracker.prevRevision = undefined;
+      tracker.prevSyncId = undefined;
+      tracker.prevCrosshair = undefined;
       tracker.isCleared = false;
 
       store.update({
@@ -306,14 +366,20 @@ export function useSpectrumEngine(
         gestureState: "idle",
       });
 
-      // Strict teardown ordering: interaction FIRST, then controller SECOND.
+      // Strict teardown ordering: crosshair FIRST, interaction SECOND, controller THIRD.
       try {
-        if (activeInteraction !== null && !activeInteraction.disposed) {
-          activeInteraction.dispose();
+        if (activeCrosshair !== null && !activeCrosshair.disposed) {
+          activeCrosshair.dispose();
         }
       } finally {
-        if (activeController !== null && !activeController.disposed) {
-          activeController.dispose();
+        try {
+          if (activeInteraction !== null && !activeInteraction.disposed) {
+            activeInteraction.dispose();
+          }
+        } finally {
+          if (activeController !== null && !activeController.disposed) {
+            activeController.dispose();
+          }
         }
       }
     },
@@ -470,10 +536,15 @@ export function useSpectrumEngine(
         tracker.prevMode = opts?.mode;
         tracker.prevDecimation = opts?.decimation;
         tracker.prevRevision = opts?.revision;
+        tracker.prevCrosshair = opts?.crosshair;
 
         const initialInteractive = opts?.interactive ?? true;
         if (initialInteractive) {
           attachInteraction(rawController);
+        }
+
+        if (shouldEnableCrosshair(opts?.crosshair, opts?.syncBus)) {
+          attachCrosshair(rawController);
         }
 
         store.update({
@@ -494,13 +565,14 @@ export function useSpectrumEngine(
         latestOptionsRef.current?.onReady?.({
           controller: rawController,
           interaction: interactionRef.current,
+          crosshair: crosshairRef.current,
         });
       } catch (error) {
         disposeInternal(false);
         throw error;
       }
     },
-    [attachInteraction, disposeInternal, store, syncControllerMetadata],
+    [attachCrosshair, attachInteraction, disposeInternal, store, syncControllerMetadata],
   );
 
   // Unmount & React.StrictMode simulated cleanup effect
@@ -625,7 +697,17 @@ export function useSpectrumEngine(
     // Step 5: scalar revision bump (Path B streaming seam)
     if (nextRevision !== tracker.prevRevision) {
       if (nextRevision !== undefined) {
-        if (rawDataProp !== undefined || rawTracesProp !== undefined) {
+        if (tracker.isCleared) {
+          if (rawDataProp !== undefined) {
+            active.setData(rawDataProp);
+            tracker.isCleared = false;
+            queuePatch({ sampleCount: active.sampleCount });
+          } else if (rawTracesProp !== undefined) {
+            active.setTraces(rawTracesProp);
+            tracker.isCleared = false;
+            queuePatch({ sampleCount: active.sampleCount });
+          }
+        } else if (rawDataProp !== undefined || rawTracesProp !== undefined) {
           tracker.isCleared = false;
         }
         needsRender = true;
@@ -695,18 +777,86 @@ export function useSpectrumEngine(
     }
   }, [attachInteraction, nextDragMode, nextHomeDomain, nextInteractive]);
 
+  // Separate effect for CrosshairController opt-in and dynamic rebinding without controller teardown
+  const nextSyncBus = options?.syncBus;
+  const nextCrosshair = options?.crosshair;
+  const nextSyncId = options?.syncId;
+
+  useEffect(() => {
+    const activeController = controllerRef.current;
+    if (activeController === null || activeController.disposed) return;
+
+    const tracker = trackerRef.current;
+    const enabled = shouldEnableCrosshair(nextCrosshair, nextSyncBus);
+    const activeCrosshair = crosshairRef.current;
+
+    if (!enabled) {
+      if (activeCrosshair !== null && !activeCrosshair.disposed) {
+        if (activeCrosshair.enabled) {
+          activeCrosshair.setEnabled(false);
+        }
+        const targetBus = nextSyncBus ?? null;
+        if (activeCrosshair.bus !== targetBus) {
+          activeCrosshair.setBus(targetBus);
+        }
+      }
+      return;
+    }
+
+    if (
+      activeCrosshair !== null &&
+      !activeCrosshair.disposed &&
+      nextSyncId !== tracker.prevSyncId
+    ) {
+      crosshairRef.current = null;
+      activeCrosshair.dispose();
+      attachCrosshair(activeController);
+      return;
+    }
+
+    if (activeCrosshair === null || activeCrosshair.disposed) {
+      attachCrosshair(activeController);
+      return;
+    }
+
+    const targetBus = nextSyncBus ?? null;
+    if (activeCrosshair.bus !== targetBus) {
+      activeCrosshair.setBus(targetBus);
+    }
+
+    if (!activeCrosshair.enabled) {
+      activeCrosshair.setEnabled(true);
+    }
+
+    if (nextCrosshair !== tracker.prevCrosshair) {
+      tracker.prevCrosshair = nextCrosshair;
+      const crosshairOpts = extractCrosshairOptions(nextCrosshair);
+      activeCrosshair.setOptions({
+        syncMode: crosshairOpts?.syncMode ?? "x",
+        snapToSample: crosshairOpts?.snapToSample ?? true,
+        showHorizontal: crosshairOpts?.showHorizontal,
+        hideDuringGesture: crosshairOpts?.hideDuringGesture ?? true,
+        ...(crosshairOpts?.style !== undefined ? { style: crosshairOpts.style } : {}),
+      });
+    }
+  }, [attachCrosshair, nextCrosshair, nextSyncBus, nextSyncId]);
+
   // All 11 stable no-op-guarded imperative methods
   const render = useCallback((): void => {
     const active = controllerRef.current;
     if (active === null || active.disposed) return;
     const tracker = trackerRef.current;
     const opts = latestOptionsRef.current;
-    if (
-      tracker.lastAppliedData !== undefined ||
-      tracker.lastAppliedTraces !== undefined ||
-      (opts?.data === undefined && opts?.traces === undefined)
-    ) {
-      tracker.isCleared = false;
+    if (tracker.isCleared) {
+      if (tracker.lastAppliedData !== undefined) {
+        active.setData(tracker.lastAppliedData);
+        tracker.isCleared = false;
+      } else if (tracker.lastAppliedTraces !== undefined) {
+        active.setTraces(tracker.lastAppliedTraces);
+        tracker.isCleared = false;
+      } else if (opts?.data === undefined && opts?.traces === undefined) {
+        tracker.isCleared = false;
+      }
     }
     active.render();
     if (controllerRef.current === active && !active.disposed) {
@@ -719,12 +869,16 @@ export function useSpectrumEngine(
     if (active === null || active.disposed) return;
     const tracker = trackerRef.current;
     const opts = latestOptionsRef.current;
-    if (
-      tracker.lastAppliedData !== undefined ||
-      tracker.lastAppliedTraces !== undefined ||
-      (opts?.data === undefined && opts?.traces === undefined)
-    ) {
-      tracker.isCleared = false;
+    if (tracker.isCleared) {
+      if (tracker.lastAppliedData !== undefined) {
+        active.setData(tracker.lastAppliedData);
+        tracker.isCleared = false;
+      } else if (tracker.lastAppliedTraces !== undefined) {
+        active.setTraces(tracker.lastAppliedTraces);
+        tracker.isCleared = false;
+      } else if (opts?.data === undefined && opts?.traces === undefined) {
+        tracker.isCleared = false;
+      }
     }
     active.requestRender();
   }, []);
@@ -796,8 +950,12 @@ export function useSpectrumEngine(
       get interaction() {
         return interactionRef.current;
       },
+      get crosshair() {
+        return crosshairRef.current;
+      },
       controllerRef,
       interactionRef,
+      crosshairRef,
       isReady: snapshot.isReady,
       activeKind: snapshot.activeKind,
       mode: snapshot.mode,

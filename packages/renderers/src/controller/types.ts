@@ -85,6 +85,12 @@ export interface ResizeObserverLike {
   disconnect(): void;
 }
 
+/**
+ * Listener invoked synchronously whenever `SpectrumEngineController` commits a discrete transform,
+ * layout, data, engine-swap, or gesture-edge change. Never fires on steady-state `render()` frames.
+ */
+export type LayoutChangeListener = () => void;
+
 export interface SpectrumEngineControllerOptions {
   /** Stable outer host element into which the controller mounts and swaps managed `<canvas>` elements. */
   readonly container: HTMLElement;
@@ -153,6 +159,12 @@ export interface SpectrumEngineController {
   readonly transform: ViewportTransform;
   /** Authoritative visible domain (seeded from `yAxes[0]` or `[-1, 1]`, updated by `setDomain` and `setTraces`). */
   readonly domain: ViewportDomain;
+  /** Currently active single-trace payload, or `null` when multi-trace, cleared, or unset. */
+  readonly data: SpectrumDataPayload | null;
+  /** Currently active multi-trace collection, or `null` when single-trace, cleared, or unset. */
+  readonly traces: TraceCollection | null;
+  /** Authoritative Y-axis registrations supplied at construction, if any. */
+  readonly yAxes: readonly YAxisRegistration[] | undefined;
   readonly decimation: DecimationSelection | undefined;
   /** Current CSS width in pixels. */
   readonly width: number;
@@ -168,6 +180,12 @@ export interface SpectrumEngineController {
   setDecimation(selection: DecimationSelection | undefined): void;
   setMode(mode: EngineSelectionMode): void;
   setGestureActive(active: boolean): void;
+  /**
+   * Subscribes to discrete layout/data/swap/gesture-edge changes (`setDomain`, `resize`,
+   * `setData`, `setTraces`, `clear`, engine swaps, and `setGestureActive` transitions). Never fires
+   * on steady `render()` frames. Returns an idempotent unsubscribe function.
+   */
+  subscribeLayoutChange(listener: LayoutChangeListener): () => void;
   /** Clears `webgl2Fallback` latch, syncs revisions, and attempts WebGL2 if eligible and not mid-gesture; returns `activeKind === "webgl2"`. */
   retryWebGL2(): boolean;
   /** Synchronous frame execution: polls optional `DecimationPort`, syncs revisions, evaluates hysteresis if dirty, swaps if needed, and renders. */
