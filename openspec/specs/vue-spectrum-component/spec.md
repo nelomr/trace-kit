@@ -14,13 +14,18 @@
 
 ### Requirement: Strict Two-Layer VDOM-Isolated DOM Topology and Sibling Slots (`#overlay`, `#default`)
 `<TraceSpectrumViewer>` MUST render a strict two-layer host structure that isolates imperative controller DOM mutations from Vue VDOM reconciliation while exposing accessible semantics and isolated visually hidden assistive content:
-1. **Outer root `<div data-trace-kit-viewer>`**: applies base `position: relative` styling, receives native fallthrough attributes (`$attrs`, `class`, `style`, and consumer ARIA/keyboard overrides), applies default ARIA semantics (`role="region"`, `aria-roledescription="interactive spectrum chart"`, `aria-label`, and optional prop-derived deterministic `aria-describedby`) when `a11y !== false`, applies `tabindex="0"` when interactive keyboard navigation is active (`interactive !== false && a11y !== false && interactionOptions?.keyboard !== false`), and serves as the `keyboardTarget` passed to `ViewportInteractionController`.
-2. **Inner imperative surface `<div data-trace-kit-surface aria-hidden="true">`**: styled with `position: absolute; inset: 0; width: 100%; height: 100%;`, explicitly marked `aria-hidden="true"` with no `tabindex`, and containing **zero Vue VNode children** on both server and client. It is owned exclusively by `SpectrumEngineController` (1 Canvas2D `<canvas>` or 3 stacked WebGL2 `<canvas>` elements), `ViewportInteractionController` (`<div data-trace-kit-overlay="box-zoom">`), and opt-in `CrosshairController` (`<div data-trace-kit-overlay="crosshair">`).
+1. **Outer root `<div data-trace-kit-viewer>`**: applies base `position: relative` styling, receives native fallthrough attributes (`$attrs`, `class`, `style`, and consumer ARIA/keyboard overrides), applies default ARIA semantics (`role="region"`, `aria-roledescription="interactive spectrum chart"`, `aria-label`, and optional prop-derived deterministic `aria-describedby`) when `a11y !== false`, applies `tabindex="0"` when interactive keyboard navigation is active (`interactive !== false && a11y !== false && interactionOptions?.keyboard !== false`), and serves as the `keyboardTarget` passed to `ViewportInteractionController` and opt-in `RangeSelectionController`.
+2. **Inner imperative surface `<div data-trace-kit-surface aria-hidden="true">`**: styled with `position: absolute; inset: 0; width: 100%; height: 100%;`, explicitly marked `aria-hidden="true"` with no `tabindex`, and containing **zero Vue VNode children** on both server and client. It is owned exclusively by `SpectrumEngineController` (1 Canvas2D `<canvas>` or 3 stacked WebGL2 `<canvas>` elements), `ViewportInteractionController` (`<div data-trace-kit-overlay="box-zoom">`), opt-in `RangeSelectionController` (`<div data-trace-kit-overlay="selection">` at `zIndex: 15`), and opt-in `CrosshairController` (`<div data-trace-kit-overlay="crosshair">` at `zIndex: 20`).
 3. **Optional sibling overlay wrapper `<div data-trace-kit-slot-overlay>`**: rendered **only** when `slots.overlay` is provided, styled with `position: absolute; inset: 0; pointer-events: none;`, placed as a DOM sibling **after** `data-trace-kit-surface` so consumer HUD readouts paint above all canvas layers and crosshair hairlines without blocking canvas pointer events (interactive children opt in via `pointer-events: auto`).
 4. **Optional isolated visually hidden `<A11yRegion>` sibling**: rendered **only** when `a11y !== false`, placed as a sibling inside `<div data-trace-kit-viewer>` after `data-trace-kit-surface` (and after `data-trace-kit-slot-overlay` when present), housing `[data-trace-kit-a11y-live]` (`aria-live="polite"`, `aria-atomic="true"`) and `[data-trace-kit-a11y-table]` (frozen inline `sr-only` semantic `<table>`).
 5. **Optional trailing `#default` scoped slot**: rendered as a trailing sibling inside `<div data-trace-kit-viewer>`.
 
-Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumViewerSlotProps` object exposing readonly reactive snapshot values (`isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`). Updating reactive state inside `#overlay`, `#default`, or `<A11yRegion>` MUST NOT remove, detach, or disturb imperative `<canvas>` or `[data-trace-kit-overlay="crosshair"]` children inside `data-trace-kit-surface`.
+Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumViewerSlotProps` object exposing readonly reactive snapshot values (`isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`). Updating reactive state inside `#overlay`, `#default`, or `<A11yRegion>` MUST NOT remove, detach, or disturb imperative `<canvas>`, `[data-trace-kit-overlay="selection"]`, or `[data-trace-kit-overlay="crosshair"]` children inside `data-trace-kit-surface`.
+
+#### Scenario: Surface isolates selection and crosshair overlays across slot updates and engine swaps
+- **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" :platform="platform">` mounted in `vue-dom` with `#overlay` slot
+- **WHEN**: `#overlay` reactive state increments and the engine swaps `"canvas2d" -> "webgl2"`
+- **THEN**: `[data-trace-kit-surface]` carries `aria-hidden="true"`, houses `<div data-trace-kit-overlay="selection">` (`zIndex: 15`) and `<div data-trace-kit-overlay="crosshair">` (`zIndex: 20`), and both overlay DOM references remain strictly identical (`===`)
 
 #### Scenario: Two-layer DOM structure shields surface with aria-hidden and isolates crosshair overlay inside surface
 - **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :platform="platform" />` mounted in `vue-dom` with no `#overlay` or `#default` slots and default `a11y`
@@ -46,8 +51,8 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 - **THEN**: `[data-trace-kit-viewer]` has class `"my-viewer"`, preserves `position: relative` alongside `height: 320px` and `width: 640px`, carries `role="region"` and `aria-label="Optical Spectrum"`, does NOT leak `figureStyle` as a DOM attribute, and the renderer factory receives `style: { backgroundColor: "#111111" }`
 
 ### Requirement: `v-model:domain`, Full Typed `emits`, and Typed `expose` Handle (`SpectrumEngineHandle`)
-`<TraceSpectrumViewer>` MUST declare and emit the complete 11-event contract aligned 1:1 with `@trace-kit/renderers/controller` and `@trace-kit/react`:
-- `ready`: `(event: SpectrumEngineReadyEvent)` (`{ controller, interaction, crosshair }`, all `markRaw`)
+`<TraceSpectrumViewer>` MUST declare and emit the complete 12-event contract aligned 1:1 with `@trace-kit/renderers/controller` and `@trace-kit/react`:
+- `ready`: `(event: SpectrumEngineReadyEvent)` (`{ controller, interaction, crosshair, rangeSelection }`, all `markRaw`)
 - `update:domain`: `(domain: ViewportDomain)` (plain `snapshotDomain()` for `v-model:domain`)
 - `domainChange`: `(domain: ViewportDomain, reason: ViewportMutationReason)`
 - `invalidate`: `(event: ViewportInvalidationEvent)`
@@ -58,8 +63,14 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 - `contextLost`: `(event: WebGL2ContextLostEvent)`
 - `contextRestored`: `(event: WebGL2ContextRestoredEvent)`
 - `crosshairChange`: `(event: CrosshairReadoutEvent)`
+- `rangeChange`: `(event: RangeSelectionEvent)`
 
-`<TraceSpectrumViewer>` MUST expose the full `SpectrumEngineHandle` via Vue's `expose(...)` (matching `UseSpectrumEngineReturn`: raw `controller`, `interaction`, and `crosshair` refs, readonly shallow state refs, and all 11 no-op-guarded imperative methods including zero-VDOM `requestRender()`).
+`<TraceSpectrumViewer>` MUST expose the full `SpectrumEngineHandle` via Vue's `expose(...)` (matching `UseSpectrumEngineReturn`: raw `controller`, `interaction`, `crosshair`, and `rangeSelection` refs, readonly shallow state refs, and all 11 no-op-guarded imperative methods including zero-VDOM `requestRender()`).
+
+#### Scenario: All 12 typed events including rangeChange emit accurately and expose rangeSelection on handle
+- **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" :platform="platform" />` mounted in `vue-dom` with a template ref and listeners for `ready` and `rangeChange`
+- **WHEN**: a brush drag commits on `[data-trace-kit-surface]`
+- **THEN**: `ready` delivers `{ controller, interaction, crosshair, rangeSelection }` with `isProxy === false` for all four, `viewerRef.value.rangeSelection.value` matches the live `RangeSelectionController`, and `rangeChange` emits `"brushing"` previews followed by `"committed"` `RangeSelectionEvent`
 
 #### Scenario: v-model:domain and all 11 typed events including crosshairChange emit accurately
 - **GIVEN**: `<TraceSpectrumViewer>` mounted in `vue-dom` with `syncBus` and listeners attached for all 11 declared events (`ready`, `update:domain`, `domainChange`, `invalidate`, `boxSelect`, `gestureStateChange`, `engineChange`, `webgl2Fallback`, `contextLost`, `contextRestored`, `crosshairChange`)
@@ -110,3 +121,15 @@ The internal `<A11yRegion>` component MUST live in `packages/vue/src/a11y-region
 - **GIVEN**: `packages/vue/src/a11y-region.ts` and updated `packages/vue/SIDE-EFFECTS.md`
 - **WHEN**: `packages/vue/test/node/vue-build.test.ts` runs
 - **THEN**: zero `{ deep: true }` watchers are found, `SIDE-EFFECTS.md` bidirectional parity passes with status `none`, zero `useId` imports appear in `packages/vue/src/**`, zero SVG/font renderer imports exist, and `useSpectrumEngine`-only bundles tree-shake out `A11yRegion`
+
+### Requirement: Opt-In `rangeSelection` Prop, Type-Only `TraceRangeSelectionOptions`, SSR Safety, and Preserved 3-Symbol Runtime Exports
+`<TraceSpectrumViewer>` MUST accept `rangeSelection?: boolean | TraceRangeSelectionOptions` and emit `rangeChange` (`@rangeChange`) with 1:1 parity to `@trace-kit/react`:
+1. `TraceRangeSelectionOptions` (`Omit<RangeSelectionControllerOptions, "controller" | "bus" | "sourceId" | "enabled" | "keyboardTarget" | "onRangeChange">`) MUST be exported as a TypeScript type only (`export type`), preserving the exact 3-symbol runtime export surface of `@trace-kit/vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+2. During Node SSR (`renderToString`), rendering `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" />` MUST NOT access DOM globals, MUST NOT throw, and MUST emit zero `[data-trace-kit-overlay="selection"]` markup inside `[data-trace-kit-surface]`.
+3. Brushing locally or receiving remote `syncBus` range updates MUST produce strictly **`0` outer `<TraceSpectrumViewer>` re-renders**.
+4. `@trace-kit/vue` MUST continue enforcing zero `{ deep: true }` watchers and zero Vue 3.5-only `useId()` imports across `packages/vue/src/**/*.ts`.
+
+#### Scenario: Node SSR with rangeSelection emits zero selection DOM and two Vue viewers sync brushed ranges with zero outer re-renders
+- **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" />` rendered via Node `renderToString` (`vue` project), plus two mounted `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" :platform="platform" />` instances instrumented with render counters in `vue-dom`
+- **WHEN**: (1) `renderToString` runs, (2) Viewer 1 drags a 50-move brush and commits on `pointerup`, and (3) `Object.keys(await import("@trace-kit/vue")).sort()` is checked
+- **THEN**: (1) SSR succeeds emitting zero `data-trace-kit-overlay="selection"` markup, (2) Viewer 2's `[data-trace-kit-selection="band"]` syncs via `translate3d` with `data-trace-kit-selection-phase="committed"` while both viewers record `0` additional renders, and (3) runtime exports equal `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`

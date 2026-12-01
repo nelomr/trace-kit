@@ -122,6 +122,7 @@ export const TraceSpectrumViewer: ForwardRefExoticComponent<
       homeDomain: props.homeDomain,
       syncBus: props.syncBus,
       crosshair: props.crosshair,
+      rangeSelection: props.rangeSelection,
       syncId: props.syncId,
       figureStyle: props.figureStyle,
       axes: props.axes,
@@ -172,6 +173,7 @@ export const TraceSpectrumViewer: ForwardRefExoticComponent<
         props.onContextRestored?.(event);
       },
       onCrosshairChange: props.onCrosshairChange,
+      onRangeChange: props.onRangeChange,
     });
 
     useImperativeHandle(
@@ -185,6 +187,9 @@ export const TraceSpectrumViewer: ForwardRefExoticComponent<
         },
         get crosshair() {
           return handle.crosshairRef.current;
+        },
+        get rangeSelection() {
+          return handle.rangeSelectionRef.current;
         },
         render: handle.render,
         requestRender: handle.requestRender,
@@ -206,6 +211,7 @@ export const TraceSpectrumViewer: ForwardRefExoticComponent<
         handle.dispose,
         handle.interactionRef,
         handle.panByFraction,
+        handle.rangeSelectionRef,
         handle.render,
         handle.requestRender,
         handle.resetDomain,

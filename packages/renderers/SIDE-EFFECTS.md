@@ -78,6 +78,9 @@ global, acquires a rendering context, or registers an observer at import time.
 | `controller/crosshair-overlay.ts` | string constants, a frozen style literal, helper functions, one private class, one factory function | none |
 | `controller/crosshair-controller.ts` | frozen listener-option literals, helper functions, one private class, one factory function | none |
 | `controller/broadcast-bridge.ts` | one factory function (checks `typeof BroadcastChannel` strictly at call time) | none |
+| `controller/range-selection-types.ts` | type declarations only | none |
+| `controller/range-selection-overlay.ts` | string constants, a frozen style literal, helper function, one private class, one factory function | none |
+| `controller/range-selection-controller.ts` | a frozen listener-option literal, helper functions, one private class, one factory function | none |
 
 ## `src/layout/`
 

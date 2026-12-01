@@ -5,10 +5,13 @@ import {
   commitPayloadRevision,
   createCrosshairSyncBus,
   createSampleReadout,
+  createSampleSpan,
   createSpectrumDataPayload,
   createTraceCollection,
   createTraceSampleReadout,
+  exportCsv,
   resolveNearestSample,
+  resolveSampleWindow,
   resolveTraceCollectionReadout,
   type BroadcastSyncBridge,
   type CrosshairSyncBus,
@@ -26,12 +29,18 @@ import {
 import {
   createBrowserBroadcastBridge,
   createCrosshairController,
+  createRangeSelectionController,
   createSpectrumEngineController,
   createViewportInteractionController,
+  type BrushMode,
+  type BrushStateChangeEvent,
   type CrosshairController,
   type CrosshairReadoutEvent,
   type CrosshairSyncMode,
   type EngineKind,
+  type InteractionDragMode,
+  type RangeSelectionController,
+  type RangeSelectionEvent,
   type SpectrumEngineController,
   type SpectrumEngineControllerOptions,
   type ViewportDomain,
@@ -198,6 +207,10 @@ interface SyncHudFields {
   readonly chart2Y: HTMLElement;
   readonly chart3Y: HTMLElement;
   readonly chart4Y: HTMLElement;
+  readonly rangeWindow: HTMLElement;
+  readonly brushState: HTMLElement;
+  readonly rangeSamples: HTMLElement;
+  readonly csvExportStatus: HTMLElement;
   readonly hoverRepaints: HTMLElement;
   readonly crossTabStatus: HTMLElement;
   readonly benchLatency: HTMLElement;
@@ -234,6 +247,10 @@ function createSyncHud(parent: HTMLElement): SyncHudFields {
     chart2Y: metric("Ch2 Power (log10)", "chart-2-y", "—"),
     chart3Y: metric("Ch3 Phase / Disp", "chart-3-y", "—"),
     chart4Y: metric("Ch4 Group Delay", "chart-4-y", "—"),
+    rangeWindow: metric("Range Window", "range-window", "—"),
+    brushState: metric("Brush State", "brush-state", "idle"),
+    rangeSamples: metric("Range Samples", "range-samples", "—"),
+    csvExportStatus: metric("CSV Export", "csv-export-status", "—"),
     hoverRepaints: metric("Hover Repaints", "hover-repaints", "0"),
     crossTabStatus: metric("Cross-Tab Sync", "cross-tab-status", "off"),
     benchLatency: metric("Bench Latency", "bench-latency", "—"),
@@ -310,6 +327,14 @@ function makeChartCard(
 }
 
 function isSyncMode(value: string): value is CrosshairSyncMode {
+  return value === "x" || value === "xy";
+}
+
+function isDragMode(value: string): value is InteractionDragMode {
+  return value === "pan" || value === "box-zoom" || value === "brush";
+}
+
+function isBrushMode(value: string): value is BrushMode {
   return value === "x" || value === "xy";
 }
 
@@ -398,6 +423,43 @@ export async function mountMultiChartSync(
     syncModeSelect.appendChild(opt);
   }
 
+  const dragModeSelect = document.createElement("select");
+  dragModeSelect.setAttribute("data-action", "drag-mode-select");
+  dragModeSelect.setAttribute("aria-label", "Interaction drag mode");
+  dragModeSelect.style.cssText =
+    "padding:0.3rem 0.5rem;border:1px solid var(--tk-color-border,#1c2530);border-radius:4px;" +
+    "background:var(--tk-color-surface-raised,#161e27);color:var(--tk-color-text,#e6edf5);" +
+    "font-size:12px";
+  for (const [value, label] of [
+    ["pan", "Drag: Pan"],
+    ["box-zoom", "Drag: Box-Zoom"],
+    ["brush", "Drag: Brush"],
+  ] as const) {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    dragModeSelect.appendChild(opt);
+  }
+
+  const brushModeSelect = document.createElement("select");
+  brushModeSelect.setAttribute("data-action", "brush-mode-select");
+  brushModeSelect.setAttribute("aria-label", "Brush geometry mode");
+  brushModeSelect.style.cssText =
+    "padding:0.3rem 0.5rem;border:1px solid var(--tk-color-border,#1c2530);border-radius:4px;" +
+    "background:var(--tk-color-surface-raised,#161e27);color:var(--tk-color-text,#e6edf5);" +
+    "font-size:12px";
+  for (const [value, label] of [
+    ["x", "Brush: X Range"],
+    ["xy", "Brush: XY Box"],
+  ] as const) {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    brushModeSelect.appendChild(opt);
+  }
+
+  const clearSelectionBtn = makeButton("Clear Selection", "clear-selection");
+  const exportRangeCsvBtn = makeButton("Export Range CSV", "export-range-csv");
   const snapControl = makeCheckbox("Snap to Sample", "snap-to-sample-toggle", true);
   const horizControl = makeCheckbox("Show Horizontal", "show-horizontal-toggle", true);
   const hideGestureControl = makeCheckbox("Hide During Gesture", "hide-during-gesture-toggle", true);
@@ -407,6 +469,10 @@ export async function mountMultiChartSync(
 
   controlsBar.append(
     syncModeSelect,
+    dragModeSelect,
+    brushModeSelect,
+    clearSelectionBtn,
+    exportRangeCsvBtn,
     snapControl.wrapper,
     horizControl.wrapper,
     hideGestureControl.wrapper,
@@ -568,6 +634,36 @@ export async function mountMultiChartSync(
   const controllers: SpectrumEngineController[] = [];
   const interactions: ViewportInteractionController[] = [];
   const crosshairs: CrosshairController[] = [];
+  const rangeSelections: RangeSelectionController[] = [];
+  const sampleSpan = createSampleSpan();
+
+  function updateRangeHud(event: RangeSelectionEvent): void {
+    if (!event.active) {
+      hud.rangeWindow.textContent = "—";
+      hud.rangeSamples.textContent = "—";
+      return;
+    }
+    const xSummary = `${event.xMin.toFixed(4)} – ${event.xMax.toFixed(4)} nm (${event.phase})`;
+    hud.rangeWindow.textContent = event.hasY
+      ? `${xSummary} | Y: ${event.yMin.toFixed(2)} – ${event.yMax.toFixed(2)}`
+      : xSummary;
+
+    resolveSampleWindow(payload1, event.xMin, event.xMax, sampleSpan);
+    const ch1Count = sampleSpan.end - sampleSpan.start;
+    resolveSampleWindow(payload2, event.xMin, event.xMax, sampleSpan);
+    const ch2Count = sampleSpan.end - sampleSpan.start;
+    resolveSampleWindow(payload4, event.xMin, event.xMax, sampleSpan);
+    const ch4Count = sampleSpan.end - sampleSpan.start;
+    hud.rangeSamples.textContent = `Ch1: ${String(ch1Count)} | Ch2: ${String(ch2Count)} | Ch4: ${String(ch4Count)}`;
+  }
+
+  function handleBrushStateChange(event: BrushStateChangeEvent): void {
+    if (event.state === "cancelled" && event.cancelReason !== null) {
+      hud.brushState.textContent = `cancelled (${event.cancelReason})`;
+      return;
+    }
+    hud.brushState.textContent = event.state;
+  }
 
   const home1: ViewportDomain = {
     xMin: X_ORIGIN_NM + FULL_OFFSET_MIN,
@@ -697,12 +793,27 @@ export async function mountMultiChartSync(
         onReadout: spec.onReadout,
       });
       crosshairs.push(xh);
+
+      const rs = createRangeSelectionController({
+        controller: ctrl,
+        bus,
+        sourceId: spec.id,
+        mode: "x",
+        syncMode: "x",
+        trigger: "alt",
+        liveSync: true,
+        ...(spec.id === "chart-1" ? { onRangeChange: updateRangeHud } : {}),
+        onStateChange: handleBrushStateChange,
+      });
+      rangeSelections.push(rs);
     }
   });
 
   // Control state mirrored between DOM bar and shared Tweakpane
   const paneState = {
     syncMode: "x" as CrosshairSyncMode,
+    dragMode: "pan" as InteractionDragMode,
+    brushMode: "x" as BrushMode,
     snapToSample: true,
     showHorizontal: true,
     hideDuringGesture: true,
@@ -717,6 +828,91 @@ export async function mountMultiChartSync(
         showHorizontal: paneState.showHorizontal,
         hideDuringGesture: paneState.hideDuringGesture,
       });
+    }
+    for (const rs of rangeSelections) {
+      rs.setSyncMode(paneState.syncMode);
+    }
+  }
+
+  function applyDragMode(mode: InteractionDragMode): void {
+    paneState.dragMode = mode;
+    dragModeSelect.value = mode;
+    const trigger = mode === "brush" ? "primary" : "alt";
+    for (const inter of interactions) {
+      inter.setDragMode(mode);
+    }
+    for (const rs of rangeSelections) {
+      rs.setTrigger(trigger);
+    }
+  }
+
+  function applyBrushMode(mode: BrushMode): void {
+    paneState.brushMode = mode;
+    brushModeSelect.value = mode;
+    for (const rs of rangeSelections) {
+      rs.setMode(mode);
+    }
+  }
+
+  function clearSelection(): void {
+    if (disposed) return;
+    bus.clearRange();
+    hud.csvExportStatus.textContent = "—";
+  }
+
+  function exportRangeCsv(): void {
+    if (disposed) return;
+    const range = bus.getRangeState();
+    if (!range.active || range.phase !== "committed") {
+      hud.csvExportStatus.textContent = "No range selected";
+      return;
+    }
+
+    let rows = 0;
+    let bytes = 0;
+    const chunks: string[] = [];
+    let isHeader = true;
+    for (const chunk of exportCsv(
+      {
+        entries: [
+          { id: "transmission", payload: payload1 },
+          { id: "power", payload: payload2 },
+          { id: "phase", payload: payload3Phase },
+          { id: "dispersion", payload: payload3Disp },
+          { id: "group-delay", payload: payload4 },
+        ],
+      },
+      range.xMin,
+      range.xMax,
+    )) {
+      chunks.push(chunk);
+      bytes += chunk.length;
+      if (isHeader) {
+        isHeader = false;
+      } else {
+        for (let i = 0; i < chunk.length; i += 1) {
+          if (chunk.charCodeAt(i) === 10) {
+            rows += 1;
+          }
+        }
+      }
+    }
+
+    const kb = (bytes / 1024).toFixed(1);
+    hud.csvExportStatus.textContent = `${String(rows)} rows (${kb} KB)`;
+
+    if (typeof Blob !== "undefined" && typeof URL.createObjectURL === "function") {
+      try {
+        const blob = new Blob(chunks, { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `trace-kit-range-${range.xMin.toFixed(2)}-${range.xMax.toFixed(2)}nm.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch {
+        // Headless DOM environments may not implement object URLs; HUD status is still authoritative.
+      }
     }
   }
 
@@ -810,6 +1006,24 @@ export async function mountMultiChartSync(
     applyCrosshairOptions();
   });
 
+  const dragModeBinding = bindingScope.addBinding(paneState, "dragMode", {
+    label: "Drag Mode",
+    options: { Pan: "pan", "Box-Zoom": "box-zoom", Brush: "brush" },
+  });
+  dragModeBinding.on("change", (ev) => {
+    if (disposed || !isDragMode(String(ev.value))) return;
+    applyDragMode(ev.value);
+  });
+
+  const brushModeBinding = bindingScope.addBinding(paneState, "brushMode", {
+    label: "Brush Mode",
+    options: { "X Range": "x", "XY Box": "xy" },
+  });
+  brushModeBinding.on("change", (ev) => {
+    if (disposed || !isBrushMode(String(ev.value))) return;
+    applyBrushMode(ev.value);
+  });
+
   const snapBinding = bindingScope.addBinding(paneState, "snapToSample", {
     label: "Snap to Sample",
   });
@@ -851,6 +1065,20 @@ export async function mountMultiChartSync(
     paneState.syncMode = syncModeSelect.value;
     applyCrosshairOptions();
   };
+  const onDragModeChange = (): void => {
+    if (disposed || !isDragMode(dragModeSelect.value)) return;
+    applyDragMode(dragModeSelect.value);
+  };
+  const onBrushModeChange = (): void => {
+    if (disposed || !isBrushMode(brushModeSelect.value)) return;
+    applyBrushMode(brushModeSelect.value);
+  };
+  const onClearSelectionClick = (): void => {
+    clearSelection();
+  };
+  const onExportRangeCsvClick = (): void => {
+    exportRangeCsv();
+  };
   const onSnapChange = (): void => {
     if (disposed) return;
     paneState.snapToSample = snapControl.input.checked;
@@ -878,6 +1106,10 @@ export async function mountMultiChartSync(
   };
 
   syncModeSelect.addEventListener("change", onSyncModeChange);
+  dragModeSelect.addEventListener("change", onDragModeChange);
+  brushModeSelect.addEventListener("change", onBrushModeChange);
+  clearSelectionBtn.addEventListener("click", onClearSelectionClick);
+  exportRangeCsvBtn.addEventListener("click", onExportRangeCsvClick);
   snapControl.input.addEventListener("change", onSnapChange);
   horizControl.input.addEventListener("change", onHorizChange);
   hideGestureControl.input.addEventListener("change", onHideGestureChange);
@@ -895,30 +1127,40 @@ export async function mountMultiChartSync(
       broadcastBridge = null;
     }
 
-    // 2. Dispose all four CrosshairController instances
+    // 2. Dispose all four RangeSelectionController instances
+    for (const rs of rangeSelections) {
+      rs.dispose();
+    }
+    rangeSelections.length = 0;
+
+    // 3. Dispose all four CrosshairController instances
     for (const xh of crosshairs) {
       xh.dispose();
     }
     crosshairs.length = 0;
 
-    // 3. Dispose all four ViewportInteractionController instances
+    // 4. Dispose all four ViewportInteractionController instances
     for (const inter of interactions) {
       inter.dispose();
     }
     interactions.length = 0;
 
-    // 4. Dispose all four SpectrumEngineController instances
+    // 5. Dispose all four SpectrumEngineController instances
     for (const ctrl of controllers) {
       ctrl.dispose();
     }
     controllers.length = 0;
 
-    // 5. Dispose the shared CrosshairSyncBus
+    // 6. Dispose the shared CrosshairSyncBus
     bus.dispose();
 
-    // 6. Dispose Tweakpane bindings, detach all view DOM listeners, and clear DOM
+    // 7. Dispose Tweakpane bindings, detach all view DOM listeners, and clear DOM
     bindingScope.disposeAll();
     syncModeSelect.removeEventListener("change", onSyncModeChange);
+    dragModeSelect.removeEventListener("change", onDragModeChange);
+    brushModeSelect.removeEventListener("change", onBrushModeChange);
+    clearSelectionBtn.removeEventListener("click", onClearSelectionClick);
+    exportRangeCsvBtn.removeEventListener("click", onExportRangeCsvClick);
     snapControl.input.removeEventListener("change", onSnapChange);
     horizControl.input.removeEventListener("change", onHorizChange);
     hideGestureControl.input.removeEventListener("change", onHideGestureChange);

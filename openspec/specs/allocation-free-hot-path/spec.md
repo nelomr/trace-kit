@@ -286,29 +286,30 @@ Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entr
 - **THEN**: every real hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
 ### Requirement: Hot-Path Allocation Bans Extend to Core Sync Bus and Nearest-Sample Lookup Modules
-`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST additionally cover:
-- `packages/core/src/sync/sync-bus.ts`
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST continue covering:
+- `packages/core/src/sync/sync-bus.ts` (including the additive `publishRange` and `clearRange` hot paths)
 - `packages/core/src/sync/nearest-sample.ts`
 
 Forbidding inside loops all object/array literals, template literals, `new`, per-call closures, spread elements, allocating typed-array/array methods (`.map`/`.filter`/`.slice`/`.subarray`), and transcendental `Math.*` calls inside loops, as well as module-wide `for...of`, rest parameters, `arguments`, generators, and `async`/`await`.
 
-In addition, steady-state `pointermove` and bus-dispatch handlers inside `packages/renderers/src/controller/crosshair-controller.ts` and `packages/renderers/src/controller/crosshair-overlay.ts` MUST reuse preallocated readout scratch slots, cached rect scalars, and bound event handler references created at construction time so zero per-event scratch objects, arrays, or closures are allocated during pointer sweeps.
+In addition, steady-state `pointermove` and bus-dispatch handlers inside `packages/renderers/src/controller/crosshair-controller.ts`, `packages/renderers/src/controller/crosshair-overlay.ts`, `packages/renderers/src/controller/range-selection-controller.ts`, and `packages/renderers/src/controller/range-selection-overlay.ts` MUST reuse preallocated scratch slots (`#scratchDomain`, `#rangeEvent`, single scalar pointer slot, cached rect scalars, and bound event handler references created at construction time) so zero per-event scratch objects, arrays, `Map`/`Set` entries, or closures are allocated during pointer sweeps or brushing drags.
 
-#### Scenario: ESLint hot-path block rejects banned constructs in core sync modules while committed modules pass cleanly
-- **GIVEN**: an inline fixture linted against the `packages/core/src/sync/sync-bus.ts` or `packages/core/src/sync/nearest-sample.ts` rule block containing an object literal or `.slice(...)` inside a loop, or a `for...of` statement
+#### Scenario: ESLint hot-path block rejects banned constructs in range-extended sync-bus while committed modules pass cleanly
+- **GIVEN**: an inline fixture linted against the `packages/core/src/sync/sync-bus.ts` rule block containing an object literal or `.slice(...)` inside a loop, or a `for...of` statement inside `publishRange`
 - **WHEN**: ESLint evaluates both the fixture and the committed `packages/core/src/sync/sync-bus.ts` and `packages/core/src/sync/nearest-sample.ts`
 - **THEN**: ESLint fails on the fixture naming the offending construct and reports `0` violations on both committed modules
 
 ### Requirement: Zero-GC Gate Covers `CrosshairSyncBus` Dispatch and Pre-Decimation Nearest-Sample Lookup
 Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entryTypes: ["gc"] })` gate (never `performance.memory`) — paired in the same test run with a deliberately allocating control variant that records `> 0` GC events — MUST observe exactly `0` GC events across warmed-up steady-state runs of:
 1. `bus.publishCrosshair(sourceId, x, y, true)` dispatched to `4` active subscribers across `10_000` iterations.
-2. `resolveNearestSample(payload, targetX, out)` over a `100_000`-sample `SpectrumDataPayload` writing into a preallocated `SampleReadout` across `10_000` iterations.
-3. `resolveTraceCollectionReadout(collection, targetX, out)` over a `4`-trace `TraceCollection` writing into a pre-warmed `TraceSampleReadout[]` across `10_000` iterations.
+2. `bus.publishRange(sourceId, xMin, xMax, yMin, yMax, true, "brushing")` dispatched to `4` active range subscribers across `10_000` iterations.
+3. `resolveNearestSample(payload, targetX, out)` over a `100_000`-sample `SpectrumDataPayload` writing into a preallocated `SampleReadout` across `10_000` iterations.
+4. `resolveTraceCollectionReadout(collection, targetX, out)` over a `4`-trace `TraceCollection` writing into a pre-warmed `TraceSampleReadout[]` across `10_000` iterations.
 
-#### Scenario: 10k crosshair bus broadcasts and nearest-sample lookups record zero GC events against a live allocating control
-- **GIVEN**: warmed-up steady-state runs of `bus.publishCrosshair`, `resolveNearestSample`, and `resolveTraceCollectionReadout` (`10_000` iterations each) under `--expose-gc --no-concurrent-recompilation`, plus an allocating control in the same test run (constructing a fresh `{ active, sourceId, x, y }` object per iteration)
+#### Scenario: 10k crosshair and range bus broadcasts plus nearest-sample lookups record zero GC events against a live allocating control
+- **GIVEN**: warmed-up steady-state runs of `bus.publishCrosshair`, `bus.publishRange`, `resolveNearestSample`, and `resolveTraceCollectionReadout` (`10_000` iterations each) in `packages/core/test/sync/sync-allocation-gate.test.ts` under `--expose-gc --no-concurrent-recompilation`, plus an allocating control in the same test run (constructing a fresh `{ active, phase, sourceId, xMin, xMax, yMin, yMax }` object per iteration)
 - **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
-- **THEN**: all three real hot paths record exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
+- **THEN**: all four real hot paths record exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
 ## Contradiction Resolution (closed upstream)
 

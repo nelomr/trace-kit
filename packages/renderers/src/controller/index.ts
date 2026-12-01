@@ -39,6 +39,24 @@ export {
 } from "./input-normalizer.js";
 export type { KeyboardViewportAction } from "./input-normalizer.js";
 export { createViewportInteractionController } from "./viewport-interaction-controller.js";
+export { createRangeSelectionController } from "./range-selection-controller.js";
+export {
+  DEFAULT_RANGE_SELECTION_STYLE,
+  createRangeSelectionOverlay,
+} from "./range-selection-overlay.js";
+export type {
+  BrushCancelReason,
+  BrushMode,
+  BrushState,
+  BrushStateChangeEvent,
+  BrushTrigger,
+  RangeSelectionController,
+  RangeSelectionControllerOptions,
+  RangeSelectionEvent,
+  RangeSelectionOverlay,
+  RangeSelectionOverlayOptions,
+  RangeSelectionStyle,
+} from "./range-selection-types.js";
 export type {
   EngineKind,
   EngineSelectionMode,

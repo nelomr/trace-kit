@@ -237,4 +237,44 @@ describe("react-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
     expect(bus.listenerCount).toBe(0);
     bus.dispose();
   });
+
+  it("emits zero range-selection overlay markup during Node SSR even when syncBus, rangeSelection={true}, and dragMode='brush' are provided", () => {
+    const payload = createSpectrumDataPayload({
+      capacity: 32,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    for (let i = 0; i < 32; i += 1) {
+      payload.x[i] = i * 0.1;
+      payload.y[i] = -40;
+    }
+    commitPayloadRevision(payload, 32);
+
+    const bus = createCrosshairSyncBus({ groupId: "node-ssr-range" });
+    const htmlWithRange = renderToString(
+      createElement(TraceSpectrumViewer, {
+        id: "ssr-range",
+        data: payload,
+        domain: { xMin: 1550, xMax: 1554, yMin: -70, yMax: 0 },
+        syncBus: bus,
+        rangeSelection: true,
+        dragMode: "brush",
+        syncId: "r1",
+      }),
+    );
+    const htmlWithoutRange = renderToString(
+      createElement(TraceSpectrumViewer, {
+        id: "ssr-range",
+        data: payload,
+        domain: { xMin: 1550, xMax: 1554, yMin: -70, yMax: 0 },
+      }),
+    );
+
+    expect(htmlWithRange).not.toContain("data-trace-kit-overlay");
+    expect(htmlWithRange).not.toContain("data-trace-kit-selection");
+    expect(htmlWithRange).toBe(htmlWithoutRange);
+    expect(bus.rangeListenerCount).toBe(0);
+    bus.dispose();
+  });
 });

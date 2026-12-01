@@ -5,12 +5,12 @@
 ## Requirements
 
 ### Requirement: Canonical `useSpectrumEngine(container, options)` API and Mount-Time Forwarding
-`@trace-kit/vue` MUST export `useSpectrumEngine(container, options?)` accepting a `MaybeRefOrGetter<HTMLElement | null | undefined>` host container and optional `UseSpectrumEngineOptions`. Reactive options (`data`, `traces`, `revision`, `domain`, `mode`, `decimation`, `interactive`, `dragMode`, `homeDomain`, `syncBus`, `crosshair`, `syncId`) MUST accept `MaybeRefOrGetter<T>` values. Mount-time immutable options MUST be forwarded to `createSpectrumEngineController`: `figureStyle` (mapped to `style`), `axes`, `yAxes`, `hysteresis`, `decimationPort` (unwrapped via `toRaw`), `settlementSink` (unwrapped via `toRaw`), `autoResize` (default `true`), `initialWidth`, `initialHeight`, `initialDpr`, and grouped `platform` (`SpectrumEnginePlatformOptions`: `createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`).
+`@trace-kit/vue` MUST export `useSpectrumEngine(container, options?)` accepting a `MaybeRefOrGetter<HTMLElement | null | undefined>` host container and optional `UseSpectrumEngineOptions`. Reactive options (`data`, `traces`, `revision`, `domain`, `mode`, `decimation`, `interactive`, `dragMode`, `homeDomain`, `syncBus`, `crosshair`, `rangeSelection`, `syncId`) MUST accept `MaybeRefOrGetter<T>` values. Mount-time immutable options MUST be forwarded to `createSpectrumEngineController`: `figureStyle` (mapped to `style`), `axes`, `yAxes`, `hysteresis`, `decimationPort` (unwrapped via `toRaw`), `settlementSink` (unwrapped via `toRaw`), `autoResize` (default `true`), `initialWidth`, `initialHeight`, `initialDpr`, and grouped `platform` (`SpectrumEnginePlatformOptions`: `createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`).
 
-#### Scenario: Mount-time options including figureStyle, platform seams, and optional syncBus/crosshair forward cleanly
-- **GIVEN**: a host `HTMLElement` in `vue-dom` and `useSpectrumEngine(containerRef, { figureStyle, axes, yAxes, hysteresis, autoResize: false, initialWidth: 640, initialHeight: 320, initialDpr: 2, platform, syncBus, syncId: "chart-a" })`
+#### Scenario: Mount-time options including figureStyle, platform seams, syncBus, crosshair, and rangeSelection forward cleanly
+- **GIVEN**: a host `HTMLElement` in `vue-dom` and `useSpectrumEngine(containerRef, { figureStyle, axes, yAxes, hysteresis, autoResize: false, initialWidth: 640, initialHeight: 320, initialDpr: 2, platform, syncBus, rangeSelection: true, syncId: "chart-a" })`
 - **WHEN**: the component mounts
-- **THEN**: `createSpectrumEngineController` receives `style: figureStyle`, `axes`, `yAxes`, `hysteresis`, `autoResize: false`, `initialWidth: 640`, `initialHeight: 320`, `initialDpr: 2`, and every injectable seam from `platform`, `isReady.value === true`, `crosshair.value` is a live `markRaw` `CrosshairController` bound to `syncBus` with `sourceId === "chart-a"`, and `onReady` fires with `{ controller, interaction, crosshair }`
+- **THEN**: `createSpectrumEngineController` receives `style: figureStyle`, `axes`, `yAxes`, `hysteresis`, `autoResize: false`, `initialWidth: 640`, `initialHeight: 320`, `initialDpr: 2`, and every injectable seam from `platform`, `isReady.value === true`, `crosshair.value` and `rangeSelection.value` are live `markRaw` controllers bound to `syncBus` with `sourceId === "chart-a"`, and `onReady` fires with `{ controller, interaction, crosshair, rangeSelection }`
 
 ### Requirement: Fail-Fast Mutual Exclusivity for `data` and `traces`, and Nullish `clear()` Semantics
 `useSpectrumEngine` MUST enforce mutual exclusivity between `data` and `traces`: if both resolve to non-nullish (`!= null`) simultaneously — either during initial controller attachment or during a reactive update — the adapter MUST throw a synchronous `TypeError` rather than silently choosing one over the other. When an active controller transitions so that both `data` and `traces` are nullish (`null` or `undefined`), the adapter MUST invoke `controller.clear()` and synchronize `sampleCount.value` to `0`.
@@ -109,16 +109,16 @@ When an incoming reactive `domain` option/prop updates, the watcher MUST suppres
 
 ### Requirement: Readonly Reactive State, All Lifecycle Callbacks, and No-Op-Guarded Imperative Handle
 `useSpectrumEngine` MUST return a `UseSpectrumEngineReturn` object exposing:
-- Raw refs: `controller`, `interaction`, `crosshair` (`Readonly<ShallowRef<... | null>>`, all `markRaw`-tagged).
+- Raw refs: `controller`, `interaction`, `crosshair`, `rangeSelection` (`Readonly<ShallowRef<... | null>>`, all `markRaw`-tagged).
 - Readonly shallow state refs: `isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`.
 - Imperative methods: `render()`, `requestRender()`, `clear()`, `setDomain(xMin, xMax, yMin, yMax)`, `resize(width, height, dpr?)`, `retryWebGL2()`, `resetDomain()`, `zoomByFactor(factorX, factorY, normX?, normY?)`, `panByFraction(fractionX, fractionY)`, `cancelGesture()`, and `dispose()`.
 
-Every imperative method MUST be safe to invoke before mount (`controller.value === null`) or after `dispose()`: void methods MUST no-op without throwing, and boolean-returning methods (`retryWebGL2`, `zoomByFactor`, `panByFraction`) MUST return `false`. Controller callbacks (`onEngineChange`, `onWebGL2Fallback`, `onContextLost`, `onContextRestored`) and interaction callbacks (`onDomainChange`, `onInvalidate`, `onBoxSelect`, `onGestureStateChange`) MUST update the corresponding reactive state refs before invoking consumer-provided callbacks. High-frequency `onCrosshairChange` callbacks MUST invoke the consumer callback directly WITHOUT mutating any Vue reactive ref.
+Every imperative method MUST be safe to invoke before mount (`controller.value === null`) or after `dispose()`: void methods MUST no-op without throwing, and boolean-returning methods (`retryWebGL2`, `zoomByFactor`, `panByFraction`) MUST return `false`. Controller callbacks (`onEngineChange`, `onWebGL2Fallback`, `onContextLost`, `onContextRestored`) and interaction callbacks (`onDomainChange`, `onInvalidate`, `onBoxSelect`, `onGestureStateChange`) MUST update the corresponding reactive state refs before invoking consumer-provided callbacks. High-frequency `onCrosshairChange` and `onRangeChange` callbacks MUST invoke the consumer callback directly WITHOUT mutating any Vue reactive ref.
 
-#### Scenario: Imperative handle methods no-op safely before mount and after dispose
+#### Scenario: Imperative handle methods no-op safely before mount and after dispose with rangeSelection null
 - **GIVEN**: a `useSpectrumEngine` return handle evaluated before mount (`containerRef.value === null`) and again after calling `dispose()` in `vue-dom`
 - **WHEN**: every imperative method (`render`, `requestRender`, `clear`, `setDomain`, `resize`, `retryWebGL2`, `resetDomain`, `zoomByFactor`, `panByFraction`, `cancelGesture`, `dispose`) is called
-- **THEN**: zero methods throw, `crosshair.value === null`, and `retryWebGL2()`, `zoomByFactor(0.5, 1)`, and `panByFraction(0.1, 0)` each return `false`
+- **THEN**: zero methods throw, `crosshair.value === null`, `rangeSelection.value === null`, and `retryWebGL2()`, `zoomByFactor(0.5, 1)`, and `panByFraction(0.1, 0)` each return `false`
 
 #### Scenario: Controller lifecycle callbacks synchronize reactive state refs and forward events
 - **GIVEN**: a mounted `useSpectrumEngine` in `vue-dom` with `onEngineChange`, `onWebGL2Fallback`, `onContextLost`, and `onContextRestored` callbacks and injectable Canvas2D/WebGL2 seams
@@ -157,3 +157,33 @@ Every imperative method MUST be safe to invoke before mount (`controller.value =
 - **GIVEN**: a mounted `useSpectrumEngine` in `vue-dom` with reactive `syncBus = shallowRef(busA)` and a shared teardown order log
 - **WHEN**: `syncBus.value = busB` updates (`nextTick()`), and subsequently `handle.dispose()` is called
 - **THEN**: `handle.controller.value` remains strictly identical (`===`) across the bus swap, `handle.crosshair.value?.bus === busB`, and teardown executes in exact order `["crosshair:dispose", "interaction:dispose", "controller:dispose"]` with `busB` cleared before canvases unmount
+
+### Requirement: Opt-In `RangeSelectionController` Integration, `dragMode: "brush"` Coordination, Zero-Re-Render Isolation, and Strict Teardown Order
+`useSpectrumEngine` MUST integrate `createRangeSelectionController` strictly on an opt-in basis with 1:1 parity to `@trace-kit/react`:
+1. **Opt-in activation (never auto-enabled from `syncBus` alone)**:
+   - Range selection MUST be active iff `rangeSelection !== false && (Boolean(rangeSelection) || dragMode === "brush")`.
+   - When `rangeSelection` is omitted/`undefined`/`false` and `dragMode !== "brush"` (even when `syncBus` is provided), `useSpectrumEngine` MUST instantiate **zero** `RangeSelectionController` (`handle.rangeSelection.value === null`) and insert **zero** `<div data-trace-kit-overlay="selection">` DOM nodes — preserving 100% Step 13 crosshair-only DOM assertions.
+   - When active, `useSpectrumEngine` MUST instantiate `createRangeSelectionController`, wrap it with `markRaw(...)`, assign it to `handle.rangeSelection` (`shallowRef`), unwrap `syncBus` via `toRaw(...)`, forward `syncId` as `sourceId`, forward resolved `keyboardTarget`, and forward `onRangeChange`.
+2. **Automatic `dragMode` & `interactive` trigger coordination without controller teardown**:
+   - Unless the caller pinned an explicit `trigger` inside `TraceRangeSelectionOptions`, `useSpectrumEngine` MUST coordinate `trigger` automatically: `"primary"` when `dragMode === "brush"` or `interactive === false`, and `"alt"` when `interactive !== false && dragMode !== "brush"`.
+   - Reactive changes to `dragMode` (including switching `"pan" <-> "box-zoom" <-> "brush"`), `syncBus`, or `rangeSelection` (`boolean | TraceRangeSelectionOptions`) MUST lazily attach on first activation or update the attached `RangeSelectionController` in place (`setBus`, `setEnabled`, `setTrigger`, `setOptions`) WITHOUT disposing or recreating `SpectrumEngineController` or WebGL2 canvases.
+   - All reactive watchers MUST remain strictly shallow (zero `{ deep: true }` watchers and zero Vue 3.5 `useId()` imports across `packages/vue/src/**/*.ts`).
+3. **Zero Vue re-renders on brush `pointermove` or remote range broadcasts**:
+   - `pointermove` brush drags and remote `CrosshairSyncBus` range previews/commits MUST NEVER mutate any Vue `ref`/`shallowRef` — producing strictly **`0` Vue component re-renders** across 100+ pointer moves or remote range broadcasts.
+4. **Strict 4-stage teardown order**:
+   - On `onUnmounted` or `handle.dispose()`, teardown MUST execute in exact order: **`rangeSelection.dispose()` -> `crosshair.dispose()` -> `interaction.dispose()` -> `controller.dispose()`**, releasing any owned bus range and `gestureActive` latch before crosshair, interaction, and canvases unmount.
+
+#### Scenario: Passing syncBus alone without rangeSelection or dragMode "brush" creates zero RangeSelectionController and zero selection DOM
+- **GIVEN**: a mounted `useSpectrumEngine(containerRef, { data, syncBus, platform })` in `vue-dom` with `dragMode: "pan"` and `rangeSelection` omitted
+- **WHEN**: the component mounts
+- **THEN**: `handle.crosshair.value !== null`, `handle.rangeSelection.value === null`, `onReady` receives `{ controller, interaction, crosshair, rangeSelection: null }`, and `container.querySelector('[data-trace-kit-overlay="selection"]') === null`
+
+#### Scenario: Reactive dragMode switch to "brush" lazily attaches RangeSelectionController with primary trigger and preserves controller identity
+- **GIVEN**: a mounted `useSpectrumEngine(containerRef, { data, syncBus, dragMode, platform })` in `vue-dom` starting with `dragMode = shallowRef<InteractionDragMode>("pan")`
+- **WHEN**: `dragMode.value = "brush"` updates (`nextTick()`), then `dragMode.value = "pan"` updates (`nextTick()`)
+- **THEN**: `handle.controller.value` identity stays strictly unchanged (`===`), on `"brush"` `handle.rangeSelection.value` lazily attaches with `trigger === "primary"` and `interaction.value?.dragMode === "brush"`, and switching back to `"pan"` updates `interaction.value?.dragMode === "pan"` and `rangeSelection.value?.trigger === "alt"` without recreating `SpectrumEngineController`
+
+#### Scenario: 100 brush pointermove events and remote range broadcasts cause strictly 0 Vue re-renders and teardown runs in 4-stage order
+- **GIVEN**: a Vue component calling `useSpectrumEngine` with `syncBus`, `rangeSelection: true`, `dragMode: "brush"`, and `onRangeChange` spy, instrumented with a render counter and a shared dispose order log
+- **WHEN**: `50` local brush `pointermove` events, `pointerup`, and `50` remote `syncBus.publishRange("peer", ...)` broadcasts run, followed by `handle.dispose()`
+- **THEN**: `onRangeChange` receives all local and remote range updates, the Vue component's render count increases by strictly `0`, and `handle.dispose()` runs in exact order `["rangeSelection:dispose", "crosshair:dispose", "interaction:dispose", "controller:dispose"]` with `syncBus.rangeListenerCount === 0`

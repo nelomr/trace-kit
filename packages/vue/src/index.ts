@@ -14,6 +14,7 @@ export type {
   SpectrumEnginePlatformOptions,
   SpectrumEngineReadyEvent,
   TraceCrosshairOptions,
+  TraceRangeSelectionOptions,
   TraceSpectrumViewerEmits,
   TraceSpectrumViewerProps,
   TraceSpectrumViewerSlotProps,

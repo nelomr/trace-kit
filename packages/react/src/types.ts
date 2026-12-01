@@ -20,6 +20,9 @@ import type {
   HysteresisConfig,
   InteractionDragMode,
   InteractionGestureState,
+  RangeSelectionController,
+  RangeSelectionControllerOptions,
+  RangeSelectionEvent,
   SpectrumEngineController,
   SpectrumEngineControllerOptions,
   ViewportDomain,
@@ -98,11 +101,18 @@ export type TraceCrosshairOptions = Omit<
   "controller" | "bus" | "sourceId" | "enabled" | "onReadout"
 >;
 
+/** Opt-in range selection configuration forwarded to `createRangeSelectionController`. */
+export type TraceRangeSelectionOptions = Omit<
+  RangeSelectionControllerOptions,
+  "controller" | "bus" | "sourceId" | "enabled" | "keyboardTarget" | "onRangeChange"
+>;
+
 /** Payload delivered to `onReady` once the controller attaches to a host element. */
 export interface SpectrumEngineReadyEvent {
   readonly controller: SpectrumEngineController;
   readonly interaction: ViewportInteractionController | null;
   readonly crosshair: CrosshairController | null;
+  readonly rangeSelection: RangeSelectionController | null;
 }
 
 /** Frozen discrete metadata snapshot exposed via `useSyncExternalStore`. */
@@ -130,6 +140,7 @@ export interface UseSpectrumEngineOptions {
   readonly homeDomain?: ViewportDomain | undefined;
   readonly syncBus?: CrosshairSyncBus | null | undefined;
   readonly crosshair?: boolean | TraceCrosshairOptions | undefined;
+  readonly rangeSelection?: boolean | TraceRangeSelectionOptions | undefined;
   readonly syncId?: string | undefined;
 
   // Mount-time (immutable) engine options
@@ -171,6 +182,7 @@ export interface UseSpectrumEngineOptions {
   readonly onContextLost?: ((event: WebGL2ContextLostEvent) => void) | undefined;
   readonly onContextRestored?: ((event: WebGL2ContextRestoredEvent) => void) | undefined;
   readonly onCrosshairChange?: ((event: CrosshairReadoutEvent) => void) | undefined;
+  readonly onRangeChange?: ((event: RangeSelectionEvent) => void) | undefined;
 }
 
 /** Imperative ref handle exposed by `TraceSpectrumViewer` via `forwardRef` / `useImperativeHandle`. */
@@ -181,6 +193,8 @@ export interface SpectrumEngineHandle {
   readonly interaction: ViewportInteractionController | null;
   /** Live active `CrosshairController` instance, or `null` when detached/not opted in. */
   readonly crosshair: CrosshairController | null;
+  /** Live active `RangeSelectionController` instance, or `null` when detached/not opted in. */
+  readonly rangeSelection: RangeSelectionController | null;
 
   // 11 no-op-guarded imperative methods matching `@trace-kit/vue` 1:1 (arrow-typed for safe destructuring)
   readonly render: () => void;
@@ -206,6 +220,7 @@ export interface UseSpectrumEngineReturn extends SpectrumEngineSnapshot, Spectru
   readonly controllerRef: RefObject<SpectrumEngineController | null>;
   readonly interactionRef: RefObject<ViewportInteractionController | null>;
   readonly crosshairRef: RefObject<CrosshairController | null>;
+  readonly rangeSelectionRef: RefObject<RangeSelectionController | null>;
   readonly subscribe: (listener: () => void) => () => void;
   readonly getSnapshot: () => SpectrumEngineSnapshot;
   readonly getServerSnapshot: () => SpectrumEngineSnapshot;

@@ -2,7 +2,7 @@ import type { ViewportDomainConstraints } from "@trace-kit/core";
 import type { SpectrumEngineController, ViewportDomain } from "./types.js";
 
 /** Default primary pointer drag mode inside the plot area. */
-export type InteractionDragMode = "pan" | "box-zoom";
+export type InteractionDragMode = "pan" | "box-zoom" | "brush";
 
 /** Default wheel zoom axis inside the plot area when no modifier key is held. */
 export type WheelZoomAxis = "xy" | "x" | "y";
@@ -68,6 +68,8 @@ export interface ViewportInteractionControllerOptions {
   readonly controller: SpectrumEngineController;
   /** Default primary drag behavior inside the plot area. Default: `"pan"`. */
   readonly dragMode?: InteractionDragMode;
+  /** Yield `Alt + drag` inside `"plot"` to a sibling brush controller (e.g., `RangeSelectionController`). Default: `true`. */
+  readonly yieldAltDrag?: boolean;
   /** Default wheel zoom axis inside the plot area when no modifier is held. Default: `"xy"`. */
   readonly wheelAxis?: WheelZoomAxis;
   /** Exponential wheel sensitivity (`factor = exp(deltaPx * sensitivity)`). Default: `0.001`. */

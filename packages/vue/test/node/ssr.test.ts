@@ -278,4 +278,64 @@ describe("vue-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
     scope.stop();
     bus.dispose();
   });
+
+  it("renders zero selection overlay markup during Node SSR when syncBus, rangeSelection, and dragMode brush are passed", async () => {
+    expect(typeof window).toBe("undefined");
+    expect(typeof document).toBe("undefined");
+
+    const { TraceSpectrumViewer, useSpectrumEngine } = await import("../../src/index.js");
+    const payload = createSpectrumDataPayload({
+      capacity: 16,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    commitPayloadRevision(payload, 16);
+    const bus = createCrosshairSyncBus({ groupId: "ssr-range-bus" });
+
+    const baselineHtml = await renderToString(
+      createSSRApp({
+        render() {
+          return h(TraceSpectrumViewer, {
+            data: payload,
+          });
+        },
+      }),
+    );
+
+    const withRangeHtml = await renderToString(
+      createSSRApp({
+        render() {
+          return h(TraceSpectrumViewer, {
+            data: payload,
+            syncBus: bus,
+            rangeSelection: true,
+            dragMode: "brush",
+            syncId: "ssr-range-chart",
+          });
+        },
+      }),
+    );
+
+    expect(withRangeHtml).toBe(baselineHtml);
+    expect(withRangeHtml).not.toContain('data-trace-kit-overlay="selection"');
+    expect(withRangeHtml).not.toContain("data-trace-kit-selection");
+    expect(bus.rangeListenerCount).toBe(0);
+
+    const scope = effectScope();
+    let captured: UseSpectrumEngineReturn | null = null;
+    scope.run(() => {
+      captured = useSpectrumEngine(shallowRef(null), {
+        data: payload,
+        syncBus: bus,
+        rangeSelection: true,
+        dragMode: "brush",
+        syncId: "ssr-range-scope",
+      });
+    });
+    expect(captured!.rangeSelection.value).toBeNull();
+    expect(bus.rangeListenerCount).toBe(0);
+    scope.stop();
+    bus.dispose();
+  });
 });

@@ -15,6 +15,7 @@ export type {
   SpectrumEngineReadyEvent,
   SpectrumEngineSnapshot,
   TraceCrosshairOptions,
+  TraceRangeSelectionOptions,
   TraceSpectrumViewerProps,
   TraceViewportInteractionOptions,
   UseSpectrumEngineOptions,

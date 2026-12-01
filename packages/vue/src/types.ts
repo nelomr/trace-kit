@@ -20,6 +20,9 @@ import type {
   HysteresisConfig,
   InteractionDragMode,
   InteractionGestureState,
+  RangeSelectionController,
+  RangeSelectionControllerOptions,
+  RangeSelectionEvent,
   SpectrumEngineController,
   SpectrumEngineControllerOptions,
   ViewportDomain,
@@ -64,6 +67,12 @@ export type TraceCrosshairOptions = Omit<
   "controller" | "bus" | "sourceId" | "enabled" | "onReadout"
 >;
 
+/** Opt-in range selection configuration forwarded to `createRangeSelectionController`. */
+export type TraceRangeSelectionOptions = Omit<
+  RangeSelectionControllerOptions,
+  "controller" | "bus" | "sourceId" | "enabled" | "keyboardTarget" | "onRangeChange"
+>;
+
 /** Configuration options for the visually hidden accessibility layer and focus-scoped keyboard controls. */
 export interface SpectrumA11yOptions {
   /** Accessible label for `[data-trace-kit-viewer]`. Default: `"Spectrum chart"`. */
@@ -104,6 +113,7 @@ export interface SpectrumEngineReadyEvent {
   readonly controller: SpectrumEngineController;
   readonly interaction: ViewportInteractionController | null;
   readonly crosshair: CrosshairController | null;
+  readonly rangeSelection: RangeSelectionController | null;
 }
 
 export interface UseSpectrumEngineOptions {
@@ -125,6 +135,7 @@ export interface UseSpectrumEngineOptions {
   readonly homeDomain?: MaybeRefOrGetter<ViewportDomain | undefined>;
   readonly syncBus?: MaybeRefOrGetter<CrosshairSyncBus | null | undefined>;
   readonly crosshair?: MaybeRefOrGetter<boolean | TraceCrosshairOptions | undefined>;
+  readonly rangeSelection?: MaybeRefOrGetter<boolean | TraceRangeSelectionOptions | undefined>;
   readonly syncId?: MaybeRefOrGetter<string | undefined>;
 
   // Mount-time (immutable) engine options
@@ -158,6 +169,7 @@ export interface UseSpectrumEngineOptions {
   readonly onContextLost?: (event: WebGL2ContextLostEvent) => void;
   readonly onContextRestored?: (event: WebGL2ContextRestoredEvent) => void;
   readonly onCrosshairChange?: (event: CrosshairReadoutEvent) => void;
+  readonly onRangeChange?: (event: RangeSelectionEvent) => void;
 }
 
 export interface SpectrumEngineHandle {
@@ -165,6 +177,7 @@ export interface SpectrumEngineHandle {
   readonly controller: Readonly<ShallowRef<SpectrumEngineController | null>>;
   readonly interaction: Readonly<ShallowRef<ViewportInteractionController | null>>;
   readonly crosshair: Readonly<ShallowRef<CrosshairController | null>>;
+  readonly rangeSelection: Readonly<ShallowRef<RangeSelectionController | null>>;
 
   // Readonly shallow reactive state refs
   readonly isReady: Readonly<ShallowRef<boolean>>;
@@ -212,6 +225,7 @@ export interface TraceSpectrumViewerProps {
   readonly homeDomain?: ViewportDomain | undefined;
   readonly syncBus?: CrosshairSyncBus | null | undefined;
   readonly crosshair?: boolean | TraceCrosshairOptions | undefined;
+  readonly rangeSelection?: boolean | TraceRangeSelectionOptions | undefined;
   readonly syncId?: string | undefined;
   readonly figureStyle?: Partial<FigureStyle> | undefined;
   readonly axes?: Partial<AxisLayout> | undefined;
@@ -239,6 +253,7 @@ export interface TraceSpectrumViewerEmits {
   readonly contextLost: [event: WebGL2ContextLostEvent];
   readonly contextRestored: [event: WebGL2ContextRestoredEvent];
   readonly crosshairChange: [event: CrosshairReadoutEvent];
+  readonly rangeChange: [event: RangeSelectionEvent];
 }
 
 export interface TraceSpectrumViewerSlotProps {

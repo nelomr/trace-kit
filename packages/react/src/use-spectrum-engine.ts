@@ -5,14 +5,18 @@ import type {
   TraceCollection,
 } from "@trace-kit/core";
 import {
+  DEFAULT_MIN_BOX_SIZE_CSS,
   createCrosshairController,
+  createRangeSelectionController,
   createSpectrumEngineController,
   createViewportInteractionController,
+  type BrushTrigger,
   type CrosshairController,
   type EngineKind,
   type EngineSelectionMode,
   type InteractionDragMode,
   type InteractionGestureState,
+  type RangeSelectionController,
   type SpectrumEngineController,
   type SpectrumEngineControllerOptions,
   type ViewportDomain,
@@ -40,6 +44,7 @@ import {
 import type {
   SpectrumEngineSnapshot,
   TraceCrosshairOptions,
+  TraceRangeSelectionOptions,
   UseSpectrumEngineOptions,
   UseSpectrumEngineReturn,
 } from "./types.js";
@@ -59,6 +64,37 @@ function extractCrosshairOptions(
   crosshairProp: boolean | TraceCrosshairOptions | undefined,
 ): TraceCrosshairOptions | undefined {
   return typeof crosshairProp === "object" && crosshairProp !== null ? crosshairProp : undefined;
+}
+
+function shouldEnableRangeSelection(
+  rangeSelectionProp: boolean | TraceRangeSelectionOptions | undefined,
+  dragMode: InteractionDragMode | undefined,
+): boolean {
+  if (rangeSelectionProp === false) return false;
+  if (
+    rangeSelectionProp === true ||
+    (typeof rangeSelectionProp === "object" && rangeSelectionProp !== null)
+  ) {
+    return true;
+  }
+  return dragMode === "brush";
+}
+
+function extractRangeSelectionOptions(
+  rangeSelectionProp: boolean | TraceRangeSelectionOptions | undefined,
+): TraceRangeSelectionOptions | undefined {
+  return typeof rangeSelectionProp === "object" && rangeSelectionProp !== null
+    ? rangeSelectionProp
+    : undefined;
+}
+
+function resolveBrushTrigger(
+  rangeOpts: TraceRangeSelectionOptions | undefined,
+  dragMode: InteractionDragMode | undefined,
+  interactive: boolean | undefined,
+): BrushTrigger {
+  if (rangeOpts?.trigger !== undefined) return rangeOpts.trigger;
+  return dragMode === "brush" || interactive === false ? "primary" : "alt";
 }
 
 interface MetadataStore {
@@ -167,6 +203,8 @@ interface SyncTracker {
   prevRevision: number | undefined;
   prevSyncId: string | undefined;
   prevCrosshair: boolean | TraceCrosshairOptions | undefined;
+  prevRangeSyncId: string | undefined;
+  prevRangeSelection: boolean | TraceRangeSelectionOptions | undefined;
   isCleared: boolean;
 }
 
@@ -189,6 +227,7 @@ export function useSpectrumEngine(
   const controllerRef = useRef<SpectrumEngineController | null>(null);
   const interactionRef = useRef<ViewportInteractionController | null>(null);
   const crosshairRef = useRef<CrosshairController | null>(null);
+  const rangeSelectionRef = useRef<RangeSelectionController | null>(null);
   const emittedDomainsRef = useRef<WeakSet<ViewportDomain> | null>(null);
   if (emittedDomainsRef.current === null) {
     emittedDomainsRef.current = new WeakSet<ViewportDomain>();
@@ -225,6 +264,8 @@ export function useSpectrumEngine(
     prevRevision: undefined,
     prevSyncId: undefined,
     prevCrosshair: undefined,
+    prevRangeSyncId: undefined,
+    prevRangeSelection: undefined,
     isCleared: false,
   });
 
@@ -335,8 +376,46 @@ export function useSpectrumEngine(
     [],
   );
 
+  const attachRangeSelection = useCallback(
+    (controller: SpectrumEngineController): RangeSelectionController => {
+      const opts = latestOptionsRef.current;
+      const rangeOpts = extractRangeSelectionOptions(opts?.rangeSelection);
+      const syncBus = opts?.syncBus ?? null;
+      const syncId = opts?.syncId;
+      const resolvedTrigger = resolveBrushTrigger(rangeOpts, opts?.dragMode, opts?.interactive);
+      const baseInteractionOpts = opts?.interactionOptions;
+      const resolvedKeyboardTarget =
+        baseInteractionOpts?.keyboardTarget !== undefined
+          ? baseInteractionOpts.keyboardTarget
+          : opts?.keyboardTargetRef !== undefined
+            ? opts.keyboardTargetRef.current
+            : undefined;
+
+      const created = createRangeSelectionController({
+        ...(rangeOpts !== undefined ? rangeOpts : {}),
+        controller,
+        bus: syncBus,
+        enabled: true,
+        trigger: resolvedTrigger,
+        ...(syncId !== undefined ? { sourceId: syncId } : {}),
+        ...(resolvedKeyboardTarget !== undefined
+          ? { keyboardTarget: resolvedKeyboardTarget }
+          : {}),
+        onRangeChange(event) {
+          latestOptionsRef.current?.onRangeChange?.(event);
+        },
+      });
+      rangeSelectionRef.current = created;
+      trackerRef.current.prevRangeSyncId = syncId;
+      trackerRef.current.prevRangeSelection = opts?.rangeSelection;
+      return created;
+    },
+    [],
+  );
+
   const disposeInternal = useCallback(
     (isManual: boolean): void => {
+      const activeRangeSelection = rangeSelectionRef.current;
       const activeCrosshair = crosshairRef.current;
       const activeInteraction = interactionRef.current;
       const activeController = controllerRef.current;
@@ -344,6 +423,7 @@ export function useSpectrumEngine(
       const previousContainer = tracker.mountedContainer;
 
       // Null refs BEFORE invoking .dispose() so re-entrant callbacks observe torn-down state.
+      rangeSelectionRef.current = null;
       crosshairRef.current = null;
       interactionRef.current = null;
       controllerRef.current = null;
@@ -359,6 +439,8 @@ export function useSpectrumEngine(
       tracker.prevRevision = undefined;
       tracker.prevSyncId = undefined;
       tracker.prevCrosshair = undefined;
+      tracker.prevRangeSyncId = undefined;
+      tracker.prevRangeSelection = undefined;
       tracker.isCleared = false;
 
       store.update({
@@ -366,19 +448,25 @@ export function useSpectrumEngine(
         gestureState: "idle",
       });
 
-      // Strict teardown ordering: crosshair FIRST, interaction SECOND, controller THIRD.
+      // Strict 4-stage teardown ordering: rangeSelection -> crosshair -> interaction -> controller.
       try {
-        if (activeCrosshair !== null && !activeCrosshair.disposed) {
-          activeCrosshair.dispose();
+        if (activeRangeSelection !== null && !activeRangeSelection.disposed) {
+          activeRangeSelection.dispose();
         }
       } finally {
         try {
-          if (activeInteraction !== null && !activeInteraction.disposed) {
-            activeInteraction.dispose();
+          if (activeCrosshair !== null && !activeCrosshair.disposed) {
+            activeCrosshair.dispose();
           }
         } finally {
-          if (activeController !== null && !activeController.disposed) {
-            activeController.dispose();
+          try {
+            if (activeInteraction !== null && !activeInteraction.disposed) {
+              activeInteraction.dispose();
+            }
+          } finally {
+            if (activeController !== null && !activeController.disposed) {
+              activeController.dispose();
+            }
           }
         }
       }
@@ -537,6 +625,7 @@ export function useSpectrumEngine(
         tracker.prevDecimation = opts?.decimation;
         tracker.prevRevision = opts?.revision;
         tracker.prevCrosshair = opts?.crosshair;
+        tracker.prevRangeSelection = opts?.rangeSelection;
 
         const initialInteractive = opts?.interactive ?? true;
         if (initialInteractive) {
@@ -545,6 +634,10 @@ export function useSpectrumEngine(
 
         if (shouldEnableCrosshair(opts?.crosshair, opts?.syncBus)) {
           attachCrosshair(rawController);
+        }
+
+        if (shouldEnableRangeSelection(opts?.rangeSelection, opts?.dragMode)) {
+          attachRangeSelection(rawController);
         }
 
         store.update({
@@ -566,13 +659,21 @@ export function useSpectrumEngine(
           controller: rawController,
           interaction: interactionRef.current,
           crosshair: crosshairRef.current,
+          rangeSelection: rangeSelectionRef.current,
         });
       } catch (error) {
         disposeInternal(false);
         throw error;
       }
     },
-    [attachCrosshair, attachInteraction, disposeInternal, store, syncControllerMetadata],
+    [
+      attachCrosshair,
+      attachInteraction,
+      attachRangeSelection,
+      disposeInternal,
+      store,
+      syncControllerMetadata,
+    ],
   );
 
   // Unmount & React.StrictMode simulated cleanup effect
@@ -841,6 +942,83 @@ export function useSpectrumEngine(
     }
   }, [attachCrosshair, nextCrosshair, nextSyncBus, nextSyncId]);
 
+  // Separate effect for RangeSelectionController opt-in and dynamic rebinding without controller teardown
+  const nextRangeSelection = options?.rangeSelection;
+
+  useEffect(() => {
+    const activeController = controllerRef.current;
+    if (activeController === null || activeController.disposed) return;
+
+    const tracker = trackerRef.current;
+    const enabled = shouldEnableRangeSelection(nextRangeSelection, nextDragMode);
+    const activeRange = rangeSelectionRef.current;
+
+    if (!enabled) {
+      if (activeRange !== null && !activeRange.disposed) {
+        if (activeRange.enabled) {
+          activeRange.setEnabled(false);
+        }
+        const targetBus = nextSyncBus ?? null;
+        if (activeRange.bus !== targetBus) {
+          activeRange.setBus(targetBus);
+        }
+      }
+      return;
+    }
+
+    if (
+      activeRange !== null &&
+      !activeRange.disposed &&
+      nextSyncId !== tracker.prevRangeSyncId
+    ) {
+      rangeSelectionRef.current = null;
+      activeRange.dispose();
+      attachRangeSelection(activeController);
+      return;
+    }
+
+    if (activeRange === null || activeRange.disposed) {
+      attachRangeSelection(activeController);
+      return;
+    }
+
+    const targetBus = nextSyncBus ?? null;
+    if (activeRange.bus !== targetBus) {
+      activeRange.setBus(targetBus);
+    }
+
+    if (!activeRange.enabled) {
+      activeRange.setEnabled(true);
+    }
+
+    const rangeOpts = extractRangeSelectionOptions(nextRangeSelection);
+    const resolvedTrigger = resolveBrushTrigger(rangeOpts, nextDragMode, nextInteractive);
+
+    if (nextRangeSelection !== tracker.prevRangeSelection) {
+      tracker.prevRangeSelection = nextRangeSelection;
+      activeRange.setOptions({
+        mode: rangeOpts?.mode ?? "x",
+        syncMode: rangeOpts?.syncMode ?? "x",
+        trigger: resolvedTrigger,
+        liveSync: rangeOpts?.liveSync ?? true,
+        minBrushSizeCss: rangeOpts?.minBrushSizeCss ?? DEFAULT_MIN_BOX_SIZE_CSS,
+        clearOnEscape: rangeOpts?.clearOnEscape ?? true,
+        clearOnClick: rangeOpts?.clearOnClick ?? true,
+        onStateChange: rangeOpts?.onStateChange,
+        ...(rangeOpts?.style !== undefined ? { style: rangeOpts.style } : {}),
+      });
+    } else if (activeRange.trigger !== resolvedTrigger) {
+      activeRange.setTrigger(resolvedTrigger);
+    }
+  }, [
+    attachRangeSelection,
+    nextDragMode,
+    nextInteractive,
+    nextRangeSelection,
+    nextSyncBus,
+    nextSyncId,
+  ]);
+
   // All 11 stable no-op-guarded imperative methods
   const render = useCallback((): void => {
     const active = controllerRef.current;
@@ -953,9 +1131,13 @@ export function useSpectrumEngine(
       get crosshair() {
         return crosshairRef.current;
       },
+      get rangeSelection() {
+        return rangeSelectionRef.current;
+      },
       controllerRef,
       interactionRef,
       crosshairRef,
+      rangeSelectionRef,
       isReady: snapshot.isReady,
       activeKind: snapshot.activeKind,
       mode: snapshot.mode,

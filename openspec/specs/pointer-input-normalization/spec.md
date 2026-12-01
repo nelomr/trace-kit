@@ -149,3 +149,26 @@ Every abnormal exit path — `pointercancel`, `lostpointercapture`, active-gestu
 - **GIVEN**: a `ViewportInteractionController` recording `(domain, reason)` from `onDomainChange` and `event.reason` from `onInvalidate`
 - **WHEN**: (1) `ArrowLeft` is dispatched on `keyboardTarget`, (2) `interaction.panByFraction(0.1, 0)` is called, and (3) `Home` is dispatched on `keyboardTarget`
 - **THEN**: recorded reasons are `"keyboard"`, `"programmatic"`, and `"reset"` respectively on both `onDomainChange` and settled `onInvalidate`
+
+### Requirement: Disjoint `pointerdown` Brush Arbitration, `yieldAltDrag`, and Cross-Controller `gestureActive` Wheel Guard
+`@trace-kit/renderers/controller` MUST extend `InteractionDragMode` to `"pan" | "box-zoom" | "brush"` and MUST add `readonly yieldAltDrag?: boolean` (default `true`) to `ViewportInteractionControllerOptions`.
+
+`ViewportInteractionController` MUST arbitrate pointer and wheel gestures with sibling controllers (such as `RangeSelectionController`) using strictly disjoint predicates without relying on DOM listener registration order or `stopImmediatePropagation()`:
+1. **Disjoint `pointerdown` yield predicate inside `"plot"`**:
+   - When `region === "plot"` and `((this.#dragMode === "brush" && !event.shiftKey) || (this.#yieldAltDrag && event.altKey && !event.shiftKey))`, `ViewportInteractionController` MUST yield the drag: it MUST NOT capture the pointer, MUST NOT populate its pointer slots, MUST NOT transition out of `"idle"`, and MUST NOT call `controller.setGestureActive(true)`.
+   - `Shift + drag` inside `"plot"` MUST continue entering box-zoom (`"box-pending"`) across all drag modes (`"pan"`, `"box-zoom"`, and `"brush"`).
+   - When `yieldAltDrag === false` and `dragMode !== "brush"`, `Alt + drag` MUST follow the normal `dragMode` behavior (`"pan"` or `"box-zoom"`).
+2. **Trailing `"wheeling"` settle release before yielding**:
+   - If `ViewportInteractionController` is currently in `"wheeling"` (holding a trailing `settleDebounceMs` debounce timer and `controller.gestureActive === true`) when a yielded brush `pointerdown` arrives inside `"plot"`, `ViewportInteractionController` MUST immediately cancel its wheel-settle timer and any pending wheel frame, transition `"wheeling" -> "idle"`, and release its `controller.setGestureActive(false)` latch **before** returning early — preventing the trailing wheel timer from firing mid-brush and prematurely clearing `RangeSelectionController`'s `gestureActive` latch.
+3. **External `gestureActive` wheel guard**:
+   - While `controller.gestureActive === true` and `ViewportInteractionController.state === "idle"` (meaning an external sibling controller owns the active gesture, such as an active brush drag), `ViewportInteractionController` MUST ignore `wheel` events (not mutating `controller.domain`, not transitioning to `"wheeling"`, and not overwriting `controller.gestureActive`).
+
+#### Scenario: ViewportInteractionController yields Alt+drag and dragMode "brush" without capturing pointer, while Shift+drag still box-zooms
+- **GIVEN**: a `ViewportInteractionController` mounted on `controller.container`
+- **WHEN**: (1) `dragMode: "pan"` (`yieldAltDrag: true`) receives `Alt+pointerdown` inside `"plot"`, (2) `setDragMode("brush")` receives unmodified `pointerdown` inside `"plot"`, and (3) `dragMode: "brush"` receives `Shift+pointerdown` inside `"plot"`
+- **THEN**: in (1) and (2) `interaction.state` remains `"idle"` and `controller.gestureActive` remains `false`; in (3) `interaction.state` transitions to `"box-pending"` and `controller.gestureActive` becomes `true`
+
+#### Scenario: Trailing wheel-settle timer is cancelled before yielding to brush and wheel ticks are ignored mid-brush
+- **GIVEN**: a `ViewportInteractionController` paired with a `RangeSelectionController` (`trigger: "primary"`) with `dragMode: "brush"` and injectable `setTimeout`/`clearTimeout`
+- **WHEN**: a `wheel` event puts `ViewportInteractionController` into `"wheeling"` (scheduling its 120 ms settle timer), then before 120 ms elapses an unmodified `pointerdown` starts a brush drag, and while brushing is active another `wheel` event fires and the 120 ms window passes
+- **THEN**: the pending wheel-settle timer was cancelled synchronously on `pointerdown`, `controller.gestureActive` stays `true` throughout the brush drag (never cleared prematurely by an expired wheel timer), and the mid-brush `wheel` event does not mutate `controller.domain`

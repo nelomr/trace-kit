@@ -139,6 +139,7 @@ describe("@trace-kit/react build surface, packaging, and static audits (node)", 
     for (const file of srcFiles) {
       const content = readFileSync(path.join(packageRoot, "src", file), "utf8");
       expect(content, `${file} must not use useState`).not.toMatch(/\buseState\b/);
+      expect(content, `${file} must not use useId`).not.toMatch(/\buseId\b/);
     }
   });
 

@@ -2,10 +2,14 @@
 export {
   createCrosshairSyncBus,
   snapshotCrosshairState,
+  snapshotRangeState,
   allocateSourceId,
   type SyncChannelKind,
   type CrosshairSyncState,
   type CrosshairSyncListener,
+  type RangeSyncPhase,
+  type RangeSyncState,
+  type RangeSyncListener,
   type CrosshairSyncBusOptions,
   type CrosshairSyncBus,
 } from "./sync-bus.js";
@@ -15,6 +19,7 @@ export {
   type BroadcastMessageEventLike,
   type BroadcastChannelLike,
   type CrosshairWireEnvelope,
+  type RangeWireEnvelope,
   type SyncWireEnvelope,
   type BroadcastSyncOptions,
   type BroadcastSyncBridge,

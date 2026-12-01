@@ -1,35 +1,40 @@
 # Capability: crosshair-sync-bus
 
-> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — pure ES2022, zero-DOM, zero-GC domain-space synchronization bus in `@trace-kit/core` with channel-ready extensibility for Step 13.3 and structural `BroadcastChannelLike` cross-tab bridge).
+> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — pure ES2022, zero-DOM, zero-GC domain-space synchronization bus in `@trace-kit/core` with channel-ready extensibility and structural `BroadcastChannelLike` cross-tab bridge); `range-selection-events` (Roadmap Step 13.3 — additive `"range"` channel extension on `CrosshairSyncBus` and dual-channel `SyncWireEnvelope` + independent coalescing in `attachBroadcastSync`, preserving 100% backwards compatibility with Step 13 callers).
 
 ## Requirements
 
 ### Requirement: Pure ES2022 Zero-DOM `CrosshairSyncBus` Factory and Channel-Ready Extensibility Seam
-`@trace-kit/core` MUST export `createCrosshairSyncBus(options?: CrosshairSyncBusOptions): CrosshairSyncBus`, `snapshotCrosshairState(state: Readonly<CrosshairSyncState>): CrosshairSyncState`, and `allocateSourceId(): string` from `packages/core/src/sync/` (re-exported via `packages/core/src/index.ts`), together with the TypeScript types `SyncChannelKind`, `CrosshairSyncState`, `CrosshairSyncListener`, `CrosshairSyncBusOptions`, and `CrosshairSyncBus`.
+`@trace-kit/core` MUST export `createCrosshairSyncBus(options?: CrosshairSyncBusOptions): CrosshairSyncBus`, `snapshotCrosshairState(state: Readonly<CrosshairSyncState>): CrosshairSyncState`, `snapshotRangeState(state: Readonly<RangeSyncState>): RangeSyncState`, and `allocateSourceId(): string` from `packages/core/src/sync/` (re-exported via `packages/core/src/index.ts`), together with the TypeScript types `SyncChannelKind` (`"crosshair" | "range"`), `CrosshairSyncState`, `CrosshairSyncListener`, `RangeSyncPhase`, `RangeSyncState`, `RangeSyncListener`, `CrosshairSyncBusOptions`, and `CrosshairSyncBus`.
 
 All modules under `packages/core/src/sync/**` MUST compile under `packages/core/tsconfig.json` (`"lib": ["ES2022"], "types": []`) with zero references to DOM or browser globals (`EventTarget`, `CustomEvent`, `BroadcastChannel`, `window`, `document`, `HTMLElement`, `PointerEvent`) and zero Node builtins.
 
 `CrosshairSyncBus` MUST expose:
 - `readonly groupId: string` (explicit `options.groupId` when provided, or a deterministic non-empty default such as `"default"`).
 - `readonly disposed: boolean` (initially `false`, `true` after `dispose()`).
-- `readonly listenerCount: number` (current count of registered crosshair listeners).
+- `readonly listenerCount: number` (current count of registered crosshair listeners — preserved unchanged for 100% Step 13 backwards compatibility).
+- `readonly rangeListenerCount: number` (current count of registered range listeners).
 - `getCrosshairState(): Readonly<CrosshairSyncState>` returning the bus-owned reusable state view `{ active, sourceId, x, y, hasY, seq }`.
 - `publishCrosshair(sourceId: string, x: number, y?: number, hasY?: boolean): void`.
 - `clearCrosshair(sourceId?: string): void`.
 - `subscribeCrosshair(listener: CrosshairSyncListener): () => void`.
+- `getRangeState(): Readonly<RangeSyncState>` returning the bus-owned reusable range view `{ active, phase, sourceId, xMin, xMax, yMin, yMax, hasY, seq }`.
+- `publishRange(sourceId: string, xMin: number, xMax: number, yMin?: number, yMax?: number, hasY?: boolean, phase?: Exclude<RangeSyncPhase, "idle">): void`.
+- `clearRange(sourceId?: string): void`.
+- `subscribeRange(listener: RangeSyncListener): () => void`.
 - `dispose(): void`.
 
-The bus surface and wire envelope MUST use channel-scoped method names (`publishCrosshair` / `clearCrosshair` / `subscribeCrosshair` / `getCrosshairState`) and a discriminated channel tag (`kind: "crosshair"` typed via `SyncChannelKind`) over a shared `sourceId` and `groupId` namespace so Step 13.3 (`range-selection-events`) can add `publishRange` / `clearRange` / `subscribeRange` / `getRangeState` additively on the exact same bus instance without breaking Step 13 callers.
+The bus surface and wire envelope MUST keep crosshair and range channels independently addressable (`SyncChannelKind = "crosshair" | "range"`) over a shared `sourceId` and `groupId` namespace without breaking any Step 13 crosshair caller.
 
-#### Scenario: Core sync modules compile under isolated ES2022 zero-DOM TypeScript gate
-- **GIVEN**: `packages/core/src/sync/*.ts` compiled with `packages/core/tsconfig.json` (`"lib": ["ES2022"], "types": []`)
+#### Scenario: Core sync modules with additive range channel compile under isolated ES2022 zero-DOM TypeScript gate
+- **GIVEN**: `packages/core/src/sync/*.ts` extended with the additive `"range"` channel compiled with `packages/core/tsconfig.json` (`"lib": ["ES2022"], "types": []`)
 - **WHEN**: `tsc --noEmit -p packages/core/tsconfig.json` and `scripts/verify-package-exports.mjs` run
 - **THEN**: compilation succeeds with zero errors and zero DOM/Node global type dependencies
 
-#### Scenario: Newly created bus initializes inactive state and monotonic deterministic source IDs
+#### Scenario: Newly created bus initializes inactive crosshair and range states with independent listener counters
 - **GIVEN**: `const bus = createCrosshairSyncBus({ groupId: "photonic-bench" })` and two calls to `allocateSourceId()`
-- **WHEN**: `bus.getCrosshairState()`, `bus.groupId`, `bus.disposed`, `bus.listenerCount`, and the returned source IDs are inspected
-- **THEN**: `bus.groupId === "photonic-bench"`, `bus.disposed === false`, `bus.listenerCount === 0`, `getCrosshairState()` reports `{ active: false, sourceId: null, x: Number.NaN, y: Number.NaN, hasY: false, seq: 0 }`, and the two `allocateSourceId()` calls return distinct deterministic non-empty strings without touching `crypto` or DOM APIs
+- **WHEN**: `bus.getCrosshairState()`, `bus.getRangeState()`, `bus.groupId`, `bus.disposed`, `bus.listenerCount`, `bus.rangeListenerCount`, and the returned source IDs are inspected
+- **THEN**: `bus.groupId === "photonic-bench"`, `bus.disposed === false`, `bus.listenerCount === 0`, `bus.rangeListenerCount === 0`, `getCrosshairState()` reports `{ active: false, sourceId: null, x: Number.NaN, y: Number.NaN, hasY: false, seq: 0 }`, `getRangeState()` reports `{ active: false, phase: "idle", sourceId: null, xMin: Number.NaN, xMax: Number.NaN, yMin: Number.NaN, yMax: Number.NaN, hasY: false, seq: 0 }`, and the two `allocateSourceId()` calls return distinct deterministic non-empty strings without touching `crypto` or DOM APIs
 
 ### Requirement: Zero-GC Reusable Cursor View, Copy-on-Write Dispatch, and `snapshotCrosshairState()`
 `CrosshairSyncBus` MUST store crosshair coordinates in a single preallocated bus-owned mutable record exposed as `Readonly<CrosshairSyncState>` and MUST store subscribers in a copy-on-write flat array:
@@ -54,11 +59,11 @@ The bus surface and wire envelope MUST use channel-scoped method names (`publish
 - **THEN**: the spy listener fires `0` times and `bus.getCrosshairState()` remains unchanged at `active: true, x: 1550.0, seq: 1`
 
 ### Requirement: Deterministic `sourceId` Ownership, Echo Prevention, and Idempotent `dispose()`
-`CrosshairSyncBus` MUST enforce deterministic `sourceId` ownership and terminal lifecycle semantics:
-1. Every `publishCrosshair(sourceId, ...)` MUST record `sourceId` as the active cursor owner (`state.sourceId === sourceId`). Subscribers MUST inspect `state.sourceId` to distinguish local vs remote emissions without re-publishing back onto the bus.
-2. `clearCrosshair(sourceId)` when called with a non-empty `sourceId` MUST clear the bus (`active = false`, `sourceId = null`, `x = NaN`, `y = NaN`, `hasY = false`, incrementing `seq` and notifying listeners) **if and only if** `state.active === true && state.sourceId === sourceId`. If another chart currently owns the active cursor (`state.sourceId !== sourceId`) or the bus is already inactive, `clearCrosshair(sourceId)` MUST be a no-op emitting zero notifications.
-3. `clearCrosshair()` when called with `undefined` MUST unconditionally clear the bus if `state.active === true` (and be a no-op if already inactive).
-4. `dispose()` MUST be idempotent: if the bus is active on the first `dispose()`, it MUST clear active crosshair state and notify current subscribers once with `active: false` before clearing the listener list, setting `disposed = true`, and setting `listenerCount = 0`. After `dispose()`, `publishCrosshair`, `clearCrosshair`, and `subscribeCrosshair` MUST be safe no-ops (`subscribeCrosshair` returns a no-op unsubscribe function and does not retain the listener).
+`CrosshairSyncBus` MUST enforce deterministic `sourceId` ownership and terminal lifecycle semantics across both channels:
+1. Every `publishCrosshair(sourceId, ...)` and `publishRange(sourceId, ...)` MUST record `sourceId` as the active owner on its respective channel. Subscribers MUST inspect `state.sourceId` to distinguish local vs remote emissions without re-publishing back onto the bus.
+2. `clearCrosshair(sourceId)` (and `clearRange(sourceId)`) when called with a non-empty `sourceId` MUST clear that channel **if and only if** `state.active === true && state.sourceId === sourceId`. If another chart currently owns the active channel state or the channel is already inactive, the call MUST be a no-op emitting zero notifications.
+3. `clearCrosshair()` (and `clearRange()`) when called with `undefined` MUST unconditionally clear that channel if active (and be a no-op if already inactive).
+4. `dispose()` MUST be idempotent: on the first `dispose()`, it MUST clear any active crosshair state (notifying crosshair subscribers once with `active: false`) AND clear any active range state (notifying range subscribers once with `active: false, phase: "idle"`) before dropping both listener arrays, setting `disposed = true`, `listenerCount = 0`, and `rangeListenerCount = 0`. After `dispose()`, all publish, clear, and subscribe methods on both channels MUST be safe no-ops.
 
 #### Scenario: Peer chart pointerleave cannot clear another chart's active hover ownership
 - **GIVEN**: a `CrosshairSyncBus` where Chart A published `bus.publishCrosshair("chart-a", 1550.0, -30, true)` and a spy listener tracks notifications
@@ -67,22 +72,22 @@ The bus surface and wire envelope MUST use channel-scoped method names (`publish
 - **WHEN**: Chart A subsequently calls `bus.clearCrosshair("chart-a")`
 - **THEN**: the spy listener fires once with `active: false, sourceId: null` and a second `bus.clearCrosshair("chart-a")` fires `0` times
 
-#### Scenario: Calling dispose() notifies active subscribers once, clears listeners, and makes subsequent calls no-ops
-- **GIVEN**: a `CrosshairSyncBus` with `active: true` and `2` subscribers
-- **WHEN**: `bus.dispose()` is called twice, followed by `bus.publishCrosshair("chart-a", 1550.0)` and `bus.subscribeCrosshair(lateListener)`
-- **THEN**: the first `dispose()` emits exactly one `active: false` notification to the `2` existing subscribers, `bus.disposed === true`, `bus.listenerCount === 0`, the second `dispose()` emits `0` notifications, and subsequent publish/subscribe calls neither throw nor invoke `lateListener`
+#### Scenario: Calling dispose() notifies active crosshair and range subscribers once each and renders both channels no-ops
+- **GIVEN**: a `CrosshairSyncBus` with active crosshair (`2` listeners) and active range (`2` listeners)
+- **WHEN**: `bus.dispose()` is called twice, followed by `bus.publishCrosshair("chart-a", 1550.0)`, `bus.publishRange("chart-a", 1550.0, 1560.0)`, `bus.subscribeCrosshair(lateC)`, and `bus.subscribeRange(lateR)`
+- **THEN**: the first `dispose()` emits exactly one inactive notification to each active channel's `2` subscribers, `bus.disposed === true`, `bus.listenerCount === 0`, `bus.rangeListenerCount === 0`, the second `dispose()` emits `0` notifications, and subsequent calls neither throw nor invoke `lateC` or `lateR`
 
 ### Requirement: Structural `BroadcastChannelLike` Cross-Tab Bridge With `originId` Echo Prevention and Coalesced Outbound Dispatch
-`@trace-kit/core` MUST export `attachBroadcastSync(bus: CrosshairSyncBus, channel: BroadcastChannelLike, options?: BroadcastSyncOptions): BroadcastSyncBridge` along with the structural types `BroadcastChannelLike`, `BroadcastMessageEventLike`, `CrosshairWireEnvelope`, `SyncWireEnvelope` (a discriminated union alias starting with `CrosshairWireEnvelope`, extensible by Step 13.3 range envelopes), `BroadcastSyncOptions`, and `BroadcastSyncBridge`.
+`@trace-kit/core` MUST export `attachBroadcastSync(bus: CrosshairSyncBus, channel: BroadcastChannelLike, options?: BroadcastSyncOptions): BroadcastSyncBridge` along with the structural types `BroadcastChannelLike`, `BroadcastMessageEventLike`, `CrosshairWireEnvelope`, `RangeWireEnvelope`, `SyncWireEnvelope` (`CrosshairWireEnvelope | RangeWireEnvelope`), `BroadcastSyncOptions`, and `BroadcastSyncBridge`.
 
-The bridge MUST obey every cross-tab safety and echo-prevention invariant:
-1. **Zero DOM dependency**: `BroadcastChannelLike` MUST be a pure structural TypeScript interface (`{ postMessage(message: unknown): void; addEventListener(type: "message", listener: (event: BroadcastMessageEventLike) => void): void; removeEventListener(type: "message", listener: (event: BroadcastMessageEventLike) => void): void; close?(): void }`). `attachBroadcastSync` MUST NEVER touch global `BroadcastChannel` or `globalThis`.
-2. **Discriminated wire envelope & `originId` tagging**: Every outbound frame MUST carry `{ kind: "crosshair", originId, groupId: bus.groupId, active, sourceId, x, y, hasY }`, where `originId` is `options.originId` or an auto-allocated unique bridge ID.
+The bridge MUST obey every cross-tab safety and echo-prevention invariant across both channels:
+1. **Zero DOM dependency**: `BroadcastChannelLike` MUST remain a pure structural TypeScript interface (`{ postMessage(message: unknown): void; addEventListener(type: "message", listener: (event: BroadcastMessageEventLike) => void): void; removeEventListener(type: "message", listener: (event: BroadcastMessageEventLike) => void): void; close?(): void }`). `attachBroadcastSync` MUST NEVER touch global `BroadcastChannel` or `globalThis`.
+2. **Discriminated wire envelopes & `originId` tagging**: Outbound crosshair frames MUST carry `{ kind: "crosshair", originId, groupId: bus.groupId, active, sourceId, x, y, hasY }`, and outbound range frames MUST carry `{ kind: "range", originId, groupId: bus.groupId, active, phase, sourceId, xMin, xMax, yMin, yMax, hasY }`, where `originId` is `options.originId` or an auto-allocated unique bridge ID.
 3. **Zero echo loops**:
-   - Inbound messages whose `data` is not a valid `CrosshairWireEnvelope`, whose `kind !== "crosshair"`, whose `groupId !== bus.groupId`, or whose `originId === bridge.originId` MUST be silently ignored.
-   - When a valid remote frame arrives from another tab (`originId !== bridge.originId`), the bridge MUST apply it to `bus` (`publishCrosshair` when `active === true`, or `clearCrosshair` when `active === false`) using a re-entrancy guard so the resulting local bus notification MUST NOT be re-posted back to `channel.postMessage`.
-4. **Outbound coalescing**: When `options.scheduleFlush` / `options.cancelFlush` are provided (such as `requestAnimationFrame` / `cancelAnimationFrame` wired by `@trace-kit/renderers/controller`), multiple local bus updates before the flush runs MUST coalesce into at most **1** `channel.postMessage(...)` carrying the latest state. When no `scheduleFlush` is provided, outbound frames MUST post synchronously.
-5. **Idempotent `dispose()`**: `bridge.dispose()` MUST cancel any pending coalesced flush, unsubscribe from `bus`, detach the `"message"` listener from `channel`, call `channel.close?.()` only when `options.closeOnDispose === true`, and set `bridge.disposed = true`.
+   - Inbound messages whose `data` is neither a valid `CrosshairWireEnvelope` nor a valid `RangeWireEnvelope`, whose `groupId !== bus.groupId`, or whose `originId === bridge.originId` MUST be silently ignored.
+   - When a valid remote frame arrives from another tab (`originId !== bridge.originId`), the bridge MUST apply it to the matching channel on `bus` (`publishCrosshair`/`clearCrosshair` for `"crosshair"`; `publishRange`/`clearRange` for `"range"`) under the `applyingRemote` re-entrancy guard so the resulting local bus notification MUST NOT be re-posted back to `channel.postMessage`.
+4. **Independent dual-channel outbound coalescing**: When `options.scheduleFlush` / `options.cancelFlush` are provided, `attachBroadcastSync` MUST track independent `crosshairDirty` and `rangeDirty` flags sharing the single scheduled flush handle so multiple local updates on either channel collapse into at most `1` post per dirty channel on flush, and same-frame crosshair and range updates NEVER overwrite or starve each other. When no `scheduleFlush` is provided, outbound frames MUST post synchronously.
+5. **Idempotent `dispose()`**: `bridge.dispose()` MUST cancel any pending coalesced flush, unsubscribe from BOTH crosshair and range channels on `bus`, detach the `"message"` listener from `channel`, call `channel.close?.()` only when `options.closeOnDispose === true`, and set `bridge.disposed = true`.
 
 #### Scenario: Two buses connected via an in-memory BroadcastChannelLike pair synchronize bidirectionally with zero echo loops
 - **GIVEN**: two `CrosshairSyncBus` instances (`busA`, `busB`) with matching `groupId: "osa"` linked via two paired in-memory `BroadcastChannelLike` mocks (`chanA`, `chanB`) where `postMessage` delivers to the peer channel (and even echoes back to sender if a transport loops back)
@@ -93,3 +98,8 @@ The bridge MUST obey every cross-tab safety and echo-prevention invariant:
 - **GIVEN**: a `CrosshairSyncBus` attached to a mock `BroadcastChannelLike` via `attachBroadcastSync` with an injectable manual `scheduleFlush` / `cancelFlush` queue
 - **WHEN**: `bus.publishCrosshair("chart-1", 1500 + i)` is called `100` times before flushing the single scheduled callback
 - **THEN**: `scheduleFlush` was called once, `channel.postMessage` is called `0` times before flush and exactly `1` time on flush with `x === 1599`, and calling `bridge.dispose()` while a flush is pending invokes `cancelFlush` and detaches the `"message"` listener
+
+#### Scenario: Coalesced outbound flush preserves independent crosshair and range updates in the same animation frame
+- **GIVEN**: a `CrosshairSyncBus` attached to a mock `BroadcastChannelLike` via `attachBroadcastSync` with an injectable manual `scheduleFlush` / `cancelFlush` queue
+- **WHEN**: `50` `bus.publishCrosshair` calls and `10` `bus.publishRange` calls (ending in `phase: "committed"`) occur before flushing the single scheduled callback
+- **THEN**: `scheduleFlush` was called once, `channel.postMessage` is called `0` times before flush and exactly `2` times on flush (one `CrosshairWireEnvelope` with the latest cursor and one `RangeWireEnvelope` with the latest committed range), and calling `bridge.dispose()` detaches both bus subscriptions and the channel `"message"` listener

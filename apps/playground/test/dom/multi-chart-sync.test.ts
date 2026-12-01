@@ -163,15 +163,20 @@ function mockStageRect(stage: HTMLElement, width = 600, height = 240): void {
 
 function dispatchPointer(
   target: HTMLElement,
-  type: "pointerenter" | "pointermove" | "pointerleave",
+  type: "pointerenter" | "pointermove" | "pointerleave" | "pointerdown" | "pointerup",
   clientX: number,
   clientY: number,
+  init: Partial<PointerEventInit> = {},
 ): void {
   const event = new PointerEvent(type, {
     bubbles: true,
     cancelable: true,
+    pointerId: 1,
+    button: 0,
+    buttons: type === "pointerup" ? 0 : 1,
     clientX,
     clientY,
+    ...init,
   });
   target.dispatchEvent(event);
 }
@@ -403,13 +408,17 @@ describe("/multi-chart-sync view", () => {
 
     // Engine swap on Chart 2 preserves exact overlay DOM node identity
     const chart2OverlayBefore = stages[1]!.querySelector('[data-trace-kit-overlay="crosshair"]');
+    const chart2SelectionBefore = stages[1]!.querySelector('[data-trace-kit-overlay="selection"]');
+    expect(chart2SelectionBefore).not.toBeNull();
     const swapBtn = container.querySelector<HTMLButtonElement>(
       'button[data-action="swap-engine"]',
     );
     expect(swapBtn).not.toBeNull();
     swapBtn?.click();
     const chart2OverlayAfter = stages[1]!.querySelector('[data-trace-kit-overlay="crosshair"]');
+    const chart2SelectionAfter = stages[1]!.querySelector('[data-trace-kit-overlay="selection"]');
     expect(chart2OverlayAfter).toBe(chart2OverlayBefore);
+    expect(chart2SelectionAfter).toBe(chart2SelectionBefore);
 
     // Cross-tab BroadcastChannel toggle on then off
     const crossTabToggle = container.querySelector<HTMLInputElement>(
@@ -517,7 +526,7 @@ describe("/multi-chart-sync view", () => {
         mockStageRect(stage, 600, 240);
       }
 
-      // Enable cross-tab sync and trigger pointer sweeps before unmounting
+    // Enable cross-tab sync, hover, and brush a range before unmounting
       const crossTabToggle = container.querySelector<HTMLInputElement>(
         'input[data-action="cross-tab-toggle"]',
       );
@@ -525,8 +534,18 @@ describe("/multi-chart-sync view", () => {
         crossTabToggle.checked = true;
         crossTabToggle.dispatchEvent(new Event("change"));
       }
+      const dragModeSelect = container.querySelector<HTMLSelectElement>(
+        'select[data-action="drag-mode-select"]',
+      );
+      if (dragModeSelect !== null) {
+        dragModeSelect.value = "brush";
+        dragModeSelect.dispatchEvent(new Event("change"));
+      }
       dispatchPointer(stages[0]!, "pointerenter", 200, 120);
       dispatchPointer(stages[0]!, "pointermove", 220, 120);
+      dispatchPointer(stages[0]!, "pointerdown", 120, 120);
+      dispatchPointer(stages[0]!, "pointermove", 200, 120);
+      dispatchPointer(stages[0]!, "pointerup", 200, 120);
 
       abortController.abort();
       await teardown();
@@ -537,7 +556,9 @@ describe("/multi-chart-sync view", () => {
       expect(container.children.length).toBe(0);
       expect(container.querySelectorAll("canvas")).toHaveLength(0);
       expect(container.querySelectorAll('[data-trace-kit-overlay="crosshair"]')).toHaveLength(0);
+      expect(container.querySelectorAll('[data-trace-kit-overlay="selection"]')).toHaveLength(0);
       expect(bus.listenerCount).toBe(0);
+      expect(bus.rangeListenerCount).toBe(0);
       expect(bus.disposed).toBe(true);
       expect(created.canvas2d.every((r) => r.disposeCount === 1)).toBe(true);
       expect(created.webgl2.every((r) => r.disposeCount === 1)).toBe(true);
@@ -549,5 +570,131 @@ describe("/multi-chart-sync view", () => {
       window.requestAnimationFrame = originalRaf;
       window.cancelAnimationFrame = originalCaf;
     }
+  });
+
+  it("mounts 4 selection overlays beneath crosshair overlays, syncs brushed ranges with partial-overlap clipping, updates HUD & CSV export, clears selection, and keeps hover-repaints === 0", async () => {
+    const created: CreatedRenderers = { canvas2d: [], webgl2: [] };
+    const bus = createCrosshairSyncBus({ groupId: "test-multi-range" });
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const panel = new Pane();
+    const abortController = new AbortController();
+
+    const teardown = await mountMultiChartSync(
+      { container, panel, signal: abortController.signal },
+      createHarness(created, { bus }),
+    );
+
+    const stages = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-role="sync-chart-stage"]'),
+    );
+    expect(stages).toHaveLength(4);
+    for (const stage of stages) {
+      mockStageRect(stage, 600, 240);
+    }
+
+    const selectionOverlays = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-trace-kit-overlay="selection"]'),
+    );
+    const crosshairOverlays = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-trace-kit-overlay="crosshair"]'),
+    );
+    expect(selectionOverlays).toHaveLength(4);
+    expect(crosshairOverlays).toHaveLength(4);
+    for (let i = 0; i < 4; i += 1) {
+      const selZ = Number(selectionOverlays[i]!.style.zIndex);
+      const xhZ = Number(crosshairOverlays[i]!.style.zIndex);
+      expect(selZ).toBe(15);
+      expect(xhZ).toBe(20);
+      expect(selZ).toBeLessThan(xhZ);
+    }
+
+    // Initial HUD fields
+    expect(hudField(container, "range-window")).toBe("—");
+    expect(hudField(container, "brush-state")).toBe("idle");
+    expect(hudField(container, "range-samples")).toBe("—");
+    expect(hudField(container, "csv-export-status")).toBe("—");
+
+    // Select Drag Mode = "brush" and Brush Mode = "xy"
+    const dragModeSelect = container.querySelector<HTMLSelectElement>(
+      'select[data-action="drag-mode-select"]',
+    );
+    const brushModeSelect = container.querySelector<HTMLSelectElement>(
+      'select[data-action="brush-mode-select"]',
+    );
+    expect(dragModeSelect).not.toBeNull();
+    expect(brushModeSelect).not.toBeNull();
+
+    dragModeSelect!.value = "brush";
+    dragModeSelect!.dispatchEvent(new Event("change"));
+    brushModeSelect!.value = "xy";
+    brushModeSelect!.dispatchEvent(new Event("change"));
+
+    const allRenderers = [...created.canvas2d, ...created.webgl2];
+    const renderCountsBefore = allRenderers.map((r) => r.renderCount);
+
+    // Brush [1552..1560 nm] on Chart 1 (plotLeft=64, plotWidth=516, domain=[1550..1590]):
+    // 1552 nm -> u = 2/40 = 0.05 -> xCss = 64 + 25.8 = 89.8
+    // 1560 nm -> u = 10/40 = 0.25 -> xCss = 64 + 129 = 193
+    const stage1 = stages[0]!;
+    dispatchPointer(stage1, "pointerdown", 90, 60);
+    dispatchPointer(stage1, "pointermove", 193, 150);
+    expect(hudField(container, "brush-state")).toContain("brushing");
+
+    dispatchPointer(stage1, "pointerup", 193, 150);
+
+    // All 4 charts show selection bands via translate3d
+    for (let i = 0; i < 4; i += 1) {
+      expect(selectionOverlays[i]!.style.display).not.toBe("none");
+      const band = selectionOverlays[i]!.querySelector<HTMLElement>(
+        '[data-trace-kit-selection="band"]',
+      )!;
+      expect(band.style.transform).toContain("translate3d(");
+      expect(band.getAttribute("data-trace-kit-selection-phase")).toBe("committed");
+    }
+
+    // Chart 4 (domain 1555..1565 nm) clips [1552..1560] to [1555..1560] => starts at relX = 0px, width ~ 50% of 516px
+    const chart4Band = selectionOverlays[3]!.querySelector<HTMLElement>(
+      '[data-trace-kit-selection="band"]',
+    )!;
+    expect(chart4Band.style.transform).toContain("translate3d(0px");
+    const chart4Width = Number.parseFloat(chart4Band.style.width);
+    expect(chart4Width).toBeGreaterThan(200);
+    expect(chart4Width).toBeLessThan(300);
+
+    // HUD reflects committed range, state, and resolveSampleWindow count
+    expect(hudField(container, "range-window")).toContain("nm");
+    expect(hudField(container, "brush-state")).toBe("selected");
+    expect(hudField(container, "range-samples")).toMatch(/Ch1:\s*[1-9]\d*/);
+
+    // Zero canvas repaints during brushing
+    const renderCountsAfter = allRenderers.map((r) => r.renderCount);
+    expect(renderCountsAfter).toEqual(renderCountsBefore);
+    expect(hudField(container, "hover-repaints")).toBe("0");
+
+    // Export CSV for active committed range
+    const exportCsvBtn = container.querySelector<HTMLButtonElement>(
+      'button[data-action="export-range-csv"]',
+    );
+    expect(exportCsvBtn).not.toBeNull();
+    exportCsvBtn!.click();
+    expect(hudField(container, "csv-export-status")).toMatch(/[1-9]\d*\s+rows/i);
+
+    // Clear selection resets all 4 charts and HUD to idle
+    const clearBtn = container.querySelector<HTMLButtonElement>(
+      'button[data-action="clear-selection"]',
+    );
+    expect(clearBtn).not.toBeNull();
+    clearBtn!.click();
+
+    for (let i = 0; i < 4; i += 1) {
+      expect(selectionOverlays[i]!.style.display).toBe("none");
+    }
+    expect(hudField(container, "range-window")).toBe("—");
+    expect(hudField(container, "brush-state")).toBe("idle");
+    expect(hudField(container, "range-samples")).toBe("—");
+
+    abortController.abort();
+    await teardown();
   });
 });

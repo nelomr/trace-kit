@@ -1,13 +1,19 @@
 import type { CrosshairSyncBus, SpectrumDataPayload, TraceCollection } from "@trace-kit/core";
 import {
+  DEFAULT_MIN_BOX_SIZE_CSS,
   createCrosshairController,
+  createRangeSelectionController,
   createSpectrumEngineController,
   createViewportInteractionController,
+  type BrushTrigger,
   type CrosshairController,
   type CrosshairControllerOptions,
   type EngineKind,
   type EngineSelectionMode,
+  type InteractionDragMode,
   type InteractionGestureState,
+  type RangeSelectionController,
+  type RangeSelectionControllerOptions,
   type SpectrumEngineController,
   type SpectrumEngineControllerOptions,
   type ViewportDomain,
@@ -39,6 +45,7 @@ import {
 } from "./domain-sync.js";
 import type {
   TraceCrosshairOptions,
+  TraceRangeSelectionOptions,
   UseSpectrumEngineOptions,
   UseSpectrumEngineReturn,
 } from "./types.js";
@@ -54,6 +61,29 @@ function shouldEnableCrosshair(
   return syncBus != null;
 }
 
+function shouldEnableRangeSelection(
+  rangeSelectionProp: boolean | TraceRangeSelectionOptions | undefined,
+  dragMode: InteractionDragMode | undefined,
+): boolean {
+  if (rangeSelectionProp === false) return false;
+  if (
+    rangeSelectionProp === true ||
+    (typeof rangeSelectionProp === "object" && rangeSelectionProp !== null)
+  ) {
+    return true;
+  }
+  return dragMode === "brush";
+}
+
+function resolveBrushTrigger(
+  rangeOpts: TraceRangeSelectionOptions | undefined,
+  dragMode: InteractionDragMode | undefined,
+  interactive: boolean | undefined,
+): BrushTrigger {
+  if (rangeOpts?.trigger !== undefined) return rangeOpts.trigger;
+  return dragMode === "brush" || interactive === false ? "primary" : "alt";
+}
+
 /**
  * Vue 3 composable bridging `@trace-kit/renderers/controller` (`SpectrumEngineController`
  * and `ViewportInteractionController`) with strict reactivity isolation (`markRaw` +
@@ -67,6 +97,7 @@ export function useSpectrumEngine(
   const controllerRef = shallowRef<SpectrumEngineController | null>(null);
   const interactionRef = shallowRef<ViewportInteractionController | null>(null);
   const crosshairRef = shallowRef<CrosshairController | null>(null);
+  const rangeSelectionRef = shallowRef<RangeSelectionController | null>(null);
 
   const isReadyRef = shallowRef(false);
   const activeKindRef = shallowRef<EngineKind>("canvas2d");
@@ -84,6 +115,7 @@ export function useSpectrumEngine(
 
   let mountedContainer: HTMLElement | null = null;
   let activeSyncId: string | undefined = undefined;
+  let activeRangeSyncId: string | undefined = undefined;
   let lastAppliedData: SpectrumDataPayload | undefined = undefined;
   let lastAppliedTraces: TraceCollection | undefined = undefined;
   let isCleared = false;
@@ -104,12 +136,19 @@ export function useSpectrumEngine(
     sampleCountRef.value = isCleared ? 0 : controller.sampleCount;
   }
 
+  function resolveKeyboardTarget(): EventTarget | null | undefined {
+    const explicitTarget = options?.interactionOptions?.keyboardTarget;
+    if (explicitTarget !== undefined) {
+      return explicitTarget;
+    }
+    return options?.keyboardTarget !== undefined ? toValue(options.keyboardTarget) : undefined;
+  }
+
   function attachInteraction(controller: SpectrumEngineController): ViewportInteractionController {
     const rawHomeDomain = unwrapOptional(toValue(options?.homeDomain));
     const currentDragMode = toValue(options?.dragMode) ?? "pan";
     const baseOpts = options?.interactionOptions;
-    const resolvedKeyboardTarget =
-      options?.keyboardTarget !== undefined ? toValue(options.keyboardTarget) : undefined;
+    const resolvedKeyboardTarget = resolveKeyboardTarget();
 
     const interactionOpts: ViewportInteractionControllerOptions = {
       ...baseOpts,
@@ -174,39 +213,85 @@ export function useSpectrumEngine(
     return rawCrosshairController;
   }
 
+  function attachRangeSelection(controller: SpectrumEngineController): RangeSelectionController {
+    const rawBus = unwrapOptional(toValue(options?.syncBus)) ?? null;
+    const rawRangeSelection = unwrapOptional(toValue(options?.rangeSelection));
+    const rangeOpts =
+      typeof rawRangeSelection === "object" && rawRangeSelection !== null
+        ? rawRangeSelection
+        : undefined;
+    const resolvedSyncId = toValue(options?.syncId);
+    const resolvedDragMode = toValue(options?.dragMode);
+    const resolvedInteractive = toValue(options?.interactive);
+    const resolvedTrigger = resolveBrushTrigger(rangeOpts, resolvedDragMode, resolvedInteractive);
+    const resolvedKeyboardTarget = resolveKeyboardTarget();
+
+    const rangeControllerOpts: RangeSelectionControllerOptions = {
+      ...rangeOpts,
+      controller,
+      bus: rawBus,
+      trigger: resolvedTrigger,
+      enabled: true,
+      ...(resolvedSyncId !== undefined ? { sourceId: resolvedSyncId } : {}),
+      ...(resolvedKeyboardTarget !== undefined ? { keyboardTarget: resolvedKeyboardTarget } : {}),
+      ...(options?.onRangeChange !== undefined
+        ? {
+            onRangeChange(event) {
+              options.onRangeChange?.(event);
+            },
+          }
+        : {}),
+    };
+
+    const rawRangeController = markRaw(createRangeSelectionController(rangeControllerOpts));
+    rangeSelectionRef.value = rawRangeController;
+    activeRangeSyncId = resolvedSyncId;
+    return rawRangeController;
+  }
+
   function dispose(): void {
+    const activeRangeSelection = rangeSelectionRef.value;
     const activeCrosshair = crosshairRef.value;
     const activeInteraction = interactionRef.value;
     const activeController = controllerRef.value;
 
     // Null refs BEFORE invoking .dispose() so any re-entrant call or callback
     // observes torn-down state and becomes an immediate idempotent no-op.
+    rangeSelectionRef.value = null;
     crosshairRef.value = null;
     interactionRef.value = null;
     controllerRef.value = null;
     mountedContainer = null;
     activeSyncId = undefined;
+    activeRangeSyncId = undefined;
     lastAppliedData = undefined;
     lastAppliedTraces = undefined;
     isCleared = false;
     isReadyRef.value = false;
     gestureStateRef.value = "idle";
 
-    // Strict teardown ordering: crosshair FIRST (releases owned bus cursor and removes
-    // crosshair overlay while controller is live), interaction SECOND (releases active
-    // gesture and restores container.style.touchAction), controller THIRD.
+    // Strict 4-stage teardown ordering: rangeSelection FIRST (releases owned bus range,
+    // gestureActive latch, and selection overlay while controller is live), crosshair SECOND
+    // (releases owned bus cursor and removes crosshair overlay), interaction THIRD (releases
+    // active gesture and restores container.style.touchAction), controller FOURTH.
     try {
-      if (activeCrosshair !== null && !activeCrosshair.disposed) {
-        activeCrosshair.dispose();
+      if (activeRangeSelection !== null && !activeRangeSelection.disposed) {
+        activeRangeSelection.dispose();
       }
     } finally {
       try {
-        if (activeInteraction !== null && !activeInteraction.disposed) {
-          activeInteraction.dispose();
+        if (activeCrosshair !== null && !activeCrosshair.disposed) {
+          activeCrosshair.dispose();
         }
       } finally {
-        if (activeController !== null && !activeController.disposed) {
-          activeController.dispose();
+        try {
+          if (activeInteraction !== null && !activeInteraction.disposed) {
+            activeInteraction.dispose();
+          }
+        } finally {
+          if (activeController !== null && !activeController.disposed) {
+            activeController.dispose();
+          }
         }
       }
     }
@@ -365,6 +450,12 @@ export function useSpectrumEngine(
         attachCrosshair(rawController);
       }
 
+      const initialRangeSelection = unwrapOptional(toValue(options?.rangeSelection));
+      const initialDragMode = toValue(options?.dragMode);
+      if (shouldEnableRangeSelection(initialRangeSelection, initialDragMode)) {
+        attachRangeSelection(rawController);
+      }
+
       isReadyRef.value = true;
 
       if (rawData !== undefined || rawTraces !== undefined) {
@@ -375,6 +466,7 @@ export function useSpectrumEngine(
         controller: rawController,
         interaction: interactionRef.value,
         crosshair: crosshairRef.value,
+        rangeSelection: rangeSelectionRef.value,
       });
     } catch (error) {
       dispose();
@@ -612,6 +704,90 @@ export function useSpectrumEngine(
     },
   );
 
+  // Separate strictly shallow watcher for opt-in RangeSelectionController coordination.
+  watch(
+    () =>
+      [
+        toValue(options?.syncBus),
+        toValue(options?.rangeSelection),
+        toValue(options?.syncId),
+        toValue(options?.dragMode),
+        toValue(options?.interactive),
+      ] as const,
+    (
+      [nextSyncBus, nextRangeSelection, nextSyncId, nextDragMode, nextInteractive],
+      [, prevRangeSelection],
+    ) => {
+      const activeController = controllerRef.value;
+      if (activeController === null || activeController.disposed) return;
+
+      const rawBus = unwrapOptional(nextSyncBus) ?? null;
+      const rawRangeSelection = unwrapOptional(nextRangeSelection);
+      const enabled = shouldEnableRangeSelection(rawRangeSelection, nextDragMode);
+      let activeRange = rangeSelectionRef.value;
+
+      if (!enabled) {
+        if (activeRange !== null && !activeRange.disposed) {
+          if (activeRange.enabled) {
+            activeRange.setEnabled(false);
+          }
+          if (activeRange.bus !== rawBus) {
+            activeRange.setBus(rawBus);
+          }
+        }
+        return;
+      }
+
+      // If syncId changes while attached, re-instantiate only RangeSelectionController
+      // while preserving SpectrumEngineController and ViewportInteractionController.
+      if (
+        activeRange !== null &&
+        !activeRange.disposed &&
+        nextSyncId !== activeRangeSyncId
+      ) {
+        rangeSelectionRef.value = null;
+        activeRange.dispose();
+        activeRange = null;
+      }
+
+      if (activeRange === null || activeRange.disposed) {
+        attachRangeSelection(activeController);
+        return;
+      }
+
+      // Sync bus BEFORE re-enabling so stale bus state never flashes.
+      if (activeRange.bus !== rawBus) {
+        activeRange.setBus(rawBus);
+      }
+
+      if (!activeRange.enabled) {
+        activeRange.setEnabled(true);
+      }
+
+      const rangeOpts =
+        typeof rawRangeSelection === "object" && rawRangeSelection !== null
+          ? rawRangeSelection
+          : undefined;
+      const resolvedTrigger = resolveBrushTrigger(rangeOpts, nextDragMode, nextInteractive);
+
+      if (nextRangeSelection !== prevRangeSelection) {
+        activeRange.setOptions({
+          mode: rangeOpts?.mode ?? "x",
+          syncMode: rangeOpts?.syncMode ?? "x",
+          trigger: resolvedTrigger,
+          liveSync: rangeOpts?.liveSync ?? true,
+          minBrushSizeCss: rangeOpts?.minBrushSizeCss ?? DEFAULT_MIN_BOX_SIZE_CSS,
+          clearOnEscape: rangeOpts?.clearOnEscape ?? true,
+          clearOnClick: rangeOpts?.clearOnClick ?? true,
+          onStateChange: rangeOpts?.onStateChange,
+          ...(rangeOpts?.style !== undefined ? { style: rangeOpts.style } : {}),
+        });
+      } else if (activeRange.trigger !== resolvedTrigger) {
+        activeRange.setTrigger(resolvedTrigger);
+      }
+    },
+  );
+
   // Dual lifecycle registration: Vue component vs standalone effectScope()
   if (getCurrentInstance() !== null) {
     let isMounted = false;
@@ -749,6 +925,7 @@ export function useSpectrumEngine(
     controller: readonlyShallowRef(controllerRef),
     interaction: readonlyShallowRef(interactionRef),
     crosshair: readonlyShallowRef(crosshairRef),
+    rangeSelection: readonlyShallowRef(rangeSelectionRef),
     isReady: readonlyShallowRef(isReadyRef),
     activeKind: readonlyShallowRef(activeKindRef),
     mode: readonlyShallowRef(modeRef),

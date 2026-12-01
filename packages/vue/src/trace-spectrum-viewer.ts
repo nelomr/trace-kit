@@ -16,6 +16,7 @@ import type {
   GestureStateChangeEvent,
   HysteresisConfig,
   InteractionDragMode,
+  RangeSelectionEvent,
   ViewportDomain,
   ViewportInvalidationEvent,
   ViewportMutationReason,
@@ -39,6 +40,7 @@ import type {
   SpectrumEnginePlatformOptions,
   SpectrumEngineReadyEvent,
   TraceCrosshairOptions,
+  TraceRangeSelectionOptions,
   TraceSpectrumViewerSlotProps,
   TraceSpectrumViewerSlots,
   TraceViewportInteractionOptions,
@@ -65,7 +67,7 @@ const SLOT_OVERLAY_STYLE = /*#__PURE__*/ Object.freeze({
  * Pure-TypeScript Vue 3 component wrapping `useSpectrumEngine` with strict two-layer
  * VDOM/hydration-safe DOM isolation (`[data-trace-kit-viewer]` -> childless
  * `[data-trace-kit-surface]` -> optional sibling `[data-trace-kit-slot-overlay]` -> optional
- * trailing `#default`), non-colliding `figureStyle` prop, 11 typed `emits`, lazy getter-backed
+ * trailing `#default`), non-colliding `figureStyle` prop, 12 typed `emits`, lazy getter-backed
  * scoped slots, and `expose(SpectrumEngineHandle)`.
  */
 export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
@@ -121,6 +123,10 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
     },
     crosshair: {
       type: [Boolean, Object] as PropType<boolean | TraceCrosshairOptions | undefined>,
+      default: undefined,
+    },
+    rangeSelection: {
+      type: [Boolean, Object] as PropType<boolean | TraceRangeSelectionOptions | undefined>,
       default: undefined,
     },
     syncId: {
@@ -191,6 +197,7 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
     contextRestored: (event: WebGL2ContextRestoredEvent): boolean =>
       typeof event.restoreCount === "number",
     crosshairChange: (event: CrosshairReadoutEvent): boolean => typeof event.active === "boolean",
+    rangeChange: (event: RangeSelectionEvent): boolean => typeof event.active === "boolean",
   },
   slots: Object as SlotsType<TraceSpectrumViewerSlots>,
   setup(props, { attrs, slots, emit, expose }): SpectrumEngineHandle | RenderFunction {
@@ -225,6 +232,7 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       homeDomain: () => props.homeDomain,
       syncBus: () => props.syncBus,
       crosshair: () => props.crosshair,
+      rangeSelection: () => props.rangeSelection,
       syncId: () => props.syncId,
       ...(props.figureStyle !== undefined ? { figureStyle: props.figureStyle } : {}),
       ...(props.axes !== undefined ? { axes: props.axes } : {}),
@@ -236,9 +244,7 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       ...(props.initialWidth !== undefined ? { initialWidth: props.initialWidth } : {}),
       ...(props.initialHeight !== undefined ? { initialHeight: props.initialHeight } : {}),
       ...(props.initialDpr !== undefined ? { initialDpr: props.initialDpr } : {}),
-      ...(resolvedInteractionOptions?.keyboardTarget === undefined
-        ? { keyboardTarget: viewerRef }
-        : {}),
+      keyboardTarget: viewerRef,
       ...(resolvedInteractionOptions !== undefined
         ? { interactionOptions: resolvedInteractionOptions }
         : {}),
@@ -276,6 +282,9 @@ export const TraceSpectrumViewer = /*#__PURE__*/ defineComponent({
       },
       onCrosshairChange(event) {
         emit("crosshairChange", event);
+      },
+      onRangeChange(event) {
+        emit("rangeChange", event);
       },
     });
 

@@ -17,6 +17,7 @@ import {
 import {
   createCrosshairSyncBus,
   type CrosshairSyncState,
+  type RangeSyncState,
 } from "../../src/sync/sync-bus.js";
 import {
   createSampleReadout,
@@ -144,6 +145,32 @@ function runAllocatingControlBatch(): void {
   sink.length = 0;
 }
 
+// Deliberately allocates one fresh `{ active, phase, sourceId, xMin, xMax, yMin, yMax }` record
+// per iteration to prove the GC observer is live and catches real range-payload heap allocations.
+function runAllocatingRangeControlBatch(): void {
+  const sink: Array<{
+    active: boolean;
+    phase: string;
+    sourceId: string;
+    xMin: number;
+    xMax: number;
+    yMin: number;
+    yMax: number;
+  }> = [];
+  for (let i = 0; i < ITERATIONS_PER_BATCH; i += 1) {
+    sink.push({
+      active: true,
+      phase: "brushing",
+      sourceId: "chart-a",
+      xMin: 1550 + (i % 1000) * 0.01,
+      xMax: 1560 + (i % 1000) * 0.01,
+      yMin: -40,
+      yMax: -10,
+    });
+  }
+  sink.length = 0;
+}
+
 describe("allocation-gate: CrosshairSyncBus and nearest-sample lookup", () => {
   beforeAll(async () => {
     const { count } = await measureGcEvents(runAllocatingControlBatch, CONTROL_BATCHES, 5);
@@ -155,6 +182,16 @@ describe("allocation-gate: CrosshairSyncBus and nearest-sample lookup", () => {
   it("the live allocating control records > 0 GC events", async () => {
     const { count, elapsedMs } = await measureGcEvents(
       runAllocatingControlBatch,
+      CONTROL_BATCHES,
+      5,
+    );
+    expect(count).toBeGreaterThan(0);
+    expect(Number.isFinite(elapsedMs) && elapsedMs >= 0).toBe(true);
+  }, 60_000);
+
+  it("the live allocating range control records > 0 GC events", async () => {
+    const { count, elapsedMs } = await measureGcEvents(
+      runAllocatingRangeControlBatch,
       CONTROL_BATCHES,
       5,
     );
@@ -195,6 +232,52 @@ describe("allocation-gate: CrosshairSyncBus and nearest-sample lookup", () => {
           phase === 0 ? 1550.375 : phase === 1 ? 1562.8125 : phase === 2 ? 1575.1875 : 1589.625;
         const y = phase === 0 ? -42.5 : phase === 1 ? -31.25 : phase === 2 ? -24.75 : -15.5;
         bus.publishCrosshair("chart-a", x, y, true);
+      }
+    };
+
+    const { count, kinds, elapsedMs } = await measureGcEvents(runBatch, HOT_PATH_BATCHES);
+    expect(count, kinds.join(", ")).toBe(0);
+    expect(identityMismatch[0]).toBe(0);
+    expect(counts[0]).toBeGreaterThanOrEqual(HOT_PATH_BATCHES * ITERATIONS_PER_BATCH);
+    expect(counts[3]).toBe(counts[0]);
+    expect(Number.isFinite(sums[0] ?? 0)).toBe(true);
+    expect(Number.isFinite(elapsedMs) && elapsedMs >= 0).toBe(true);
+
+    bus.dispose();
+  }, 60_000);
+
+  it("records 0 GC events across warmed-up 4-listener bus.publishRange() runs", async () => {
+    const bus = createCrosshairSyncBus({ groupId: "gc-gate-range" });
+    const liveRangeView = bus.getRangeState();
+    const sums = new Float64Array(4);
+    const counts = new Int32Array(4);
+    const identityMismatch = new Int32Array(1);
+
+    const makeRangeListener = (slot: number): ((state: Readonly<RangeSyncState>) => void) => {
+      return (state) => {
+        counts[slot] = (counts[slot] ?? 0) + 1;
+        sums[slot] = (sums[slot] ?? 0) + state.xMin + state.xMax + state.yMin + state.yMax;
+        if (state !== liveRangeView) {
+          identityMismatch[0] = 1;
+        }
+      };
+    };
+
+    bus.subscribeRange(makeRangeListener(0));
+    bus.subscribeRange(makeRangeListener(1));
+    bus.subscribeRange(makeRangeListener(2));
+    bus.subscribeRange(makeRangeListener(3));
+
+    const runBatch = (): void => {
+      for (let i = 0; i < ITERATIONS_PER_BATCH; i += 1) {
+        const phase = i & 3;
+        const xMin =
+          phase === 0 ? 1550.375 : phase === 1 ? 1562.8125 : phase === 2 ? 1575.1875 : 1589.625;
+        const xMax =
+          phase === 0 ? 1560.375 : phase === 1 ? 1572.8125 : phase === 2 ? 1585.1875 : 1599.625;
+        const yMin = phase === 0 ? -42.5 : phase === 1 ? -31.25 : phase === 2 ? -24.75 : -15.5;
+        const yMax = phase === 0 ? -12.5 : phase === 1 ? -8.25 : phase === 2 ? -4.75 : -1.5;
+        bus.publishRange("chart-a", xMin, xMax, yMin, yMax, true, "brushing");
       }
     };
 

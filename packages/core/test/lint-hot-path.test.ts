@@ -299,4 +299,52 @@ describe("lint-hot-path glob covers the viewport interaction modules", () => {
       LINT_TIMEOUT_MS,
     );
   }
+
+  it(
+    "rejects loop object literal, .slice(), and for...of inside publishRange under packages/core/src/sync/sync-bus.ts",
+    async () => {
+      const publishRangeViolation = [
+        "export function publishRange(listeners: readonly ((x: number) => void)[], xMin: number, xMax: number): void {",
+        "  for (let i = 0; i < listeners.length; i += 1) {",
+        "    const payload = { xMin, xMax };",
+        "    const copy = listeners.slice(0);",
+        "    copy[i]?.(payload.xMin);",
+        "  }",
+        "  for (const fn of listeners) {",
+        "    fn(xMax);",
+        "  }",
+        "}",
+        "",
+      ].join("\n");
+      const messages = await lintInline(
+        publishRangeViolation,
+        "packages/core/src/sync/sync-bus.ts",
+      );
+      expect(
+        messages.some(
+          (m) =>
+            m.ruleId === "no-restricted-syntax" &&
+            m.line === 3 &&
+            m.message.includes("Object literals"),
+        ),
+      ).toBe(true);
+      expect(
+        messages.some(
+          (m) =>
+            m.ruleId === "no-restricted-syntax" &&
+            m.line === 4 &&
+            m.message.includes("allocates a new view or object"),
+        ),
+      ).toBe(true);
+      expect(
+        messages.some(
+          (m) =>
+            m.ruleId === "no-restricted-syntax" &&
+            m.line === 7 &&
+            m.message.includes("for...of"),
+        ),
+      ).toBe(true);
+    },
+    LINT_TIMEOUT_MS,
+  );
 });

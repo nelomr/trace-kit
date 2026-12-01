@@ -9,6 +9,8 @@ import {
   allocateSourceId,
   type CrosshairSyncBus,
   type CrosshairSyncState,
+  type RangeSyncPhase,
+  type RangeSyncState,
 } from "./sync-bus.js";
 
 export interface BroadcastMessageEventLike {
@@ -39,8 +41,22 @@ export interface CrosshairWireEnvelope {
   readonly hasY: boolean;
 }
 
-/** Discriminated wire protocol union extensible by Step 13.3 (`| RangeWireEnvelope`). */
-export type SyncWireEnvelope = CrosshairWireEnvelope;
+export interface RangeWireEnvelope {
+  readonly kind: "range";
+  readonly originId: string;
+  readonly groupId: string;
+  readonly active: boolean;
+  readonly phase: RangeSyncPhase;
+  readonly sourceId: string | null;
+  readonly xMin: number;
+  readonly xMax: number;
+  readonly yMin: number;
+  readonly yMax: number;
+  readonly hasY: boolean;
+}
+
+/** Discriminated wire protocol union for cross-tab crosshair and range synchronization. */
+export type SyncWireEnvelope = CrosshairWireEnvelope | RangeWireEnvelope;
 
 export interface BroadcastSyncOptions {
   /** Unique bridge origin identifier for echo filtering. Defaults to `allocateSourceId()`. */
@@ -93,9 +109,52 @@ function isCrosshairWireEnvelope(data: unknown): data is CrosshairWireEnvelope {
   return data.sourceId === null || typeof data.sourceId === "string";
 }
 
+function isRangeWireEnvelope(data: unknown): data is RangeWireEnvelope {
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !("kind" in data) ||
+    data.kind !== "range" ||
+    !("originId" in data) ||
+    typeof data.originId !== "string" ||
+    data.originId.length === 0 ||
+    !("groupId" in data) ||
+    typeof data.groupId !== "string" ||
+    !("active" in data) ||
+    typeof data.active !== "boolean" ||
+    !("phase" in data) ||
+    (data.phase !== "idle" && data.phase !== "brushing" && data.phase !== "committed") ||
+    !("sourceId" in data) ||
+    !("xMin" in data) ||
+    typeof data.xMin !== "number" ||
+    !("xMax" in data) ||
+    typeof data.xMax !== "number" ||
+    !("yMin" in data) ||
+    typeof data.yMin !== "number" ||
+    !("yMax" in data) ||
+    typeof data.yMax !== "number" ||
+    !("hasY" in data) ||
+    typeof data.hasY !== "boolean"
+  ) {
+    return false;
+  }
+
+  if (data.active) {
+    return (
+      typeof data.sourceId === "string" &&
+      data.sourceId.length > 0 &&
+      (data.phase === "brushing" || data.phase === "committed") &&
+      Number.isFinite(data.xMin) &&
+      Number.isFinite(data.xMax) &&
+      data.xMin !== data.xMax
+    );
+  }
+  return data.sourceId === null || typeof data.sourceId === "string";
+}
+
 /**
  * Connects a `CrosshairSyncBus` to any structural `BroadcastChannelLike` transport with `originId`
- * echo filtering, re-entrancy guarding, and optional coalesced outbound flushing.
+ * echo filtering, re-entrancy guarding, and independent dual-channel coalesced outbound flushing.
  */
 export function attachBroadcastSync(
   bus: CrosshairSyncBus,
@@ -113,45 +172,66 @@ export function attachBroadcastSync(
   let disposed = false;
   let applyingRemote = false;
 
-  let dirty = false;
   let pendingHandle: number | null = null;
-  let pendingActive = false;
-  let pendingSourceId: string | null = null;
+
+  let crosshairDirty = false;
+  let pendingCrosshairActive = false;
+  let pendingCrosshairSourceId: string | null = null;
   let pendingX = Number.NaN;
   let pendingY = Number.NaN;
   let pendingHasY = false;
 
+  let rangeDirty = false;
+  let pendingRangeActive = false;
+  let pendingRangePhase: RangeSyncPhase = "idle";
+  let pendingRangeSourceId: string | null = null;
+  let pendingXMin = Number.NaN;
+  let pendingXMax = Number.NaN;
+  let pendingYMin = Number.NaN;
+  let pendingYMax = Number.NaN;
+  let pendingRangeHasY = false;
+
   function flushOutbound(): void {
     pendingHandle = null;
-    if (disposed || !dirty) {
-      dirty = false;
+    if (disposed) {
+      crosshairDirty = false;
+      rangeDirty = false;
       return;
     }
-    dirty = false;
-    const envelope: CrosshairWireEnvelope = {
-      kind: "crosshair",
-      originId,
-      groupId: bus.groupId,
-      active: pendingActive,
-      sourceId: pendingSourceId,
-      x: pendingX,
-      y: pendingY,
-      hasY: pendingHasY,
-    };
-    channel.postMessage(envelope);
+    if (crosshairDirty) {
+      crosshairDirty = false;
+      const envelope: CrosshairWireEnvelope = {
+        kind: "crosshair",
+        originId,
+        groupId: bus.groupId,
+        active: pendingCrosshairActive,
+        sourceId: pendingCrosshairSourceId,
+        x: pendingX,
+        y: pendingY,
+        hasY: pendingHasY,
+      };
+      channel.postMessage(envelope);
+    }
+    if (rangeDirty) {
+      rangeDirty = false;
+      const envelope: RangeWireEnvelope = {
+        kind: "range",
+        originId,
+        groupId: bus.groupId,
+        active: pendingRangeActive,
+        phase: pendingRangePhase,
+        sourceId: pendingRangeSourceId,
+        xMin: pendingXMin,
+        xMax: pendingXMax,
+        yMin: pendingYMin,
+        yMax: pendingYMax,
+        hasY: pendingRangeHasY,
+      };
+      channel.postMessage(envelope);
+    }
   }
 
-  function handleBusUpdate(state: Readonly<CrosshairSyncState>): void {
-    if (disposed || applyingRemote) {
-      return;
-    }
-    pendingActive = state.active;
-    pendingSourceId = state.sourceId;
-    pendingX = state.x;
-    pendingY = state.y;
-    pendingHasY = state.hasY;
-    dirty = true;
-
+  function scheduleOrFlush(): void {
     if (scheduleFlush !== undefined) {
       if (pendingHandle === null) {
         pendingHandle = scheduleFlush(flushOutbound);
@@ -161,34 +241,90 @@ export function attachBroadcastSync(
     flushOutbound();
   }
 
+  function handleCrosshairUpdate(state: Readonly<CrosshairSyncState>): void {
+    if (disposed || applyingRemote) {
+      return;
+    }
+    pendingCrosshairActive = state.active;
+    pendingCrosshairSourceId = state.sourceId;
+    pendingX = state.x;
+    pendingY = state.y;
+    pendingHasY = state.hasY;
+    crosshairDirty = true;
+    scheduleOrFlush();
+  }
+
+  function handleRangeUpdate(state: Readonly<RangeSyncState>): void {
+    if (disposed || applyingRemote) {
+      return;
+    }
+    pendingRangeActive = state.active;
+    pendingRangePhase = state.phase;
+    pendingRangeSourceId = state.sourceId;
+    pendingXMin = state.xMin;
+    pendingXMax = state.xMax;
+    pendingYMin = state.yMin;
+    pendingYMax = state.yMax;
+    pendingRangeHasY = state.hasY;
+    rangeDirty = true;
+    scheduleOrFlush();
+  }
+
   function handleMessage(event: BroadcastMessageEventLike): void {
     if (disposed) {
       return;
     }
     const raw = event.data;
-    if (!isCrosshairWireEnvelope(raw)) {
-      return;
-    }
-    if (raw.originId === originId || raw.groupId !== bus.groupId) {
+    if (isCrosshairWireEnvelope(raw)) {
+      if (raw.originId === originId || raw.groupId !== bus.groupId) {
+        return;
+      }
+      applyingRemote = true;
+      try {
+        if (raw.active) {
+          // `isCrosshairWireEnvelope` already proved `raw.sourceId` is a non-empty string when active.
+          bus.publishCrosshair(raw.sourceId as string, raw.x, raw.y, raw.hasY);
+        } else if (raw.sourceId !== null && raw.sourceId.length > 0) {
+          bus.clearCrosshair(raw.sourceId);
+        } else {
+          bus.clearCrosshair();
+        }
+      } finally {
+        applyingRemote = false;
+      }
       return;
     }
 
-    applyingRemote = true;
-    try {
-      if (raw.active) {
-        // `isCrosshairWireEnvelope` already proved `raw.sourceId` is a non-empty string when active.
-        bus.publishCrosshair(raw.sourceId as string, raw.x, raw.y, raw.hasY);
-      } else if (raw.sourceId !== null && raw.sourceId.length > 0) {
-        bus.clearCrosshair(raw.sourceId);
-      } else {
-        bus.clearCrosshair();
+    if (isRangeWireEnvelope(raw)) {
+      if (raw.originId === originId || raw.groupId !== bus.groupId) {
+        return;
       }
-    } finally {
-      applyingRemote = false;
+      applyingRemote = true;
+      try {
+        if (raw.active) {
+          // `isRangeWireEnvelope` already proved `raw.sourceId` is non-empty and `raw.phase` is non-idle.
+          bus.publishRange(
+            raw.sourceId as string,
+            raw.xMin,
+            raw.xMax,
+            raw.yMin,
+            raw.yMax,
+            raw.hasY,
+            raw.phase as Exclude<RangeSyncPhase, "idle">,
+          );
+        } else if (raw.sourceId !== null && raw.sourceId.length > 0) {
+          bus.clearRange(raw.sourceId);
+        } else {
+          bus.clearRange();
+        }
+      } finally {
+        applyingRemote = false;
+      }
     }
   }
 
-  const unsubscribeBus = bus.subscribeCrosshair(handleBusUpdate);
+  const unsubscribeCrosshair = bus.subscribeCrosshair(handleCrosshairUpdate);
+  const unsubscribeRange = bus.subscribeRange(handleRangeUpdate);
   channel.addEventListener("message", handleMessage);
 
   return {
@@ -203,7 +339,8 @@ export function attachBroadcastSync(
         return;
       }
       disposed = true;
-      dirty = false;
+      crosshairDirty = false;
+      rangeDirty = false;
       if (pendingHandle !== null) {
         const handle = pendingHandle;
         pendingHandle = null;
@@ -211,7 +348,8 @@ export function attachBroadcastSync(
           cancelFlush(handle);
         }
       }
-      unsubscribeBus();
+      unsubscribeCrosshair();
+      unsubscribeRange();
       channel.removeEventListener("message", handleMessage);
       if (closeOnDispose && channel.close !== undefined) {
         channel.close();

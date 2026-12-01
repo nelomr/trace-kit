@@ -139,6 +139,7 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
   readonly #wheelSensitivity: number;
   readonly #pinchSensitivity: number;
   readonly #gutterInteraction: boolean;
+  readonly #yieldAltDrag: boolean;
   readonly #doubleClickReset: boolean;
   readonly #minBoxSizeCss: number;
   readonly #settleDebounceMs: number;
@@ -269,6 +270,20 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     const region = classifyPointerRegion(t, devX, devY);
     if (region === "outside") return;
     if (region !== "plot" && !this.#gutterInteraction) return;
+
+    // Disjoint arbitration with sibling brush controllers (e.g., RangeSelectionController).
+    // Cancel any trailing wheel-settle timer and release gestureActive BEFORE returning early
+    // so the trailing timer cannot fire mid-brush and clear the sibling's gestureActive latch.
+    const yieldsToBrush =
+      region === "plot" &&
+      !event.shiftKey &&
+      (this.#dragMode === "brush" || (this.#yieldAltDrag && event.altKey));
+    if (yieldsToBrush) {
+      if (this.#state === "wheeling") {
+        this.#abortActiveGesture(false);
+      }
+      return;
+    }
 
     // Cancel any trailing wheel settle timer if a pointer gesture supersedes a wheel burst.
     if (this.#state === "wheeling") {
@@ -628,12 +643,13 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
 
     event.preventDefault();
 
-    // Do not interrupt active pointer capture gestures with wheel ticks.
+    // Do not interrupt active pointer capture gestures or an external sibling gesture (e.g. brush).
     if (
       this.#state === "panning" ||
       this.#state === "pinching" ||
       this.#state === "box-pending" ||
-      this.#state === "box-active"
+      this.#state === "box-active" ||
+      (this.#state === "idle" && this.#controller.gestureActive)
     ) {
       return;
     }
@@ -899,6 +915,7 @@ class ViewportInteractionControllerImpl implements ViewportInteractionController
     this.#wheelSensitivity = wheelSensitivity;
     this.#pinchSensitivity = pinchSensitivity;
     this.#gutterInteraction = options.gutterInteraction ?? true;
+    this.#yieldAltDrag = options.yieldAltDrag ?? true;
     this.#doubleClickReset = options.doubleClickReset ?? true;
     this.#minBoxSizeCss = minBoxSizeCss;
     this.#settleDebounceMs = settleDebounceMs;

@@ -725,7 +725,33 @@ changes:
     prerequisites: 
       - crosshair-sync-bus
       - viewport-interaction-controller
-    capabilities: not_yet_specified
+    capabilities:
+      - name: allocation-free-hot-path
+        deltas: [MODIFIED]
+      - name: brush-state-machine
+        deltas: [ADDED]
+      - name: crosshair-sync-bus
+        deltas: [MODIFIED]
+      - name: package-build-pipeline
+        deltas: [MODIFIED]
+      - name: playground-multi-chart-sync-view
+        deltas: [MODIFIED]
+      - name: pointer-input-normalization
+        deltas: [ADDED]
+      - name: range-dispatch-bus
+        deltas: [ADDED]
+      - name: react-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: react-spectrum-hook
+        deltas: [ADDED, MODIFIED]
+      - name: selection-overlay
+        deltas: [ADDED]
+      - name: treeshaking-bundle-gate
+        deltas: [MODIFIED]
+      - name: vue-spectrum-component
+        deltas: [ADDED, MODIFIED]
+      - name: vue-spectrum-composable
+        deltas: [ADDED, MODIFIED]
     # Intended capability surface:
     #   brush-state-machine    ADDED — explicit states; cancel, escape and pointer-capture loss are states
     #   range-dispatch-bus     ADDED — selected domain range over the change-13 bus, cross-chart
