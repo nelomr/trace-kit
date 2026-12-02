@@ -81,7 +81,7 @@ jobs:
         run: node scripts/verify-turbo-ran.mjs test
 
       - name: Unit tests (all packages)
-        run: pnpm run test
+        run: pnpm exec turbo run test --concurrency=2
 
       - name: Lint-rules ban is enforced (regression meta-test)
         run: pnpm exec vitest run packages/core/test/lint-rules.test.ts
@@ -165,7 +165,7 @@ jobs:
           for CMD in \
             "pnpm exec turbo run typecheck" \
             "pnpm exec turbo run lint" \
-            "pnpm run test" \
+            "pnpm exec turbo run test --concurrency=2" \
             "pnpm exec turbo run build" \
             "pnpm run verify:exports" \
             "pnpm run verify:treeshaking"; do

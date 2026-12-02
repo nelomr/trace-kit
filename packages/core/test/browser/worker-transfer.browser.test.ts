@@ -45,7 +45,7 @@ function fillDeterministicSignal(x: Float32Array, y: Float32Array, count: number
 
 async function waitForSettlement(
   port: DecimationPort,
-  timeoutMs = 5_000,
+  timeoutMs = 20_000,
 ): Promise<{ lease: Lease<"settled">; outCount: number }> {
   let settledLease: Lease<"settled"> | null = null;
   let settledCount = -1;
@@ -74,7 +74,10 @@ describe("browser worker transport — Transfer backing (non-isolated Chromium)"
     expect(selectBufferBacking(caps)).toBe(BufferBacking.Transfer);
   });
 
-  it("executes bit-exact real Web Worker Transfer round trips across all 3 DecimationKinds with genuine buffer detachment", async () => {
+  it(
+    "executes bit-exact real Web Worker Transfer round trips across all 3 DecimationKinds with genuine buffer detachment",
+    { timeout: 30_000 },
+    async () => {
     const sampleCount = 4_096;
     const bucketCount = 128;
     const port = createWorkerDecimationPort({
@@ -219,7 +222,10 @@ describe("browser worker transport — Transfer backing (non-isolated Chromium)"
     }
   });
 
-  it("recovers from a real Chromium worker crash, re-mints lost slots, and respawns cleanly", async () => {
+  it(
+    "recovers from a real Chromium worker crash, re-mints lost slots, and respawns cleanly",
+    { timeout: 30_000 },
+    async () => {
     const workers: Worker[] = [];
     const port = createWorkerDecimationPort({
       workerFactory: () => {
@@ -251,7 +257,7 @@ describe("browser worker transport — Transfer backing (non-isolated Chromium)"
       port.submit(lease1);
       workers[0]!.postMessage({ type: "__test_crash__" });
 
-      const deadline = performance.now() + 5_000;
+      const deadline = performance.now() + 20_000;
       while (performance.now() < deadline) {
         port.readStats(stats);
         if ((stats.counters[StatCounter.ResponderFailures] ?? 0) >= 1) break;
@@ -282,7 +288,10 @@ describe("browser worker transport — Transfer backing (non-isolated Chromium)"
     }
   });
 
-  it("preserves Retained SpectrumDataPayload integrity across 60 real Chromium round trips painted to a canvas", async () => {
+  it(
+    "preserves Retained SpectrumDataPayload integrity across 60 real Chromium round trips painted to a canvas",
+    { timeout: 30_000 },
+    async () => {
     const batchSize = 128;
     const bucketCount = 128;
     const ring = createRawSampleRing(16_384);

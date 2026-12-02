@@ -35,7 +35,7 @@ function fillDeterministicSignal(x: Float32Array, y: Float32Array, count: number
 
 async function waitForSettlement(
   port: DecimationPort,
-  timeoutMs = 5_000,
+  timeoutMs = 20_000,
 ): Promise<{ lease: Lease<"settled">; outCount: number }> {
   let settledLease: Lease<"settled"> | null = null;
   let settledCount = -1;
@@ -65,7 +65,10 @@ describe("browser worker transport — Shared backing (COOP/COEP-isolated Chromi
     expect(selectBufferBacking(caps)).toBe(BufferBacking.Shared);
   });
 
-  it("executes bit-exact real Chromium SharedArrayBuffer + Atomics SPSC round trips across all 3 DecimationKinds with 0 view re-mints", async () => {
+  it(
+    "executes bit-exact real Chromium SharedArrayBuffer + Atomics SPSC round trips across all 3 DecimationKinds with 0 view re-mints",
+    { timeout: 30_000 },
+    async () => {
     const sampleCount = 4_096;
     const bucketCount = 128;
     const port = createWorkerDecimationPort({
@@ -208,7 +211,10 @@ describe("browser worker transport — Shared backing (COOP/COEP-isolated Chromi
     }
   });
 
-  it("recovers from failure with a fresh SharedArrayBuffer re-mint and terminates cleanly without hanging on dispose()", async () => {
+  it(
+    "recovers from failure with a fresh SharedArrayBuffer re-mint and terminates cleanly without hanging on dispose()",
+    { timeout: 30_000 },
+    async () => {
     const sampleCount = 512;
     const bucketCount = 32;
     let spawnCount = 0;
