@@ -5,6 +5,72 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.16](https://github.com/nelomr/trace-kit/releases/tag/v0.0.16) (2026-12-02)
+
+### ⚡ Core Engine (`@trace-kit/core` @ 0.0.16)
+
+**Patch Changes**
+
+- [`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3) Thanks [@nelomr](https://github.com/nelomr)! - Add analytical measurement markers, peak/valley prominence detection, and optical metrology (Step 13.5):
+
+  - **`@trace-kit/core`**: Add pure ES2022, zero-allocation analysis modules (`src/analysis/*`, +26 runtime exports, +29 public types) for physical SI unit classification, cancellation-free wavelength↔frequency spectral deltas, pre-decimation binary64 sub-sample interpolation and 3-point Lagrange vertex refinement, domain-pinned marker anchoring, unit/scale-aware pairwise delta cursor math, single-pass $O(N)$ streaming monotonic-stack peak & valley prominence detection with `NaN` gap isolation and in-place iterative heapsort distance suppression, and unit-aware optical FWHM (exact linear-power-midpoint in dB/linear), Q-factor, finesse, and FSR extraction. Enforced by ESLint hot-path rules and a `--expose-gc` 0-GC gate.
+  - **`@trace-kit/renderers/controller`**: Notify layout subscribers once on discrete in-place `commitPayloadRevision` updates in `SpectrumEngineController` (zero steady-state overhead) and add opt-in compositor-layer `MeasurementMarkerOverlay` (`zIndex: 25`, `translate3d`, zero canvas repaints) and `MeasurementMarkerController` (`+3` runtime exports, `+11` public types) with pin drag arbitration, focus-scoped `[`/`]`/`Delete` keyboard stepping, dual-Y projection, and `CrosshairSyncBus` range integration. Preserves zero-touch `+0 B` gz runtime adapters in `@trace-kit/vue` and `@trace-kit/react` and all 11 Step 12 tree-shaking gzipped ceilings.
+
+### ⚛️ React Components (`@trace-kit/react` @ 0.0.6)
+
+**Patch Changes**
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+
+### 🎨 Renderers (`@trace-kit/renderers` @ 0.0.14)
+
+**Patch Changes**
+
+- [`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3) Thanks [@nelomr](https://github.com/nelomr)! - Add analytical measurement markers, peak/valley prominence detection, and optical metrology (Step 13.5):
+
+  - **`@trace-kit/core`**: Add pure ES2022, zero-allocation analysis modules (`src/analysis/*`, +26 runtime exports, +29 public types) for physical SI unit classification, cancellation-free wavelength↔frequency spectral deltas, pre-decimation binary64 sub-sample interpolation and 3-point Lagrange vertex refinement, domain-pinned marker anchoring, unit/scale-aware pairwise delta cursor math, single-pass $O(N)$ streaming monotonic-stack peak & valley prominence detection with `NaN` gap isolation and in-place iterative heapsort distance suppression, and unit-aware optical FWHM (exact linear-power-midpoint in dB/linear), Q-factor, finesse, and FSR extraction. Enforced by ESLint hot-path rules and a `--expose-gc` 0-GC gate.
+  - **`@trace-kit/renderers/controller`**: Notify layout subscribers once on discrete in-place `commitPayloadRevision` updates in `SpectrumEngineController` (zero steady-state overhead) and add opt-in compositor-layer `MeasurementMarkerOverlay` (`zIndex: 25`, `translate3d`, zero canvas repaints) and `MeasurementMarkerController` (`+3` runtime exports, `+11` public types) with pin drag arbitration, focus-scoped `[`/`]`/`Delete` keyboard stepping, dual-Y projection, and `CrosshairSyncBus` range integration. Preserves zero-touch `+0 B` gz runtime adapters in `@trace-kit/vue` and `@trace-kit/react` and all 11 Step 12 tree-shaking gzipped ceilings.
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+
+### 🖖 Vue Components (`@trace-kit/vue` @ 0.0.4)
+
+**Patch Changes**
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+
+### 📦 Playground (`@trace-kit/playground` @ 0.0.15)
+
+**Patch Changes**
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+
+### 📦 React Sandbox (`@trace-kit/react-sandbox` @ 0.0.4)
+
+**Patch Changes**
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+  - @trace-kit/react@0.0.6
+
+### 📦 Vue Sandbox (`@trace-kit/vue-sandbox` @ 0.0.4)
+
+**Patch Changes**
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+  - @trace-kit/vue@0.0.4
+
+
 ## [0.0.15](https://github.com/nelomr/trace-kit/releases/tag/v0.0.15) (2026-12-01)
 
 ### ⚡ Core Engine (`@trace-kit/core` @ 0.0.15)

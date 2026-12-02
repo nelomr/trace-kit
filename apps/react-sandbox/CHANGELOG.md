@@ -1,5 +1,14 @@
 # @trace-kit/react-sandbox
 
+## 0.0.4
+
+### Patch Changes
+
+- Updated dependencies [[`e850c93`](https://github.com/nelomr/trace-kit/commit/e850c938183fad3f3d7560554538fe8dbb0a63a3)]:
+  - @trace-kit/core@0.0.16
+  - @trace-kit/renderers@0.0.14
+  - @trace-kit/react@0.0.6
+
 ## 0.0.3
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@trace-kit/vue",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization",
   "type": "module",
   "license": "MIT",
