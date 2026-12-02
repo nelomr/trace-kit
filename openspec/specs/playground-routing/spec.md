@@ -15,13 +15,10 @@ file `apps/playground/src/views/index.ts`.
 - **THEN**: the fixture view's path resolves to the fixture's mount function, with no change
   required to any existing shell source file
 
-#### Scenario: The registry resolves exactly the registered views
-- **GIVEN**: the playground with every view module imported by
-  `apps/playground/src/views/index.ts` registered
+#### Scenario: The registry resolves exactly the 9 registered views
+- **GIVEN**: the playground with every view module imported by `apps/playground/src/views/index.ts` registered
 - **WHEN**: the registry's list of resolvable paths is inspected
-- **THEN**: it equals exactly the 8-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`,
-  `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, and `/multi-chart-sync`,
-  and no other path
+- **THEN**: it equals exactly the 9-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`, `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, `/multi-chart-sync`, and `/measurement-markers`, and no other path
 
 ### Requirement: Landing View and Default Route
 A `/home` view MUST be registered, listing every other registered view (read from the registry
@@ -173,3 +170,16 @@ automatically as a link on `/home`.
 - **GIVEN**: `/home` mounted with all registered views
 - **WHEN**: its navigation links are enumerated
 - **THEN**: one link targets `/multi-chart-sync` without any edit to the `/home` view source
+
+### Requirement: The Measurement Markers View Registers at `/measurement-markers` Without Shell Edits
+The measurement markers view (`playground-measurement-markers-view`) MUST be registered through the registry's registration function at the path `/measurement-markers` with the label `"Measurement Markers"`, a mount function, and an unmount function, from `apps/playground/src/views/measurement-markers/register.ts` imported by `apps/playground/src/views/index.ts`. Registering it MUST require no edit to shell, router, or `/home` landing view sources, and it MUST appear automatically as a link on `/home`.
+
+#### Scenario: The route resolves to the measurement markers view
+- **GIVEN**: the playground with all views registered
+- **WHEN**: the registry resolves `/measurement-markers`
+- **THEN**: it returns the measurement markers view's mount function
+
+#### Scenario: The landing view lists `/measurement-markers` automatically
+- **GIVEN**: `/home` mounted with all registered views
+- **WHEN**: its navigation links are enumerated
+- **THEN**: one link targets `/measurement-markers` with the label `"Measurement Markers"` without any edit to the `/home` view source

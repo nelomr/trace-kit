@@ -1948,4 +1948,114 @@ describe("SpectrumEngineController lifecycle & validation", () => {
     postUnsub();
     expect(postDisposeSpy).toHaveBeenCalledTimes(0);
   });
+
+  it("notifies subscribeLayoutChange exactly once on in-place commitPayloadRevision + render(), stays silent on steady renders, and deduplicates swaps", () => {
+    const host = createStubHost();
+    let failWebGL2 = false;
+    const controller = createSpectrumEngineController({
+      container: host.container,
+      createCanvas: host.createCanvas,
+      autoResize: false,
+      hysteresis: { upThreshold: 500, downThreshold: 200 },
+      createCanvas2DRenderer: (opts) =>
+        new RecordingFakeRenderer("canvas2d", "c2d", [extractStub(opts.surface)]),
+      createWebGL2Renderer: (opts) => {
+        if (failWebGL2) {
+          throw new Error("Simulated WebGL2 failure during revision swap");
+        }
+        return new RecordingFakeRenderer("webgl2", "gl", [
+          extractStub(opts.surfaces.underlay),
+          extractStub(opts.surfaces.plot),
+          extractStub(opts.surfaces.overlay),
+        ]);
+      },
+    });
+
+    // 1. Single-trace in-place commitPayloadRevision + render() notifies once; 5 steady renders notify 0 times.
+    const payload = createSpectrumDataPayload({
+      capacity: 1000,
+      xOrigin: 1550,
+      xUnit: "nm",
+      yUnit: "dBm",
+    });
+    for (let i = 0; i < 1000; i += 1) {
+      payload.x[i] = i * 0.01;
+      payload.y[i] = -30 + Math.sin(i * 0.1);
+    }
+    commitPayloadRevision(payload, 100);
+    controller.setData(payload);
+    controller.render();
+
+    const spy = vi.fn<LayoutChangeListener>();
+    const unsub = controller.subscribeLayoutChange(spy);
+
+    // Mutate in place without crossing hysteresis upThreshold (100 -> 120 < 500)
+    payload.y[10] = -5;
+    commitPayloadRevision(payload, 120);
+    controller.render();
+    expect(controller.activeKind).toBe("canvas2d");
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    // 5 steady-state render() calls with unchanged revision must emit 0 notifications
+    for (let i = 0; i < 5; i += 1) {
+      controller.render();
+    }
+    expect(spy).toHaveBeenCalledTimes(1);
+
+    // 2. Revision change that ALSO triggers an engine swap (120 -> 600 >= 500) must notify ONCE (not twice).
+    commitPayloadRevision(payload, 600);
+    controller.render();
+    expect(controller.activeKind).toBe("webgl2");
+    expect(spy).toHaveBeenCalledTimes(2);
+
+    // Subsequent steady renders remain silent
+    controller.render();
+    controller.render();
+    expect(spy).toHaveBeenCalledTimes(2);
+
+    // 3. Revision change dropping back to canvas2d (600 -> 100 <= 200) notifies once.
+    commitPayloadRevision(payload, 100);
+    controller.render();
+    expect(controller.activeKind).toBe("canvas2d");
+    expect(spy).toHaveBeenCalledTimes(3);
+
+    // 4. Revision change attempting WebGL2 swap that falls back to Canvas2D STILL notifies once (not 0).
+    failWebGL2 = true;
+    commitPayloadRevision(payload, 700);
+    controller.render();
+    expect(controller.activeKind).toBe("canvas2d");
+    expect(controller.webgl2Fallback).toBe(true);
+    expect(spy).toHaveBeenCalledTimes(4);
+
+    // 5. retryWebGL2() after in-place revision bump notifies once whether swap succeeds or falls back.
+    commitPayloadRevision(payload, 750);
+    expect(controller.retryWebGL2()).toBe(false);
+    expect(spy).toHaveBeenCalledTimes(5);
+
+    failWebGL2 = false;
+    commitPayloadRevision(payload, 800);
+    expect(controller.retryWebGL2()).toBe(true);
+    expect(controller.activeKind).toBe("webgl2");
+    expect(spy).toHaveBeenCalledTimes(6);
+
+    // 6. Multi-trace in-place commitPayloadRevision + render() notifies once, steady renders stay silent.
+    const tPayload = makePayload(128, 1550);
+    const traces = makeTraces([tPayload], 1550, 1560);
+    controller.setTraces(traces);
+    controller.render();
+    const countBeforeMulti = spy.mock.calls.length;
+
+    tPayload.y[0] = -12;
+    commitPayloadRevision(tPayload, tPayload.sampleCount);
+    controller.render();
+    expect(spy).toHaveBeenCalledTimes(countBeforeMulti + 1);
+
+    for (let i = 0; i < 5; i += 1) {
+      controller.render();
+    }
+    expect(spy).toHaveBeenCalledTimes(countBeforeMulti + 1);
+
+    unsub();
+    controller.dispose();
+  });
 });

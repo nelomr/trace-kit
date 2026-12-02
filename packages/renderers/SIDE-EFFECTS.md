@@ -81,6 +81,9 @@ global, acquires a rendering context, or registers an observer at import time.
 | `controller/range-selection-types.ts` | type declarations only | none |
 | `controller/range-selection-overlay.ts` | string constants, a frozen style literal, helper function, one private class, one factory function | none |
 | `controller/range-selection-controller.ts` | a frozen listener-option literal, helper functions, one private class, one factory function | none |
+| `controller/measurement-marker-types.ts` | type declarations only | none |
+| `controller/measurement-marker-overlay.ts` | string constants, a frozen style literal, helper functions, one private class, one factory function | none |
+| `controller/measurement-marker-controller.ts` | a frozen listener-option literal, numeric/string constants, helper functions, one private class, one factory function | none |
 
 ## `src/layout/`
 

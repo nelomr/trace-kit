@@ -190,6 +190,7 @@ export default tseslint.config(
       "packages/core/src/transport/materialize.ts",
       "packages/core/src/transport/window-invalidation.ts",
       "packages/core/src/sync/**/*.ts",
+      "packages/core/src/analysis/**/*.ts",
     ],
     rules: {
       "no-restricted-syntax": [

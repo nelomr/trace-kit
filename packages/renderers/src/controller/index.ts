@@ -39,6 +39,24 @@ export {
 } from "./input-normalizer.js";
 export type { KeyboardViewportAction } from "./input-normalizer.js";
 export { createViewportInteractionController } from "./viewport-interaction-controller.js";
+export { createMeasurementMarkerController } from "./measurement-marker-controller.js";
+export {
+  DEFAULT_MEASUREMENT_MARKER_STYLE,
+  createMeasurementMarkerOverlay,
+} from "./measurement-marker-overlay.js";
+export type {
+  MarkerDragEvent,
+  MarkerOverlayEntry,
+  MarkerPlacementTrigger,
+  MeasurementMarkerChangeEvent,
+  MeasurementMarkerController,
+  MeasurementMarkerControllerOptions,
+  MeasurementMarkerOverlay,
+  MeasurementMarkerOverlayOptions,
+  MeasurementMarkerStyle,
+  MeasurementOverlayDeltaBar,
+  MeasurementOverlayFwhmBar,
+} from "./measurement-marker-types.js";
 export { createRangeSelectionController } from "./range-selection-controller.js";
 export {
   DEFAULT_RANGE_SELECTION_STYLE,

@@ -311,6 +311,32 @@ Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entr
 - **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
 - **THEN**: all four real hot paths record exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
+### Requirement: Hot-Path Allocation and Transcendental-in-Loop Bans Extend to Core Analysis Modules
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST additionally cover:
+- `packages/core/src/analysis/**/*.ts` (`units.ts`, `interpolation.ts`, `markers.ts`, `delta.ts`, `peaks.ts`, `optical.ts`, `index.ts`)
+
+Forbidding inside loops (`ForStatement`, `WhileStatement`, `DoWhileStatement`) all object/array literals, template literals, `new`, per-call closures, spread elements, allocating typed-array/array methods (`.map`/`.filter`/`.slice`/`.subarray`/etc.), and transcendental `Math.*` calls (`sin`/`cos`/`exp`/`log`/`log10`/`pow`/etc.), as well as module-wide `for...of`, rest parameters, `arguments`, generators, and `async`/`await`. Any scalar `Math.log10` or `10 ** x` (e.g. in `computeMarkerDelta` or FWHM threshold setup) and `Math.sqrt` (in `extractOpticalFsr`) MUST execute strictly outside loops.
+
+In addition, steady-state `pointermove` dragging and layout-reposition paths inside `packages/renderers/src/controller/measurement-marker-overlay.ts` and `packages/renderers/src/controller/measurement-marker-controller.ts` MUST reuse preallocated scratch records (`EvaluatedMarker`, `MarkerDeltaResult`, `OpticalFwhmResult`, `PeakDetectionScratch`, pooled DOM nodes, and bound event handlers created at construction time) so zero per-event objects, closures, or DOM nodes are allocated during dragging, panning, or zooming.
+
+#### Scenario: ESLint hot-path block rejects banned constructs and transcendental-in-loop calls in `packages/core/src/analysis/**`
+- **GIVEN**: inline fixture sources linted against the `packages/core/src/analysis/**/*.ts` ESLint rule block containing (a) an object literal inside a `for` loop, (b) `.slice(...)` inside a `while` loop, (c) `Math.log10(...)` inside a `for` loop, and (d) a `for...of` statement
+- **WHEN**: ESLint evaluates each fixture and all `7` committed modules under `packages/core/src/analysis/**/*.ts`
+- **THEN**: ESLint fails on every negative fixture naming the offending construct, and reports `0` violations across all committed `packages/core/src/analysis/**/*.ts` files
+
+### Requirement: Zero-GC Gate Covers All Five Analytical Measurement Modules
+Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entryTypes: ["gc"] })` gate (never `performance.memory`) — paired in the same test run with a deliberately allocating control variant that records `> 0` GC events — MUST observe exactly `0` GC events across warmed-up steady-state runs of all five analytical core capabilities:
+1. `interpolateSampleAtX` and `refineExtremumVertex` (`10_000` invocations over a `100_000`-sample payload writing into caller-owned `InterpolatedSample` / `RefinedExtremum`).
+2. `evaluateMarkerAnchor` and `evaluateMarkerAnchorOnCollection` (`10_000` invocations writing into a caller-owned `EvaluatedMarker`).
+3. `computeMarkerDelta` (`10_000` invocations across `"log-db"` and `"linear-power"` modes with spectral conversion writing into a caller-owned `MarkerDeltaResult`).
+4. `detectPeaks` (`1_000` invocations over a realistic `10_000`-sample multi-peak spectrum reusing caller-owned `PeakDetectionScratch` and `PeakDetectionResult`).
+5. `extractOpticalFwhm`, `extractOpticalQFactor`, and `extractOpticalFsr` (`10_000` invocations reusing caller-owned `OpticalFwhmResult`, `OpticalQFactorResult`, and `OpticalFsrResult`).
+
+#### Scenario: Steady-state analytical hot paths record zero GC events against a live allocating control
+- **GIVEN**: warmed-up steady-state runs of `interpolateSampleAtX`, `refineExtremumVertex`, `evaluateMarkerAnchor`, `evaluateMarkerAnchorOnCollection`, `computeMarkerDelta`, `detectPeaks`, `extractOpticalFwhm`, `extractOpticalQFactor`, and `extractOpticalFsr` in `packages/core/test/analysis/analysis-allocation-gate.test.ts` under `--expose-gc --no-concurrent-recompilation`, paired with an allocating control allocating a fresh result object per iteration
+- **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
+- **THEN**: every analytical hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
+
 ## Contradiction Resolution (closed upstream)
 
 The contradiction recorded above has been **resolved at the source**, after this spec was

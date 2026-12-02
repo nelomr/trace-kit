@@ -40,6 +40,7 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "DEFAULT_KEYBOARD_PAN_FRACTION",
   "DEFAULT_KEYBOARD_ZOOM_IN_FACTOR",
   "DEFAULT_KEYBOARD_ZOOM_OUT_FACTOR",
+  "DEFAULT_MEASUREMENT_MARKER_STYLE",
   "DEFAULT_MIN_BOX_SIZE_CSS",
   "DEFAULT_RANGE_SELECTION_STYLE",
   "DEFAULT_SETTLE_DEBOUNCE_MS",
@@ -54,6 +55,8 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "createBrowserBroadcastBridge",
   "createCrosshairController",
   "createCrosshairOverlay",
+  "createMeasurementMarkerController",
+  "createMeasurementMarkerOverlay",
   "createRangeSelectionController",
   "createRangeSelectionOverlay",
   "createSpectrumEngineController",
@@ -95,6 +98,17 @@ const EXPECTED_PUBLIC_TYPES = [
   "InteractionGestureState",
   "KeyboardViewportAction",
   "LayoutChangeListener",
+  "MarkerDragEvent",
+  "MarkerOverlayEntry",
+  "MarkerPlacementTrigger",
+  "MeasurementMarkerChangeEvent",
+  "MeasurementMarkerController",
+  "MeasurementMarkerControllerOptions",
+  "MeasurementMarkerOverlay",
+  "MeasurementMarkerOverlayOptions",
+  "MeasurementMarkerStyle",
+  "MeasurementOverlayDeltaBar",
+  "MeasurementOverlayFwhmBar",
   "PointerRegion",
   "RangeSelectionController",
   "RangeSelectionControllerOptions",
@@ -135,13 +149,13 @@ describe("the ./controller subpath", () => {
     });
   });
 
-  it("builds ESM, CJS, declarations and declaration maps with all 51 public types", () => {
+  it("builds ESM, CJS, declarations and declaration maps with all 62 public types", () => {
     for (const file of ["index.js", "index.cjs", "index.d.ts", "index.d.cts", "index.d.ts.map"]) {
       expect(existsSync(dist("controller", file)), file).toBe(true);
     }
 
     const dtsSource = readFileSync(dist("controller", "index.d.ts"), "utf8");
-    expect(EXPECTED_PUBLIC_TYPES.length).toBe(51);
+    expect(EXPECTED_PUBLIC_TYPES.length).toBe(62);
     for (const typeName of EXPECTED_PUBLIC_TYPES) {
       expect(dtsSource, `dist/controller/index.d.ts must export ${typeName}`).toMatch(
         new RegExp(`\\b${typeName}\\b`),
@@ -149,12 +163,12 @@ describe("the ./controller subpath", () => {
     }
   });
 
-  it("resolves under ESM and CJS in Node with no DOM/BroadcastChannel access and exposes exact 30 runtime keys", async () => {
+  it("resolves under ESM and CJS in Node with no DOM/BroadcastChannel access and exposes exact 33 runtime keys", async () => {
     expect(typeof document).toBe("undefined");
     expect(typeof window).toBe("undefined");
     expect(typeof ResizeObserver).toBe("undefined");
     expect(typeof OffscreenCanvas).toBe("undefined");
-    expect(EXPECTED_RUNTIME_EXPORTS.length).toBe(30);
+    expect(EXPECTED_RUNTIME_EXPORTS.length).toBe(33);
 
     const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "BroadcastChannel");
     let broadcastChannelReads = 0;
@@ -180,9 +194,12 @@ describe("the ./controller subpath", () => {
       expect(typeof esm["createCrosshairOverlay"]).toBe("function");
       expect(typeof esm["createRangeSelectionController"]).toBe("function");
       expect(typeof esm["createRangeSelectionOverlay"]).toBe("function");
+      expect(typeof esm["createMeasurementMarkerController"]).toBe("function");
+      expect(typeof esm["createMeasurementMarkerOverlay"]).toBe("function");
       expect(typeof esm["createBrowserBroadcastBridge"]).toBe("function");
       expect(typeof esm["DEFAULT_CROSSHAIR_STYLE"]).toBe("object");
       expect(typeof esm["DEFAULT_RANGE_SELECTION_STYLE"]).toBe("object");
+      expect(typeof esm["DEFAULT_MEASUREMENT_MARKER_STYLE"]).toBe("object");
 
       const cjs = createRequire(import.meta.url)(
         "@trace-kit/renderers/controller",
@@ -192,6 +209,7 @@ describe("the ./controller subpath", () => {
       expect(typeof cjs["createSpectrumEngineController"]).toBe("function");
       expect(typeof cjs["createViewportInteractionController"]).toBe("function");
       expect(typeof cjs["createCrosshairController"]).toBe("function");
+      expect(typeof cjs["createMeasurementMarkerController"]).toBe("function");
 
       // Calling createBrowserBroadcastBridge when BroadcastChannel is undefined returns null safely.
       const bus = createCrosshairSyncBus();
@@ -213,7 +231,7 @@ describe("the ./controller subpath", () => {
     }
   });
 
-  it("keeps controller, crosshair, range-selection, WebGL2, and SVG exporter code out of the root entry", () => {
+  it("keeps controller, crosshair, range-selection, measurement-marker, WebGL2, and SVG exporter code out of the root entry", () => {
     for (const file of ["index.js", "index.cjs"]) {
       const source = readFileSync(dist(file), "utf8");
       for (const banned of [
@@ -223,11 +241,15 @@ describe("the ./controller subpath", () => {
         "createCrosshairOverlay",
         "createRangeSelectionController",
         "createRangeSelectionOverlay",
+        "createMeasurementMarkerController",
+        "createMeasurementMarkerOverlay",
         "createBrowserBroadcastBridge",
         "DEFAULT_CROSSHAIR_STYLE",
         "DEFAULT_RANGE_SELECTION_STYLE",
+        "DEFAULT_MEASUREMENT_MARKER_STYLE",
         "data-trace-kit-crosshair",
         "data-trace-kit-selection",
+        "data-trace-kit-marker",
         "WebGL2FigureRenderer",
         'getContext("webgl2"',
         "floatBitsToUint",
@@ -275,6 +297,9 @@ describe("the ./controller subpath", () => {
       "input-normalizer.ts",
       "interaction-types.ts",
       "invalidation-scheduler.ts",
+      "measurement-marker-controller.ts",
+      "measurement-marker-overlay.ts",
+      "measurement-marker-types.ts",
       "range-selection-controller.ts",
       "range-selection-overlay.ts",
       "range-selection-types.ts",

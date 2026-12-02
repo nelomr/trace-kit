@@ -126,6 +126,13 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
         "packages/core/src/transport/window-invalidation.ts",
         "packages/core/src/sync/sync-bus.ts",
         "packages/core/src/sync/nearest-sample.ts",
+        "packages/core/src/analysis/units.ts",
+        "packages/core/src/analysis/interpolation.ts",
+        "packages/core/src/analysis/markers.ts",
+        "packages/core/src/analysis/delta.ts",
+        "packages/core/src/analysis/peaks.ts",
+        "packages/core/src/analysis/optical.ts",
+        "packages/core/src/analysis/index.ts",
       ]);
       const violations = results.flatMap((result) =>
         result.messages.map((message) => `${result.filePath}:${message.line} ${message.message}`),
@@ -347,4 +354,78 @@ describe("lint-hot-path glob covers the viewport interaction modules", () => {
     },
     LINT_TIMEOUT_MS,
   );
+});
+
+describe("lint-hot-path glob covers packages/core/src/analysis/**", () => {
+  const ANALYSIS_PROOF_PATHS = [
+    "packages/core/src/analysis/peaks.ts",
+    "packages/core/src/analysis/optical.ts",
+  ] as const;
+
+  const ANALYSIS_NEGATIVE_FIXTURE = [
+    "export function analysisHotPathViolation(values: Float32Array, count: number): number {",
+    "  let total = 0;",
+    "  for (let i = 0; i < count; i += 1) {",
+    "    const rec = { idx: i };",
+    "    total += rec.idx + Math.log10(i + 1);",
+    "  }",
+    "  let j = 0;",
+    "  while (j < count) {",
+    "    const chunk = values.slice(j, j + 1);",
+    "    total += chunk[0] ?? 0;",
+    "    j += 1;",
+    "  }",
+    "  for (const v of values) {",
+    "    total += v;",
+    "  }",
+    "  return total;",
+    "}",
+    "",
+  ].join("\n");
+
+  for (const relativePath of ANALYSIS_PROOF_PATHS) {
+    it(
+      `rejects loop object literal, Math.log10 in for, .slice in while, and for...of at ${relativePath}`,
+      async () => {
+        const messages = await lintInline(ANALYSIS_NEGATIVE_FIXTURE, relativePath);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 4 &&
+              m.message.includes("Object literals"),
+          ),
+          `${relativePath}:4 object literal`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 5 &&
+              m.message.includes("transcendental"),
+          ),
+          `${relativePath}:5 Math.log10`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 9 &&
+              m.message.includes("allocates a new view or object"),
+          ),
+          `${relativePath}:9 .slice`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 13 &&
+              m.message.includes("for...of"),
+          ),
+          `${relativePath}:13 for...of`,
+        ).toBe(true);
+      },
+      LINT_TIMEOUT_MS,
+    );
+  }
 });

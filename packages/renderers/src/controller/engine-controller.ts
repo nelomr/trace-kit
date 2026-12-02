@@ -164,6 +164,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
   #hysteresisDirty = false;
   #disposed = false;
   #transitionSeq = 0;
+  #layoutNotifySeq = 0;
 
   #width: number;
   #height: number;
@@ -823,7 +824,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
       return false;
     }
     this.#webgl2Fallback = false;
-    this.#syncRevisionsAndSampleCount();
+    const revisionChanged = this.#syncRevisionsAndSampleCount();
     this.#hysteresisDirty = true;
 
     const desired = resolveDesiredEngine(
@@ -837,15 +838,23 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
 
     if (this.#gestureActive) {
       this.#pendingKind = desired !== this.#activeKind ? desired : null;
+      if (revisionChanged && !this.#disposed) {
+        this.#notifyLayoutChange();
+      }
       return this.#activeKind === "webgl2" && !this.#contextLost;
     }
 
+    const beforeNotifySeq = this.#layoutNotifySeq;
     if (desired === "webgl2" && this.#activeKind !== "webgl2") {
       const shouldPreRender = this.#activeData !== null || this.#activeTraces !== null;
       this.#transitionTo("webgl2", "webgl2-retry", shouldPreRender, shouldPreRender);
     } else {
       this.#pendingKind = null;
       this.#hysteresisDirty = false;
+    }
+
+    if (revisionChanged && !this.#disposed && this.#layoutNotifySeq === beforeNotifySeq) {
+      this.#notifyLayoutChange();
     }
 
     return this.#activeKind === "webgl2" && !this.#contextLost;
@@ -864,7 +873,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
       if (this.#disposed) return;
     }
 
-    this.#syncRevisionsAndSampleCount();
+    const revisionChanged = this.#syncRevisionsAndSampleCount();
 
     if (this.#hysteresisDirty) {
       const desired = resolveDesiredEngine(
@@ -881,6 +890,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
           this.#pendingKind = desired;
           this.#hysteresisDirty = false;
         } else {
+          const beforeNotifySeq = this.#layoutNotifySeq;
           const reason: EngineChangeReason =
             this.#mode === "auto"
               ? desired === "webgl2"
@@ -888,6 +898,9 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
                 : "hysteresis-down"
               : "mode-change";
           this.#transitionTo(desired, reason, true);
+          if (revisionChanged && !this.#disposed && this.#layoutNotifySeq === beforeNotifySeq) {
+            this.#notifyLayoutChange();
+          }
           return;
         }
       } else {
@@ -896,8 +909,12 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
       }
     }
 
-    if (this.#contextLost) return;
-    this.#activeRenderer?.render();
+    if (!this.#contextLost) {
+      this.#activeRenderer?.render();
+    }
+    if (revisionChanged && !this.#disposed) {
+      this.#notifyLayoutChange();
+    }
   }
 
   requestRender(): void {
@@ -982,6 +999,7 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
   }
 
   #notifyLayoutChange(): void {
+    this.#layoutNotifySeq += 1;
     const current = this.#layoutListeners;
     for (let i = 0; i < current.length; i += 1) {
       current[i]!();
@@ -1000,13 +1018,15 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
     this.#pendingKind = desired !== this.#activeKind ? desired : null;
   }
 
-  #syncRevisionsAndSampleCount(): void {
+  #syncRevisionsAndSampleCount(): boolean {
     const payload = this.#activeData;
     if (payload !== null) {
+      let changed = false;
       if (payload.revision !== this.#lastPayloadRevision) {
         this.#lastPayloadRevision = payload.revision;
         this.#sampleCount = computePayloadSampleCount(payload);
         this.#hysteresisDirty = true;
+        changed = true;
       }
       if (payload.xOrigin !== this.#lastXOrigin) {
         this.#lastXOrigin = payload.xOrigin;
@@ -1016,8 +1036,9 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
           this.#effectiveDomain.yMin,
           this.#effectiveDomain.yMax,
         );
+        changed = true;
       }
-      return;
+      return changed;
     }
 
     const traces = this.#activeTraces;
@@ -1042,7 +1063,10 @@ class SpectrumEngineControllerImpl implements SpectrumEngineController {
         this.#sampleCount = computeTracesSampleCount(traces);
         this.#hysteresisDirty = true;
       }
+      return changed;
     }
+
+    return false;
   }
 
   #stageCanvas(engine: EngineKind, layer: string, pointerEventsNone: boolean): HTMLCanvasElement {

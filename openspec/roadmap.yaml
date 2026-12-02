@@ -776,7 +776,31 @@ changes:
     prerequisites: 
       - range-selection-events
       - raw-data-viewport-export
-    capabilities: not_yet_specified
+    capabilities:
+      - name: allocation-free-hot-path
+        deltas: [ADDED]
+      - name: delta-cursor-math
+        deltas: [ADDED]
+      - name: marker-anchoring
+        deltas: [ADDED]
+      - name: measurement-marker-overlay
+        deltas: [ADDED]
+      - name: optical-parameter-extraction
+        deltas: [ADDED]
+      - name: package-build-pipeline
+        deltas: [MODIFIED]
+      - name: peak-detection
+        deltas: [ADDED]
+      - name: playground-measurement-markers-view
+        deltas: [ADDED]
+      - name: playground-routing
+        deltas: [ADDED, MODIFIED]
+      - name: renderer-lifecycle-manager
+        deltas: [MODIFIED]
+      - name: sub-sample-interpolation
+        deltas: [ADDED]
+      - name: treeshaking-bundle-gate
+        deltas: [MODIFIED]
     # Intended capability surface:
     #   marker-anchoring          ADDED — pinned to a domain coordinate, survives pan/zoom/re-decimation
     #   delta-cursor-math         ADDED — dx/dy in domain units, log-aware (dB is a ratio, not a difference)

@@ -258,13 +258,19 @@ While `controller.activeKind === "webgl2"` and `controller.contextLost === true`
 - **THEN**: advancing timers triggers `0` automatic mode changes or fallbacks, `retryWebGL2()` returns `false` without throwing and leaves `controller.contextLost === true`, and the later `webglcontextrestored` event still restores the controller to `contextLost === false` with `onContextRestored` firing `restoreCount: 1`
 
 ### Requirement: Lightweight Transform and Layout-Change Notification Hook (`subscribeLayoutChange`)
-`SpectrumEngineController.subscribeLayoutChange(listener: LayoutChangeListener): () => void` MUST provide an allocation-free copy-on-write notification seam so sibling overlay controllers (such as `CrosshairController` in Step 13 and range overlays in Step 13.3) stay aligned with zero polling and zero canvas repaints:
-1. Listeners MUST be invoked synchronously (in registration order via an index-based `for` loop with zero per-notification heap allocations) whenever `setDomain`, `resize`, `setData`, `setTraces`, `clear`, an engine swap, or a `setGestureActive` state edge transition (`prev !== next`) completes.
-2. Steady-state `render()` calls with unchanged layout/engine state MUST invoke `subscribeLayoutChange` listeners `0` times.
-3. Unsubscribing via the returned function MUST be idempotent and safe to call during dispatch.
-4. `controller.dispose()` MUST clear all registered layout-change listeners, and calling `subscribeLayoutChange` on a disposed controller MUST return a no-op unsubscribe function without retaining the listener.
+`SpectrumEngineController.subscribeLayoutChange(listener: LayoutChangeListener): () => void` MUST provide an allocation-free copy-on-write notification seam so sibling overlay controllers (such as `CrosshairController` in Step 13, `RangeSelectionController` in Step 13.3, and `MeasurementMarkerController` in Step 13.5) stay aligned with zero polling and zero canvas repaints:
+1. Listeners MUST be invoked synchronously (in registration order via an index-based `for` loop with zero per-notification heap allocations) whenever `setDomain`, `resize`, `setData`, `setTraces`, `clear`, an engine swap, a `setGestureActive` state edge transition (`prev !== next`), OR a discrete in-place `payload.revision` / trace-collection revision change detected by `#syncRevisionsAndSampleCount()` during `render()` completes.
+2. `#syncRevisionsAndSampleCount()` MUST return `boolean` (`revisionChanged`), and `render()` MUST invoke `#notifyLayoutChange()` **if and only if** `revisionChanged === true` and the same `render()` pass did not already notify via an engine swap (`!didSwap`).
+3. Steady-state `render()` calls with unchanged layout, unchanged engine, and unchanged payload/trace revision MUST invoke `subscribeLayoutChange` listeners `0` times.
+4. Unsubscribing via the returned function MUST be idempotent and safe to call during dispatch.
+5. `controller.dispose()` MUST clear all registered layout-change listeners, and calling `subscribeLayoutChange` on a disposed controller MUST return a no-op unsubscribe function without retaining the listener.
 
 #### Scenario: subscribeLayoutChange fires on domain, resize, data/traces, engine swap, and gesture edges, and stays silent on steady render()
 - **GIVEN**: a live `SpectrumEngineController` with a spy registered via `const unsub = controller.subscribeLayoutChange(spy)`
-- **WHEN**: `setData(payload)`, `setDomain(0, 10, -1, 1)`, `resize(800, 500, 2)`, `setGestureActive(true)`, `setGestureActive(true)` (no edge), `setGestureActive(false)`, and `10` steady-state `render()` calls run, followed by `unsub()` and another `setDomain(1, 9, -1, 1)`
+- **WHEN**: `setData(payload)`, `setDomain(0, 10, -1, 1)`, `resize(800, 500, 2)`, `setGestureActive(true)`, `setGestureActive(true)` (no edge), `setGestureActive(false)`, and `10` steady-state `render()` calls (with unchanged `payload.revision`) run, followed by `unsub()` and another `setDomain(1, 9, -1, 1)`
 - **THEN**: `spy` fires once each for `setData`, `setDomain`, `resize`, `setGestureActive(true)`, and `setGestureActive(false)` (total `5`), fires `0` times for the duplicate `setGestureActive(true)` and all `10` steady-state `render()` calls, and fires `0` times after `unsub()`
+
+#### Scenario: In-place `commitPayloadRevision` followed by `render()` notifies `subscribeLayoutChange` exactly once without breaking steady-state silence
+- **GIVEN**: a live `SpectrumEngineController` with `setData(payload)` rendered once and `const unsub = controller.subscribeLayoutChange(spy)` registered afterward
+- **WHEN**: `payload.y` is mutated in place, `commitPayloadRevision(payload, payload.sampleCount)` increments `payload.revision`, `controller.render()` runs once (without triggering an engine swap), and then `5` additional steady-state `controller.render()` calls run with unchanged revision
+- **THEN**: `spy` fires exactly `1` time (on the revision-changed `render()`), and fires `0` times across the `5` subsequent steady-state `render()` calls; if a revision change ALSO triggers an engine swap during `render()`, `spy` fires `1` time total (not twice)

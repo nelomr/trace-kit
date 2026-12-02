@@ -8,3 +8,4 @@ import "./streaming-transport/register.ts";
 import "./engine-controller/register.ts";
 import "./viewport-interaction/register.ts";
 import "./multi-chart-sync/register.ts";
+import "./measurement-markers/register.ts";
