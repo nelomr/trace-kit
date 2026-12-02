@@ -223,12 +223,12 @@ Packing any of the four packages via `pnpm pack` MUST exclude `src/**`, `test/`,
 #### Scenario: Packing all four publishable packages yields lean, license-compliant tarballs
 - **GIVEN**: `packages/{core,renderers,vue,react}/package.json` with uniform `"files": ["dist", "LICENSE"]` whitelists, committed `packages/*/LICENSE` files, and `@trace-kit/renderers` copying `src/font/LICENSE-Inter.txt` to `dist/font/LICENSE-Inter.txt`
 - **WHEN**: `pnpm pack` runs on each package
-- **THEN**: every tarball includes `package/package.json`, `package/LICENSE`, and `package/dist/**`; `@trace-kit/renderers` includes `package/dist/font/LICENSE-Inter.txt`; and zero `src/**`, `test/`, `bench/`, `__screenshots__/`, `tsconfig*.json`, or `tsup.config.ts` files are packed
+- **THEN**: every tarball includes `package/package.json`, `package/LICENSE`, `package/NOTICE`, and `package/dist/**`; `@trace-kit/renderers` includes `package/dist/font/LICENSE-Inter.txt`; and zero `src/**`, `test/`, `bench/`, `__screenshots__/`, `tsconfig*.json`, or `tsup.config.ts` files are packed
 
 ### Requirement: Standardized Public npm Publish Metadata and Changesets Public Access
 All four publishable `packages/*/package.json` files MUST declare standardized public npm registry metadata:
 - `"publishConfig": { "access": "public" }`
-- `"license": "MIT"`
+- `"license": "MPL-2.0"`
 - `"author": "Nelo Martinez"`
 - `"repository": { "type": "git", "url": "git+https://github.com/nelomr/trace-kit.git", "directory": "packages/<pkg>" }`
 - `"homepage"` and `"bugs"` pointing to `https://github.com/nelomr/trace-kit`
@@ -238,7 +238,7 @@ Published `packages/*/package.json` files MUST NOT copy root `"engines": { "node
 #### Scenario: All four packages and Changesets config declare public npm metadata without over-restricting consumer Node engines
 - **GIVEN**: `.changeset/config.json` and `packages/{core,renderers,vue,react}/package.json`
 - **WHEN**: `scripts/verify-package-exports.mjs` inspects all five JSON manifests
-- **THEN**: `.changeset/config.json` has `"access": "public"`, all four package manifests declare `publishConfig.access === "public"`, `repository.directory`, `homepage`, `bugs`, `author`, `keywords`, and `license: "MIT"`, and none declares `engines.node` matching `>=24`
+- **THEN**: `.changeset/config.json` has `"access": "public"`, all four package manifests declare `publishConfig.access === "public"`, `repository.directory`, `homepage`, `bugs`, `author`, `keywords`, and `license: "MPL-2.0"`, and none declares `engines.node` matching `>=24`
 
 ### Requirement: Zero Bare ESM Chunk Imports in `@trace-kit/renderers` Build Outputs
 `packages/renderers/tsup.config.ts` MUST set `splitting: false` across all eight entries (including `src/heatmap/index.ts`) so that built ESM files under `packages/renderers/dist/` contain zero bare side-effect-only relative chunk imports and produce zero `[ignored-bare-import]` warnings when consumed by `esbuild` under `"sideEffects": false`.

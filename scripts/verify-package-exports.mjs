@@ -358,8 +358,8 @@ export function auditPackageManifest(pkgName, packedManifest, extractedPackageDi
   if (!isPlainObject(packedManifest.publishConfig) || packedManifest.publishConfig.access !== "public") {
     violations.push(`${pkgName}: manifest must declare "publishConfig": { "access": "public" }`);
   }
-  if (packedManifest.license !== "MIT") {
-    violations.push(`${pkgName}: manifest must declare "license": "MIT"`);
+  if (packedManifest.license !== "MPL-2.0") {
+    violations.push(`${pkgName}: manifest must declare "license": "MPL-2.0"`);
   }
 
   const authorValid =

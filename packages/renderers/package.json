@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "description": "Headless Canvas2D/WebGL2 figure renderers for trace-kit",
   "type": "module",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "author": "Nelo Martinez",
   "repository": {
     "type": "git",
@@ -113,7 +113,8 @@
   },
   "files": [
     "dist",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "publishConfig": {
     "access": "public"

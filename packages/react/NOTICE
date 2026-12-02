@@ -1,0 +1,24 @@
+TraceKit
+Copyright (c) 2026 Nelo Martinez
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+Modifications to TraceKit source files must be made available under the
+terms of the MPL-2.0 (file-level copyleft), while larger works combining
+TraceKit with proprietary code may remain under their own license terms.
+
+Trademark Notice:
+  "TraceKit" and the TraceKit project identity are the property of Nelo Martinez.
+  As stated in Section 2.3 of the Mozilla Public License, Version 2.0, the License
+  does not grant any rights in the trademarks, service marks, or logos of any
+  Contributor, except as reasonably necessary to describe the origin of the Work.
+
+Prior Releases Notice:
+  Versions up to and including v1.1.0 (@trace-kit/core <= 1.1.0,
+  @trace-kit/renderers <= 1.1.0, @trace-kit/vue <= 1.0.1,
+  @trace-kit/react <= 1.0.1) were distributed under the MIT License and remain
+  irrevocably available under the MIT License for those specific versions.
+  All subsequent commits and releases after v1.1.0 are licensed under
+  the Mozilla Public License, Version 2.0 (MPL-2.0).

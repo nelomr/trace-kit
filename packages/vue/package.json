@@ -3,7 +3,7 @@
   "version": "1.0.1",
   "description": "Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization",
   "type": "module",
-  "license": "MIT",
+  "license": "MPL-2.0",
   "author": "Nelo Martinez",
   "repository": {
     "type": "git",
@@ -30,7 +30,8 @@
   },
   "files": [
     "dist",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

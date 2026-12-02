@@ -13,7 +13,7 @@
     "type": "git",
     "url": "git+https://github.com/nelomr/trace-kit.git"
   },
-  "license": "MIT",
+  "license": "MPL-2.0",
   "author": "Nelo Martinez",
   "scripts": {
     "build": "pnpm exec turbo run build",

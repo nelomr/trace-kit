@@ -21,7 +21,7 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 [![pnpm](https://img.shields.io/badge/pnpm-9.x-F69220?style=for-the-badge&logo=pnpm&logoColor=white)](https://pnpm.io/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Side Effects](https://img.shields.io/badge/sideEffects-false-15803D?style=for-the-badge)](./scripts/verify-treeshaking.mjs)
-[![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](./LICENSE)
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL_2.0-334155?style=for-the-badge)](./LICENSE)
 [![CI](https://github.com/nelomr/trace-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nelomr/trace-kit/actions/workflows/ci.yml)
 [![GitHub Pages](https://github.com/nelomr/trace-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/nelomr/trace-kit/actions/workflows/pages.yml)
 
@@ -431,4 +431,9 @@ pnpm --filter @trace-kit/react-sandbox dev   # React 19 OSA-1550 Sandbox
 
 ## License
 
-Distributed under the **MIT License**. See [LICENSE](LICENSE) for details.
+Distributed under the **Mozilla Public License 2.0 (`MPL-2.0`)** — OSI-approved weak file-level copyleft with explicit patent grant/retaliation and trademark protection.
+
+- **Commercial & Proprietary Integration**: You may combine TraceKit with closed-source applications and SaaS products under your own license terms.
+- **Give-Back Obligation**: Modifications made directly to TraceKit source files must be shared under `MPL-2.0`.
+- **Full License & Attribution**: See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+- **Prior Releases**: Versions up to and including `v1.1.0` remain irrevocably available under the MIT License; `MPL-2.0` governs all subsequent commits and releases.

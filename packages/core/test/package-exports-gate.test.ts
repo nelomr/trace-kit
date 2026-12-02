@@ -53,7 +53,7 @@ function createValidExtractedPackage(
     version: "0.0.1",
     type: "module",
     sideEffects: false,
-    license: "MIT",
+    license: "MPL-2.0",
     main: "./dist/index.cjs",
     module: "./dist/index.js",
     types: "./dist/index.d.ts",
