@@ -1,5 +1,13 @@
 # @trace-kit/vue
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [[`535e16c`](https://github.com/nelomr/trace-kit/commit/535e16c79563df49f9c0404acf17e8799277ba1d)]:
+  - @trace-kit/core@1.1.0
+  - @trace-kit/renderers@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

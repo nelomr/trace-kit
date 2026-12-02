@@ -1,6 +1,6 @@
 {
   "name": "@trace-kit/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "High-throughput isomorphic telemetry & decimation engine",
   "type": "module",
   "license": "MIT",
