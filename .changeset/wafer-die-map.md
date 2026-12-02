@@ -1,9 +1,0 @@
----
-"@trace-kit/core": patch
-"@trace-kit/renderers": patch
----
-
-Add wafer/die spatial mapping, shared scientific color-scale LUTs, and dual-engine instanced WebGL2/Canvas2D rendering (Step 14):
-
-- **`@trace-kit/core`**: Add pure ES2022, zero-allocation `src/colormap/*` (+27 runtime exports, +11 types) and `src/wafer/*` (+29 runtime exports, +18 types) modules on root `.` (`62/62` `SIDE_EFFECTS_AUDIT.md`, ESLint hot-path globs, `--expose-gc` 0-GC gate, zero `*PALETTE` exports, zero top-level `new TypedArray`): 8 perceptually uniform/diverging presets (`viridis`, `plasma`, `inferno`, `magma`, `cividis`, `turbo`, `rdbu`, `coolwarm`), `256×4` continuous & categorical bin LUT builders, linear/log/symmetric-diverging/categorical normalization with sentinels, SEMI 100/150/200/300 mm wafer geometry, flat SoA `WaferMapPayload` with binary64 `valueOrigin` and dense `occupancyGrid`, $O(1)$/$O(\log N)$ hit-testing, 1:1 mm isotropic viewport math, and 5 zero-GC analytics kernels (yield/Welford stats, histogram, bin summary, radial ring profile, wafer-to-wafer delta).
-- **`@trace-kit/renderers`**: Add internal shared `src/color-scale-gl/*` (`256×1 RGBA8` non-mipmap `CLAMP_TO_EDGE` LUT texture + GLSL ES 3.00 `floatBitsToUint` NaN-safe texel-center sampler reused directly by Step 14.5 `spectral-heatmap-engine`) and dedicated 7th subpath `@trace-kit/renderers/wafer` (`splitting: false`, `5` runtime exports, `21` types, `71/71` `SIDE-EFFECTS.md`, `16,608 B` gz <= `24,576 B` ceiling) providing `Canvas2DWaferRenderer`, single-draw-call instanced `WebGL2WaferRenderer` with anti-moiré `<4px` border fade and `WEBGL_lose_context` recovery, and accessible interactive `createWaferMapController` (hysteresis, fallback latch, pan/zoom, multi-die selection, keyboard grid nav + ARIA live region). Preserves `+0 B` gz across all 11 pre-existing tree-shaking slices and zero-touch `@trace-kit/vue` / `@trace-kit/react` runtime adapters.

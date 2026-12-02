@@ -1,5 +1,13 @@
 # @trace-kit/react
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+
 ## 0.0.6
 
 ### Patch Changes

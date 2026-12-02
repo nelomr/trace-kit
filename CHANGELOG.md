@@ -5,6 +5,72 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.17](https://github.com/nelomr/trace-kit/releases/tag/v0.0.17) (2026-12-02)
+
+### ⚡ Core Engine (`@trace-kit/core` @ 0.0.17)
+
+**Patch Changes**
+
+- [`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c) Thanks [@nelomr](https://github.com/nelomr)! - Add wafer/die spatial mapping, shared scientific color-scale LUTs, and dual-engine instanced WebGL2/Canvas2D rendering (Step 14):
+
+  - **`@trace-kit/core`**: Add pure ES2022, zero-allocation `src/colormap/*` (+27 runtime exports, +11 types) and `src/wafer/*` (+29 runtime exports, +18 types) modules on root `.` (`62/62` `SIDE_EFFECTS_AUDIT.md`, ESLint hot-path globs, `--expose-gc` 0-GC gate, zero `*PALETTE` exports, zero top-level `new TypedArray`): 8 perceptually uniform/diverging presets (`viridis`, `plasma`, `inferno`, `magma`, `cividis`, `turbo`, `rdbu`, `coolwarm`), `256×4` continuous & categorical bin LUT builders, linear/log/symmetric-diverging/categorical normalization with sentinels, SEMI 100/150/200/300 mm wafer geometry, flat SoA `WaferMapPayload` with binary64 `valueOrigin` and dense `occupancyGrid`, $O(1)$/$O(\log N)$ hit-testing, 1:1 mm isotropic viewport math, and 5 zero-GC analytics kernels (yield/Welford stats, histogram, bin summary, radial ring profile, wafer-to-wafer delta).
+  - **`@trace-kit/renderers`**: Add internal shared `src/color-scale-gl/*` (`256×1 RGBA8` non-mipmap `CLAMP_TO_EDGE` LUT texture + GLSL ES 3.00 `floatBitsToUint` NaN-safe texel-center sampler reused directly by Step 14.5 `spectral-heatmap-engine`) and dedicated 7th subpath `@trace-kit/renderers/wafer` (`splitting: false`, `5` runtime exports, `21` types, `71/71` `SIDE-EFFECTS.md`, `16,608 B` gz <= `24,576 B` ceiling) providing `Canvas2DWaferRenderer`, single-draw-call instanced `WebGL2WaferRenderer` with anti-moiré `<4px` border fade and `WEBGL_lose_context` recovery, and accessible interactive `createWaferMapController` (hysteresis, fallback latch, pan/zoom, multi-die selection, keyboard grid nav + ARIA live region). Preserves `+0 B` gz across all 11 pre-existing tree-shaking slices and zero-touch `@trace-kit/vue` / `@trace-kit/react` runtime adapters.
+
+### ⚛️ React Components (`@trace-kit/react` @ 0.0.7)
+
+**Patch Changes**
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+
+### 🎨 Renderers (`@trace-kit/renderers` @ 0.0.15)
+
+**Patch Changes**
+
+- [`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c) Thanks [@nelomr](https://github.com/nelomr)! - Add wafer/die spatial mapping, shared scientific color-scale LUTs, and dual-engine instanced WebGL2/Canvas2D rendering (Step 14):
+
+  - **`@trace-kit/core`**: Add pure ES2022, zero-allocation `src/colormap/*` (+27 runtime exports, +11 types) and `src/wafer/*` (+29 runtime exports, +18 types) modules on root `.` (`62/62` `SIDE_EFFECTS_AUDIT.md`, ESLint hot-path globs, `--expose-gc` 0-GC gate, zero `*PALETTE` exports, zero top-level `new TypedArray`): 8 perceptually uniform/diverging presets (`viridis`, `plasma`, `inferno`, `magma`, `cividis`, `turbo`, `rdbu`, `coolwarm`), `256×4` continuous & categorical bin LUT builders, linear/log/symmetric-diverging/categorical normalization with sentinels, SEMI 100/150/200/300 mm wafer geometry, flat SoA `WaferMapPayload` with binary64 `valueOrigin` and dense `occupancyGrid`, $O(1)$/$O(\log N)$ hit-testing, 1:1 mm isotropic viewport math, and 5 zero-GC analytics kernels (yield/Welford stats, histogram, bin summary, radial ring profile, wafer-to-wafer delta).
+  - **`@trace-kit/renderers`**: Add internal shared `src/color-scale-gl/*` (`256×1 RGBA8` non-mipmap `CLAMP_TO_EDGE` LUT texture + GLSL ES 3.00 `floatBitsToUint` NaN-safe texel-center sampler reused directly by Step 14.5 `spectral-heatmap-engine`) and dedicated 7th subpath `@trace-kit/renderers/wafer` (`splitting: false`, `5` runtime exports, `21` types, `71/71` `SIDE-EFFECTS.md`, `16,608 B` gz <= `24,576 B` ceiling) providing `Canvas2DWaferRenderer`, single-draw-call instanced `WebGL2WaferRenderer` with anti-moiré `<4px` border fade and `WEBGL_lose_context` recovery, and accessible interactive `createWaferMapController` (hysteresis, fallback latch, pan/zoom, multi-die selection, keyboard grid nav + ARIA live region). Preserves `+0 B` gz across all 11 pre-existing tree-shaking slices and zero-touch `@trace-kit/vue` / `@trace-kit/react` runtime adapters.
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+
+### 🖖 Vue Components (`@trace-kit/vue` @ 0.0.5)
+
+**Patch Changes**
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+
+### 📦 Playground (`@trace-kit/playground` @ 0.0.16)
+
+**Patch Changes**
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+
+### 📦 React Sandbox (`@trace-kit/react-sandbox` @ 0.0.5)
+
+**Patch Changes**
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+  - @trace-kit/react@0.0.7
+
+### 📦 Vue Sandbox (`@trace-kit/vue-sandbox` @ 0.0.5)
+
+**Patch Changes**
+
+- Updated dependencies [[`59f0dd8`](https://github.com/nelomr/trace-kit/commit/59f0dd84430c8bac72ee7514a008ef64eaa71e4c)]:
+  - @trace-kit/core@0.0.17
+  - @trace-kit/renderers@0.0.15
+  - @trace-kit/vue@0.0.5
+
+
 ## [0.0.16](https://github.com/nelomr/trace-kit/releases/tag/v0.0.16) (2026-12-02)
 
 ### ⚡ Core Engine (`@trace-kit/core` @ 0.0.16)
