@@ -18,20 +18,24 @@ export type {
   XBuffer,
   YBuffer,
   IndexBuffer,
+  MatrixBuffer,
   Retained,
   Transit,
   TransitXBuffer,
   TransitYBuffer,
   TransitIndexBuffer,
+  TransitMatrixBuffer,
   TransferableBacking,
 } from './buffers/brand.js';
 export {
   asXBuffer,
   asYBuffer,
   asIndexBuffer,
+  asMatrixBuffer,
   allocateXBuffer,
   allocateYBuffer,
   allocateIndexBuffer,
+  allocateMatrixBuffer,
 } from './buffers/brand.js';
 
 export type {
@@ -423,3 +427,34 @@ export {
   createWaferDeltaStats,
   computeWaferDelta,
 } from './wafer/index.js';
+
+export type {
+  MatrixAxisKind,
+  MatrixValuesBacking,
+  MatrixAxisValues,
+  MatrixDataPayloadOptions,
+  MatrixDataPayload,
+  MatrixHitResult,
+  MatrixStats,
+  MatrixDownsampleMode,
+} from './heatmap/index.js';
+export {
+  MATRIX_AXIS_UNIFORM,
+  MATRIX_AXIS_MONOTONIC,
+  MATRIX_HIT_NONE,
+  createMatrixDataPayload,
+  commitMatrixRevision,
+  appendMatrixRow,
+  getMatrixXAt,
+  getMatrixYAt,
+  createMatrixHitResult,
+  hitTestMatrixPoint,
+  hitTestMatrixCss,
+  extractMatrixRowSlice,
+  extractMatrixColSlice,
+  extractMatrixRowToPayload,
+  extractMatrixColToPayload,
+  createMatrixStats,
+  computeMatrixStats,
+  downsampleMatrix,
+} from './heatmap/index.js';

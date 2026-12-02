@@ -1,70 +1,124 @@
+<div align="right">
+
 [English](./README.md)
+
+</div>
+
+<div align="center">
 
 # TraceKit
 
-**Motor headless de alto rendimiento para telemetría científica, metrología óptica y visualización espacial de obleas semiconductoras.**  
-Diseñado para caracterización de hardware de misión crítica, barridos masivos multitrazado, streaming de laboratorio a 60 Hz en tiempo real y analítica de rendimiento (*yield*) en obleas.
+### Motor Headless de Telemetría Científica, Metrología Óptica y GPU Espacial
 
+Monorepo modular de cero asignaciones construido con **TypeScript (Strict)**, **WebGL2**, **Canvas2D**, **Vue 3**, **React 19**, **Vite**, **Vitest 5**, **pnpm** y **Turborepo**.
+
+[![Release](https://img.shields.io/badge/Release-v1.1.0-0f172a?style=for-the-badge)](https://github.com/nelomr/trace-kit/releases)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](./tsconfig.base.json)
+[![WebGL2](https://img.shields.io/badge/WebGL2-Instanced_%26_R32F-990000?style=for-the-badge&logo=webgl&logoColor=white)](#arquitectura)
+[![Vue 3](https://img.shields.io/badge/Vue.js-3.x-4FC08D?style=for-the-badge&logo=vue.js&logoColor=white)](./packages/vue)
+[![React 19](https://img.shields.io/badge/React-18_%2F_19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](./packages/react)
+[![Vitest 5](https://img.shields.io/badge/Vitest-5.x-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](./vitest.config.ts)
+[![pnpm](https://img.shields.io/badge/pnpm-9.x-F69220?style=for-the-badge&logo=pnpm&logoColor=white)](https://pnpm.io/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Side Effects](https://img.shields.io/badge/sideEffects-false-15803D?style=for-the-badge)](./scripts/verify-treeshaking.mjs)
+[![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=for-the-badge)](./LICENSE)
 [![CI](https://github.com/nelomr/trace-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nelomr/trace-kit/actions/workflows/ci.yml)
 [![GitHub Pages](https://github.com/nelomr/trace-kit/actions/workflows/pages.yml/badge.svg)](https://github.com/nelomr/trace-kit/actions/workflows/pages.yml)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-0f172a.svg?style=flat-square)](https://github.com/nelomr/trace-kit/releases)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178c6.svg?style=flat-square)](tsconfig.base.json)
-[![Side Effects](https://img.shields.io/badge/sideEffects-false-15803d.svg?style=flat-square)](scripts/verify-treeshaking.mjs)
-[![License: MIT](https://img.shields.io/badge/License-MIT-334155.svg?style=flat-square)](LICENSE)
+
+<br/>
+
+[**OSA React 19 en vivo**](https://nelomr.github.io/trace-kit/react/) •
+[**OSA Vue 3 en vivo**](https://nelomr.github.io/trace-kit/vue/) •
+[**Lab Vanilla (11 vistas)**](https://nelomr.github.io/trace-kit/) •
+[**Puntos clave**](#puntos-clave) •
+[**Paquetes y presupuestos**](#paquetes-y-presupuestos-de-bundle) •
+[**Arquitectura**](#arquitectura) •
+[**Inicio rápido**](#inicio-rápido) •
+[**Accesibilidad**](#accesibilidad-y-navegación-por-teclado) •
+[**Verificación**](#verificación-y-gates-de-calidad)
+
+---
+
+</div>
+
+> [!TIP]
+> **Plataforma gráfica científica desacoplada**: TraceKit separa los kernels numéricos ES2022 puros (`@trace-kit/core`), los motores headless Canvas2D/WebGL2 (`@trace-kit/renderers` en 8 subpaths aislados) y los adaptadores reactivos sin sobrecoste (`@trace-kit/vue`, `@trace-kit/react`). Mantiene barridos a **60 Hz** sobre $10^5$–$10^6$ muestras, **0 ciclos de GC** en rutas calientes y **0 re-renders** del framework.
+
+<a id="puntos-clave"></a>
+
+## Puntos clave
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>Rutas calientes verificadas 0-GC</h4>
+      <p>La decimación (<code>lttb</code>, <code>minMaxEnvelope</code>), matemática de viewport, metrología óptica, muestreo LUT, analítica de obleas y kernels matriciales 2D escriben en buffers tipados del invocador y pasan gates <code>--expose-gc</code> con <b>0 eventos GC</b>.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Metrología óptica pre-decimación</h4>
+      <p>Interpolación submuestra binary64, refinamiento Lagrange de 3 puntos, prominencia streaming $O(N)$ en picos/valles, cursores delta conscientes de dB y FWHM / factor $Q$ / finesse / FSR exactos evaluados sobre el payload completo.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Pipeline espectral dual-engine</h4>
+      <p><code>SpectrumEngineController</code> conmuta atómicamente entre <code>Canvas2DRenderer</code> y <code>WebGL2FigureRenderer</code> dual-VBO con banda de histéresis $64\text{k} \leftrightarrow 80\text{k}$, fallback determinista y rehidratación in-place ante <code>WEBGL_lose_context</code>.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>Obleas instanciadas y Heatmap 2D GPU</h4>
+      <p>Shaders LUT WebGL2 compartidos <code>256×1 RGBA8</code> (seguros frente a <code>NaN</code> vía <code>floatBitsToUint</code>) impulsan tanto mapas de oblea de 50k–100k+ dies en 1 draw call (<code>/wafer</code>) como mapas de calor 2D <code>R32F</code> / <code>RG8</code> con streaming <code>texSubImage2D</code> (<code>/heatmap</code>).</p>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Vue 3 y React 18/19 sin sobrecoste</h4>
+      <p><code>shallowRef</code>/<code>markRaw</code> en Vue y <code>useRef</code> + <code>useSyncExternalStore</code> en React sostienen <b>0 re-renders</b> a 60 Hz, sincronización controlada con Dual Echo Guard, SSR isomórfico y accesibilidad WCAG 2.1 AA / EN 301 549.</p>
+    </td>
+    <td width="33%" valign="top">
+      <h4>Empaquetado y presupuestos estrictos</h4>
+      <p><b>4 paquetes, 13 entrypoints</b> validados con <code>publint</code>, <code>attw (node16)</code>, pruebas smoke ESM/CJS/SSR y <b>13 techos gzip de tree-shaking</b> con <code>esbuild</code> y cero warnings en CI.</p>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## Entornos interactivos en vivo
 
-Explora el pipeline de renderizado en producción, la suite de metrología óptica, el motor espacial de obleas y la capa de accesibilidad WCAG 2.1 AA en las tres aplicaciones desplegadas en GitHub Pages:
-
 | Entorno | Stack | Capacidades destacadas |
 |---|---|---|
-| **[Analizador de Espectro Óptico en React 19 (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@trace-kit/react` + React 19 | Notch $\pi$-FBG de `4.0 pm` en `1550.000100 nm`, rejilla DWDM banda C ITU-T G.694.1 a 100 GHz, streaming Path A a 60 Hz, conmutación `dBm <-> mW (Log10)`, Split Compare con Dual Echo Guard e Inspector de Accesibilidad y Teclado en vivo |
-| **[Analizador de Espectro Óptico en Vue 3 (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@trace-kit/vue` + Vue 3 | Paridad física óptica 1:1, telemetría de intercambio atómico Canvas2D $\leftrightarrow$ WebGL2, decimación opcional en Web Worker, recuperación de `WEBGL_lose_context` y exportación sin pérdida a SVG / CSV / NumPy `.npy` |
-| **[Banco de Laboratorio Vanilla (10 vistas)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Suite sin frameworks: decimación LTTB vs. Min-Max, paridad dual-engine, buffers de streaming, gestos de viewport, sincronización multi-gráfica de crosshair y rangos, marcadores analíticos (FWHM / $Q$ / FSR) y mapa de oblea de 50k dies |
+| **[Analizador de Espectro Óptico en React 19 (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@trace-kit/react` + React 19 | Notch $\pi$-FBG de `4.0 pm` en `1550.000100 nm`, rejilla DWDM banda C ITU-T G.694.1 a 100 GHz, streaming Path A a 60 Hz, `dBm <-> mW (Log10)`, Split Compare con Dual Echo Guard e Inspector de Accesibilidad y Teclado |
+| **[Analizador de Espectro Óptico en Vue 3 (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@trace-kit/vue` + Vue 3 | Paridad física óptica 1:1, telemetría de intercambio atómico Canvas2D $\leftrightarrow$ WebGL2, decimación opcional en Web Worker, recuperación `WEBGL_lose_context` y exportación sin pérdida a SVG / CSV / NumPy `.npy` |
+| **[Banco de Laboratorio Vanilla (11 vistas)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Suite sin frameworks: LTTB vs. Min-Max, paridad dual-engine, exportación SVG/CSV/`.npy`, buffers de streaming, gestos de viewport, sincronización multi-gráfica, marcadores analíticos (FWHM / $Q$ / FSR), obleas de 50k dies y espectrogramas 2D |
 
 ---
 
-## Por qué TraceKit
-
-Las librerías tradicionales de gráficos web envuelven los datos en objetos JS anidados, acoplan el estado del gráfico a proxies reactivos del framework y calculan cursores sobre puntos ya decimados en pantalla. A $10^5$–$10^6$ muestras o barridos de hardware a 60 Hz, esto genera pausas de GC, bloqueos del hilo principal y deriva numérica al hacer zoom.
-
-TraceKit desacopla el cálculo numérico del pipeline gráfico y de los adaptadores de framework:
-
-- **Rutas calientes sin asignaciones (verificadas 0-GC):** La decimación (`lttb`, `minMaxEnvelope`), transformaciones de viewport, metrología analítica, muestreo de LUTs científicas y analíticas de oblea escriben en buffers tipados propiedad del invocador y superan gates automáticos con `--expose-gc` y `PerformanceObserver` registrando **0 ciclos de GC** en régimen estacionario.
-- **Precisión pre-decimación autoritativa:** Los marcadores espectrales, detección de prominencia de picos/valles y extracción óptica de FWHM / factor $Q$ / FSR se evalúan siempre contra el payload completo en `binary64` (`xOrigin + x[i]`)—nunca contra puntos de pantalla—garantizando resultados idénticos a nivel de bit ante cualquier nivel de zoom o motor activo.
-- **Renderizado dual-engine con histéresis:** `SpectrumEngineController` conmuta de forma atómica entre `Canvas2DRenderer` (1 canvas) y `WebGL2FigureRenderer` dual-VBO (pila de 3 canvas) mediante una banda de histéresis asimétrica ($64\text{k} \leftrightarrow 80\text{k}$ muestras), con fallback determinista a Canvas2D y rehidratación GPU in-place ante `WEBGL_lose_context`.
-- **Motor de escalas de color GPU y obleas instanciado:** `@trace-kit/renderers/wafer` renderiza 50k–100k+ dies semiconductores en una única llamada `drawArraysInstanced` usando una textura LUT WebGL2 compartida `256x1 RGBA8` con comprobación `NaN` vía `floatBitsToUint`, atenuación anti-moiré por debajo de 4 px y hit-testing espacial $O(1)$.
-- **Adaptadores de framework sin sobrecoste:** `@trace-kit/vue` (`shallowRef` / `markRaw`) y `@trace-kit/react` (canvas no gestionado con `useRef` + `useSyncExternalStore`) mantienen **0 re-renders del framework** durante barridos Path A a 60 Hz e incluyen tablas accesibles WCAG 2.1 AA / EN 301 549 y navegación por teclado.
-- **Presupuestos estrictos de empaquetado y *tree-shaking*:** Todos los entrypoints publicados (`4` paquetes, `12` subpaths) se validan en CI con `publint`, `@arethetypeswrong/core` (`node16`), pruebas smoke ESM/CJS/SSR y `12` techos estrictos de tamaño gzip.
-
----
+<a id="arquitectura"></a>
 
 ## Arquitectura
 
 ```text
 trace-kit/
 ├── packages/
-│   ├── core/           # ES2022 isomórfico (0 deps DOM): buffers SoA tipados, decimación LTTB
-│   │                   # y Min-Max, WorkerDecimationPort, viewport multi-eje lineal/log10,
+│   ├── core/           # ES2022 isomórfico (0 deps DOM): buffers SoA tipados (X/Y/Index/Matrix),
+│   │                   # decimación LTTB y Min-Max, WorkerDecimationPort, viewport multi-eje,
 │   │                   # exportación CSV y NumPy .npy, proyección tabular WCAG, metrología
 │   │                   # analítica (interpolación, marcadores, delta, picos O(N), FWHM/Q/FSR),
-│   │                   # LUTs científicas ColorScale y modelo/analítica SEMI de obleas.
-│   ├── renderers/      # Motores y controladores headless en 7 subpaths aislados:
+│   │                   # LUTs ColorScale, modelo/analítica SEMI de obleas y MatrixDataPayload 2D.
+│   ├── renderers/      # Motores y controladores headless en 8 subpaths aislados:
 │   │                   #   .            Canvas2DRenderer y contrato FigureRenderer
-│   │                   #   /webgl2      WebGL2FigureRenderer dual-VBO y rehidratación de contexto
+│   │                   #   /webgl2      WebGL2FigureRenderer dual-VBO y rehidratación
 │   │                   #   /controller  SpectrumEngineController, ViewportInteraction,
 │   │                   #                CrosshairSyncBus, RangeSelection, MeasurementMarkers
 │   │                   #   /wafer       Canvas2DWaferRenderer, WebGL2WaferRenderer instanciado
 │   │                   #                y WaferMapController accesible
+│   │                   #   /heatmap     Canvas2DHeatmapRenderer, WebGL2HeatmapRenderer R32F/RG8
+│   │                   #                (LUT color-scale-gl compartida) y HeatmapController
 │   │                   #   /svg         Exportador vectorial SVG independiente sin pérdida
 │   │                   #   /font        Fuente métrica embebida sin dependencias
 │   │                   #   /fixtures    Escenarios ópticos y de estrés deterministas
 │   ├── vue/            # Adaptador Vue 3: TraceSpectrumViewer, useSpectrumEngine, snapshotDomain
 │   └── react/          # Adaptador React 18/19: TraceSpectrumViewer, useSpectrumEngine, snapshotDomain
 ├── apps/
-│   ├── playground/     # Banco de laboratorio Vanilla TypeScript (10 vistas interactivas)
+│   ├── playground/     # Banco de laboratorio Vanilla TypeScript (11 vistas interactivas)
 │   ├── vue-sandbox/    # Analizador de Espectro Óptico OSA-1550 (Vue 3)
 │   └── react-sandbox/  # Analizador de Espectro Óptico OSA-1550 + Inspector A11y (React 19)
 └── scripts/            # Gates automatizados de verificación de exports y tree-shaking
@@ -75,18 +129,20 @@ trace-kit/
 ```mermaid
 flowchart TD
     subgraph Core ["@trace-kit/core (ES2022 isomórfico, 0 DOM)"]
-        Raw["Barridos crudos / Arrays de oblea"] -->|"Transferable / SharedArrayBuffer"| Worker["WorkerDecimationPort"]
+        Raw["Barridos crudos / Oblea / Matriz 2D"] -->|"Transferable / SharedArrayBuffer"| Worker["WorkerDecimationPort"]
         Worker --> Payload["SpectrumDataPayload / TraceCollection"]
         Payload --> Analysis["Interpolación · Delta · Picos O(N) · FWHM / Q / FSR"]
-        WaferRaw["Geometría SEMI + Dies SoA"] --> WaferCore["WaferMapPayload · ColorScale LUTs · Analítica 0-GC"]
+        SpatialRaw["Dies SEMI / Matriz Row-Major"] --> SpatialCore["WaferMapPayload · MatrixDataPayload · LUTs ColorScale"]
     end
 
-    subgraph Renderers ["@trace-kit/renderers (Subpaths aislados)"]
+    subgraph Renderers ["@trace-kit/renderers (8 subpaths aislados)"]
         Payload --> EngineCtrl["SpectrumEngineController"]
         EngineCtrl -->|"Histéresis (< 64k)"| Canvas2D["Canvas2DRenderer"]
         EngineCtrl -->|"Histéresis (> 80k)"| WebGL2["WebGL2FigureRenderer"]
         EngineCtrl <--> Overlays["Overlays compositor: Crosshair · Range Brush · Marcadores"]
-        WaferCore --> WaferCtrl["WaferMapController (Canvas2D / WebGL2 instanciado + LUT 256x1)"]
+        SpatialCore --> SharedLUT["color-scale-gl compartido (LUT 256x1 RGBA8 + floatBitsToUint NaN)"]
+        SharedLUT --> WaferCtrl["WaferMapController (Canvas2D / WebGL2 instanciado)"]
+        SharedLUT --> HeatmapCtrl["HeatmapController (Canvas2D / WebGL2 R32F + RG8)"]
     end
 
     subgraph Adapters ["Capa de Framework y Host"]
@@ -99,16 +155,18 @@ flowchart TD
 
 ---
 
+<a id="paquetes-y-presupuestos-de-bundle"></a>
+
 ## Paquetes y presupuestos medidos de bundle
 
-Todos los paquetes declaran `"sideEffects": false`, se compilan en formato dual ESM/CJS con declaraciones estrictas `.d.ts` / `.d.cts` y están auditados archivo por archivo.
+Todos los paquetes declaran `"sideEffects": false`, se publican en formato dual ESM/CJS con declaraciones estrictas `.d.ts` / `.d.cts` y están auditados archivo por archivo.
 
-| Paquete | Entorno objetivo | Entrypoints | Capacidades principales |
+| Paquete | Entorno objetivo | Entrypoints | Estado |
 |---|---|---|---|
-| `@trace-kit/core` | ES2022 (Navegador + Node, 0 DOM) | `.`, `/worker`, `/node` | Buffers tipados, LTTB/Min-Max, transporte Worker, matemática multi-eje, CSV/`.npy`, proyección a11y, marcadores analíticos y metrología óptica, LUTs `ColorScale*`, modelo y analítica de obleas |
-| `@trace-kit/renderers` | Navegador Canvas2D / WebGL2 (+ `/svg`, `/font` isomórficos) | `.`, `/webgl2`, `/controller`, `/wafer`, `/svg`, `/font`, `/fixtures` | Renderizadores dual-engine de espectro y oblea, controladores de interacción/crosshair/brush/marcadores, exportación SVG y fuente embebida |
-| `@trace-kit/vue` | `vue: ^3.4.0` | `.` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` |
-| `@trace-kit/react` | `react: ^18.2.0 \|\| ^19.0.0` | `.` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` |
+| [`@trace-kit/core`](./packages/core) | ES2022 (Navegador + Node, 0 DOM) | `.`, `/worker`, `/node` | `Stable` |
+| [`@trace-kit/renderers`](./packages/renderers) | Navegador Canvas2D / WebGL2 (+ `/svg`, `/font` isomórficos) | `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` | `Stable` |
+| [`@trace-kit/vue`](./packages/vue) | `vue: ^3.4.0` | `.` | `Stable` |
+| [`@trace-kit/react`](./packages/react) | `react: ^18.2.0 \|\| ^19.0.0` | `.` | `Stable` |
 
 ```bash
 pnpm add @trace-kit/core @trace-kit/renderers
@@ -120,23 +178,26 @@ pnpm add @trace-kit/react
 
 ### Slices de *tree-shaking* verificados (`pnpm run verify:treeshaking`)
 
-Cada ejecución de CI empaqueta 12 slices reales con `esbuild`, validando **0 warnings**, eliminación de código muerto entre subsistemas y techos estrictos en bytes gzip:
+Cada ejecución de CI empaqueta **13 slices reales** con `esbuild`, validando **0 warnings**, eliminación de código muerto entre subsistemas y techos estrictos gzip:
 
 | Slice consumidor | Gzip medido | Techo CI |
 |---|---:|---:|
 | `core-min-max` | `622 B` | `1,536 B` |
-| `core-lttb` | `1,204 B` | `2,560 B` |
+| `core-lttb` | `1,203 B` | `2,560 B` |
 | `core-worker` | `2,916 B` | `6,144 B` |
-| `renderers-svg` | `7,032 B` | `12,288 B` |
-| `renderers-canvas2d` | `7,440 B` | `12,288 B` |
-| `renderers-webgl2` | `11,632 B` | `18,432 B` |
-| `renderers-wafer` | `16,608 B` | `24,576 B` |
+| `renderers-svg` | `7,033 B` | `12,288 B` |
+| `renderers-canvas2d` | `7,439 B` | `12,288 B` |
+| `renderers-webgl2` | `11,635 B` | `18,432 B` |
+| `renderers-wafer` | `16,605 B` | `24,576 B` |
 | `renderers-controller` | `18,389 B` | `26,624 B` |
+| `renderers-heatmap` | `24,448 B` | `24,576 B` |
 | `vue-snapshot-domain` / `react-snapshot-domain` | `303 B` / `276 B` | `1,024 B` |
-| `vue-use-spectrum-engine` | `38,147 B` | `40,960 B` |
-| `react-use-spectrum-engine` | `38,876 B` | `40,960 B` |
+| `vue-use-spectrum-engine` | `38,151 B` | `40,960 B` |
+| `react-use-spectrum-engine` | `38,872 B` | `40,960 B` |
 
 ---
+
+<a id="inicio-rápido"></a>
 
 ## Inicio rápido
 
@@ -174,7 +235,6 @@ const domain = shallowRef<ViewportDomain>({
   yMax: 0,
 });
 
-// Actualización in-place a 60 Hz sin generar recolección de basura
 function pushNewSweep(nextPowers: Float32Array) {
   payload.y.set(nextPowers);
   commitPayloadRevision(payload, nextPowers.length);
@@ -191,14 +251,7 @@ function pushNewSweep(nextPowers: Float32Array) {
       mode="auto"
       :interactive="true"
       :figure-style="{ backgroundColor: '#0b0f19', gridColor: '#1e293b' }"
-    >
-      <template #overlay="{ domain: activeDomain, activeKind, contextLost }">
-        <div style="position: absolute; top: 12px; right: 12px; font-family: monospace; color: #38bdf8;">
-          {{ activeKind.toUpperCase() }} | {{ activeDomain.xMin.toFixed(2) }}–{{ activeDomain.xMax.toFixed(2) }} nm
-          <span v-if="contextLost" style="color: #ef4444; font-weight: bold;">[GL CONTEXT LOST]</span>
-        </div>
-      </template>
-    </TraceSpectrumViewer>
+    />
   </div>
 </template>
 ```
@@ -230,12 +283,6 @@ export const SpectrumView: React.FC<{ data: SpectrumDataPayload }> = ({ data }) 
       interactive={true}
       style={{ width: '100%', height: '500px' }}
       figureStyle={{ backgroundColor: '#0b0f19', gridColor: '#1e293b' }}
-      renderOverlay={({ activeKind, domain: activeDomain, contextLost }) => (
-        <div style={{ position: 'absolute', top: 12, right: 12, fontFamily: 'monospace', color: '#38bdf8' }}>
-          {activeKind.toUpperCase()} | {activeDomain.xMin.toFixed(2)}–{activeDomain.xMax.toFixed(2)} nm
-          {contextLost ? ' [GL CONTEXT LOST]' : null}
-        </div>
-      )}
     />
   );
 };
@@ -244,45 +291,26 @@ export const SpectrumView: React.FC<{ data: SpectrumDataPayload }> = ({ data }) 
 > [!TIP]
 > Para **streaming a 60 Hz sin re-renders (Path A)**, muta `data.y` in-place, llama a `commitPayloadRevision(data, count)` e invoca `viewerRef.current?.requestRender()` sin pasar por `setState`.
 
-### 3. Controlador Vanilla + Marcadores analíticos
+### 3. Marcadores analíticos (`@trace-kit/renderers/controller`)
 
 ```ts
 import { createSpectrumDataPayload, commitPayloadRevision } from '@trace-kit/core';
 import {
   createSpectrumEngineController,
-  createViewportInteractionController,
   createMeasurementMarkerController,
 } from '@trace-kit/renderers/controller';
 
 const container = document.getElementById('chart-container') as HTMLDivElement;
-
-const controller = createSpectrumEngineController({
-  container,
-  mode: 'auto',
-  autoResize: true,
-});
-
-const interaction = createViewportInteractionController({
-  controller,
-  enabled: true,
-  dragMode: 'pan',
-});
-
+const controller = createSpectrumEngineController({ container, mode: 'auto', autoResize: true });
 const markers = createMeasurementMarkerController({
   controller,
-  placementTrigger: 'mod-click', // Ctrl/Meta+Click para fijar marcadores
-  keyboardTarget: container,     // '[' / ']' para recorrer picos, Delete para eliminar
+  placementTrigger: 'mod-click',
+  keyboardTarget: container,
 });
 
-const payload = createSpectrumDataPayload({
-  capacity: 200_000,
-  xOrigin: 1550,
-  xUnit: 'nm',
-  yUnit: 'dBm',
-});
+const payload = createSpectrumDataPayload({ capacity: 200_000, xOrigin: 1550, xUnit: 'nm', yUnit: 'dBm' });
 // Rellenar payload.x / payload.y ...
 commitPayloadRevision(payload, 200_000);
-
 controller.setData(payload);
 controller.render();
 
@@ -295,55 +323,55 @@ if (peaks.count > 0) {
 }
 ```
 
-### 4. Mapa de oblea semiconductora (`@trace-kit/renderers/wafer`)
+### 4. Mapa de oblea y Espectrograma 2D (`/wafer` y `/heatmap`)
 
 ```ts
 import {
-  createWaferGeometry,
-  generateWaferGridPayload,
-  commitWaferMapRevision,
+  allocateMatrixBuffer,
+  createMatrixDataPayload,
+  commitMatrixRevision,
 } from '@trace-kit/core';
-import { createWaferMapController } from '@trace-kit/renderers/wafer';
+import { createHeatmapController } from '@trace-kit/renderers/heatmap';
 
-const host = document.getElementById('wafer-host') as HTMLDivElement;
-
-const geometry = createWaferGeometry({
-  diameterMm: 300,
-  dieWidthMm: 4,
-  dieHeightMm: 4,
-  scribeXMm: 0.1,
-  scribeYMm: 0.1,
-  edgeExclusionMm: 3,
-  fiducial: 'notch',
-  orientation: 'bottom',
+const host = document.getElementById('heatmap-host') as HTMLDivElement;
+const rows = 256;
+const cols = 512;
+const values = allocateMatrixBuffer(rows * cols);
+const matrix = createMatrixDataPayload({
+  rows,
+  cols,
+  values,
+  xAxis: { kind: 0, start: 1545, step: 10 / (cols - 1), unit: 'nm' },
+  yAxis: { kind: 0, start: 0, step: 5 / (rows - 1), unit: 'V' },
+  zUnit: 'dBm',
 });
+// Rellenar values[r * cols + c] ...
+commitMatrixRevision(matrix);
 
-const wafer = generateWaferGridPayload(geometry, { valueOrigin: 1550 });
-// Rellenar wafer.values[i], wafer.bins[i], wafer.status[i] ...
-commitWaferMapRevision(wafer);
-
-const waferMap = createWaferMapController({
+const heatmap = createHeatmapController({
   container: host,
-  mode: 'auto', // Canvas2D (< 3k dies) <-> WebGL2 instanciado (>= 4k dies)
+  mode: 'auto',               // Canvas2D (< 49k celdas) <-> WebGL2 R32F/RG8 (>= 65k celdas)
+  texturePrecision: 'auto',   // R32F primario con fallback automático RG8 de 4 estados
+  interpolation: 'bilinear',  // Bilineal 4-tap segura frente a NaN en shader
   colorScale: { preset: 'viridis', mode: 'linear' },
-  onDieSelect: ({ primaryDie }) => {
-    if (primaryDie) {
-      console.log(`Die seleccionado (${primaryDie.row}, ${primaryDie.col}): ${primaryDie.value}`);
-    }
+  onSliceSelect: ({ row, col, value }) => {
+    console.log({ row, col, value });
   },
 });
 
-waferMap.setPayload(wafer);
+heatmap.setPayload(matrix);
 ```
 
 ---
 
+<a id="accesibilidad-y-navegación-por-teclado"></a>
+
 ## Accesibilidad y navegación por teclado
 
-Tanto `@trace-kit/vue`, `@trace-kit/react` como `@trace-kit/renderers/wafer` incorporan soporte **WCAG 2.1 AA / EN 301 549** activado por defecto y sin dependencias CSS:
+`@trace-kit/vue`, `@trace-kit/react`, `@trace-kit/renderers/wafer` y `@trace-kit/renderers/heatmap` incorporan soporte **WCAG 2.1 AA / EN 301 549** activado por defecto y sin dependencias CSS:
 
-- **Visores de espectro**: El contenedor exterior `[data-trace-kit-viewer]` expone `role="region"`, `aria-roledescription="interactive spectrum chart"` y `tabindex="0"` conforme a WCAG 2.4.3; las superficies de canvas llevan `aria-hidden="true"`. `projectA11yTable` en `@trace-kit/core` proyecta la ventana `f64` visible en una tabla semántica `sr-only` que preserva notches estrechos (`4.0 pm` sobre $120\text{k}$ muestras), junto a una región `aria-live="polite"` con debounce congelada durante barridos a 60 Hz.
-- **Mapa de obleas**: `[data-trace-kit-wafer-host="true"]` expone `role="application"`, navegación en rejilla saltando huecos vacíos (`ArrowUp`/`Down`/`Left`/`Right`, `Home`, `Enter`/`Space`, `+`/`-`/`0`, `Escape`) y región de anuncios `[data-trace-kit-wafer-live="true"]`.
+- **Visores de espectro**: El contenedor exterior `[data-trace-kit-viewer]` expone `role="region"`, `aria-roledescription="interactive spectrum chart"` y `tabindex="0"` conforme a WCAG 2.4.3; las superficies canvas llevan `aria-hidden="true"`. `projectA11yTable` proyecta la ventana `f64` visible en una tabla semántica `sr-only` que preserva notches ópticos estrechos (`4.0 pm` sobre $120\text{k}$ muestras), junto a un anunciador `aria-live="polite"` con debounce congelado durante barridos a 60 Hz.
+- **Controladores de oblea y heatmap**: Navegación por teclado en rejilla (`Arrow*`, `Home`, `Enter`/`Space`, `+`/`-`/`0`, `Escape`) con anuncios `aria-live="polite"` por celda/die.
 
 | Tecla (Foco en espectro) | Acción |
 |---|---|
@@ -355,22 +383,21 @@ Tanto `@trace-kit/vue`, `@trace-kit/react` como `@trace-kit/renderers/wafer` inc
 
 ---
 
+<a id="verificación-y-gates-de-calidad"></a>
+
 ## Verificación y gates de calidad
 
-TraceKit valida cada propiedad técnica mediante gates ejecutables en CI:
-
-- **Gates 0-GC en rutas calientes**: Suites con `--expose-gc` y `PerformanceObserver({ entryTypes: ['gc'] })` demostrando **0 eventos de GC** en decimación, transformaciones de viewport, metrología analítica, LUTs de color y analítica de obleas (junto a un control vivo que sí asigna memoria).
-- **Reglas AST ESLint para rutas calientes**: Reglas personalizadas en la configuración plana de ESLint que prohíben asignaciones en bucles, cierres, `for...of` y funciones trascendentes `Math.*` en los módulos calientes de `@trace-kit/core` y en `webgl2-wafer-frame.ts`.
-- **Sondas visuales reales en navegador y recuperación WebGL2**: Tests en Chromium Playwright validando paridad estructural Canvas2D vs. WebGL2, fidelidad de píxel en LUT `256x1 RGBA8` (`±4` LSB), preservación anti-moiré `< 4 px`, fallback a Canvas2D y recuperación real `WEBGL_lose_context` -> `restoreContext()` sin discrepancias.
-- **Gates de contrato de paquetes y bundle**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` en `node16` + `bundler`, carga smoke ESM/CJS/SSR en 12 entrypoints) y `pnpm run verify:treeshaking` (12 slices de consumidor, 0 warnings).
+- **Gates 0-GC en rutas calientes**: Suites con `--expose-gc` y `PerformanceObserver({ entryTypes: ['gc'] })` demostrando **0 eventos GC** en decimación, transformaciones de viewport, metrología analítica, LUTs de color, analítica de obleas y kernels matriciales 2D.
+- **Reglas AST ESLint para rutas calientes**: Reglas personalizadas que prohíben asignaciones en bucles, cierres, `for...of` y funciones trascendentes `Math.*` en rutas calientes del core, `webgl2-wafer-frame.ts` y `webgl2-heatmap-frame.ts`.
+- **Sondas visuales reales en navegador y recuperación WebGL2**: Tests en Chromium Playwright validando paridad Canvas2D vs. WebGL2, fidelidad de píxel en LUT `256x1 RGBA8` (`±4` RGB), paridad `R32F` y `RG8`, bilineal 4-tap sin sangrado `NaN`, streaming parcial `texSubImage2D` y recuperación real `WEBGL_lose_context` -> `restoreContext()` sin discrepancias.
+- **Gates de contrato de paquetes y bundle**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` en `node16` + `bundler`, carga smoke ESM/CJS/SSR en **13 entrypoints / 26 cargas**) y `pnpm run verify:treeshaking` (**13 slices de consumidor, 0 warnings**).
 
 ---
 
-## Hoja de ruta (`v1.x`)
+## Hoja de ruta
 
-Los pasos 1 al **14** conforman la línea base estable **v1.0.0** documentada en [`openspec/roadmap.yaml`](openspec/roadmap.yaml). Los siguientes hitos se construyen directamente sobre las primitivas de `v1.0.0`:
+Los pasos 1 al **14.5** están implementados y verificados contra [`openspec/roadmap.yaml`](openspec/roadmap.yaml):
 
-- **Paso 14.5 (`spectral-heatmap-engine`)**: Motor 2D de espectrogramas y barridos paramétricos (`MatrixDataPayload`, texturas WebGL2 `R32F` + fallback `RG8` reutilizando el pipeline de shaders LUT `color-scale-gl` del Paso 14, hit-testing $O(1)$ y cortes transversales 1D en vivo).
 - **Paso 15 (`docs-portal`)**: Portal interactivo de documentación con VitePress.
 - **Paso 16 (`benchmark-ci-and-deployment`)**: Seguimiento continuo automatizado de benchmarks en CI y panel histórico.
 
@@ -378,7 +405,7 @@ Los pasos 1 al **14** conforman la línea base estable **v1.0.0** documentada en
 
 ## Desarrollo
 
-TraceKit es un monorepo `pnpm` + `Turborepo` que requiere Node.js `>= 24` y pnpm `>= 9`.
+Requiere Node.js `>= 24` y pnpm `>= 9`.
 
 ```bash
 pnpm install
@@ -387,7 +414,7 @@ pnpm install
 pnpm run build
 pnpm run typecheck
 pnpm run lint
-pnpm exec turbo run test --concurrency=1
+pnpm exec turbo run test --concurrency=2
 
 # Gates de empaquetado, tree-shaking y sondas visuales reales en Chromium
 pnpm run verify:exports
@@ -395,7 +422,7 @@ pnpm run verify:treeshaking
 pnpm --filter @trace-kit/renderers run test:visual
 
 # Lanzar aplicaciones interactivas en local
-pnpm --filter @trace-kit/playground dev      # Banco Vanilla (10 vistas)
+pnpm --filter @trace-kit/playground dev      # Banco Vanilla (11 vistas)
 pnpm --filter @trace-kit/vue-sandbox dev     # Sandbox OSA-1550 en Vue 3
 pnpm --filter @trace-kit/react-sandbox dev   # Sandbox OSA-1550 en React 19
 ```

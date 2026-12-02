@@ -33,6 +33,7 @@ export default defineConfig({
     "src/controller/index.ts",
     "src/fixtures/scenarios.ts",
     "src/wafer/index.ts",
+    "src/heatmap/index.ts",
   ],
   format: ["esm", "cjs"],
   // tsup's declaration bundler cannot emit `.d.ts.map` files; `tsconfig.svg-dts.json` adds them

@@ -193,6 +193,7 @@ export default tseslint.config(
       "packages/core/src/analysis/**/*.ts",
       "packages/core/src/colormap/**/*.ts",
       "packages/core/src/wafer/**/*.ts",
+      "packages/core/src/heatmap/**/*.ts",
     ],
     rules: {
       "no-restricted-syntax": [
@@ -388,6 +389,7 @@ export default tseslint.config(
       "packages/renderers/src/webgl2/float-bits.ts",
       "packages/renderers/src/webgl2/__hot-path-fixture-proof__.ts",
       "packages/renderers/src/wafer/webgl2-wafer-frame.ts",
+      "packages/renderers/src/heatmap/webgl2-heatmap-frame.ts",
     ],
     rules: {
       "no-restricted-syntax": [

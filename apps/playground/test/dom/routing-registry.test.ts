@@ -31,7 +31,7 @@ describe("route registry", () => {
 });
 
 describe("the real view registration", () => {
-  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync, /measurement-markers and /wafer-die-map once views/index.ts is imported, and nothing else it didn't already have", async () => {
+  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync, /measurement-markers, /wafer-die-map and /spectral-heatmap once views/index.ts is imported, and nothing else it didn't already have", async () => {
     const before = registeredViews().map((view) => view.path);
     await import("../../src/views/index.js");
     const after = registeredViews().map((view) => view.path);
@@ -43,6 +43,7 @@ describe("the real view registration", () => {
       "/home",
       "/measurement-markers",
       "/multi-chart-sync",
+      "/spectral-heatmap",
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",
@@ -62,5 +63,9 @@ describe("the real view registration", () => {
     expect(waferView).toBeDefined();
     expect(waferView?.label).toBe("Wafer Die Map");
     expect(typeof waferView?.mount).toBe("function");
+    const heatmapView = resolveView(asRoutePath("/spectral-heatmap"));
+    expect(heatmapView).toBeDefined();
+    expect(heatmapView?.label).toBe("Spectral Heatmap");
+    expect(typeof heatmapView?.mount).toBe("function");
   });
 });

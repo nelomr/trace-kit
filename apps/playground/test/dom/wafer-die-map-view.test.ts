@@ -198,7 +198,7 @@ function fieldText(container: HTMLElement, field: string): string {
 }
 
 describe("/wafer-die-map route registration", () => {
-  it("registers /wafer-die-map additively in views/index.ts with 10 total routes, appears on /home, and has zero vue/react dependencies", async () => {
+  it("registers /wafer-die-map additively in views/index.ts with 11 total routes, appears on /home, and has zero vue/react dependencies", async () => {
     await import("../../src/views/index.js");
     const paths = registeredViews()
       .map((v) => v.path)
@@ -211,6 +211,7 @@ describe("/wafer-die-map route registration", () => {
       "/home",
       "/measurement-markers",
       "/multi-chart-sync",
+      "/spectral-heatmap",
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",

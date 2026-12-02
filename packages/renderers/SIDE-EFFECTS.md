@@ -185,6 +185,24 @@ covered by the strict allocation-free renderer hot-path ESLint rule block.
 | `wafer/webgl2-wafer-renderer.ts` | frozen context-attribute literal, helper functions, one class | none |
 | `wafer/wafer-controller.ts` | numeric constants, frozen listener-option literal, helper functions, one factory function | none |
 
+## `src/heatmap/`
+
+Dedicated 8th subpath shipped only through `@trace-kit/renderers/heatmap`. Isolated from `.`,
+`./font`, `./svg`, `./webgl2`, `./controller`, `./fixtures`, and `./wafer`.
+`webgl2-heatmap-frame.ts` is covered by the strict allocation-free renderer hot-path ESLint rule
+block.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `heatmap/index.ts` | re-exports | none |
+| `heatmap/types.ts` | type declarations, frozen default style and hysteresis literals | none |
+| `heatmap/canvas2d-heatmap-renderer.ts` | dash literals, helper functions, two classes | none |
+| `heatmap/webgl2-heatmap-shaders.ts` | GLSL string constants built by template concatenation | none |
+| `heatmap/webgl2-heatmap-texture.ts` | numeric constant, helper functions, one class | none |
+| `heatmap/webgl2-heatmap-frame.ts` | numeric GL constants, type declarations, allocation-free frame functions | none |
+| `heatmap/webgl2-heatmap-renderer.ts` | frozen context-attribute literal, helper functions, one class | none |
+| `heatmap/heatmap-controller.ts` | numeric constants, frozen listener-option literal, helper functions, one factory function | none |
+
 ## Font data
 
 `src/font/index.ts` exports `TRACEKIT_INTER_EMBEDDED_FONT`, a frozen two-field literal. The font

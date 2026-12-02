@@ -698,6 +698,16 @@ const specs = [
       "DEFAULT_WAFER_HYSTERESIS",
     ],
   ],
+  [
+    "@trace-kit/renderers/heatmap",
+    [
+      "Canvas2DHeatmapRenderer",
+      "WebGL2HeatmapRenderer",
+      "createHeatmapController",
+      "DEFAULT_HEATMAP_STYLE",
+      "DEFAULT_HEATMAP_HYSTERESIS",
+    ],
+  ],
   ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
   ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
@@ -783,6 +793,16 @@ const specs = [
       "DEFAULT_WAFER_HYSTERESIS",
     ],
   ],
+  [
+    "@trace-kit/renderers/heatmap",
+    [
+      "Canvas2DHeatmapRenderer",
+      "WebGL2HeatmapRenderer",
+      "createHeatmapController",
+      "DEFAULT_HEATMAP_STYLE",
+      "DEFAULT_HEATMAP_HYSTERESIS",
+    ],
+  ],
   ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
   ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
@@ -854,9 +874,15 @@ function buildAllEntrypointsTsFixture() {
   fillColorScaleLut,
   createWaferGeometry,
   generateWaferGridPayload,
+  allocateMatrixBuffer,
+  createMatrixDataPayload,
+  commitMatrixRevision,
+  computeMatrixStats,
+  createMatrixStats,
   type SpectrumDataPayload,
   type ColorScalePresetId,
   type WaferMapPayload,
+  type MatrixDataPayload,
 } from "@trace-kit/core";
 import { handleDecimationMessage } from "@trace-kit/core/worker";
 import { adaptNodeWorker } from "@trace-kit/core/node";
@@ -875,6 +901,15 @@ import {
   type WaferMapController,
   type WaferMapControllerOptions,
 } from "@trace-kit/renderers/wafer";
+import {
+  Canvas2DHeatmapRenderer,
+  WebGL2HeatmapRenderer,
+  createHeatmapController,
+  DEFAULT_HEATMAP_STYLE,
+  DEFAULT_HEATMAP_HYSTERESIS,
+  type HeatmapController,
+  type HeatmapControllerOptions,
+} from "@trace-kit/renderers/heatmap";
 import {
   TraceSpectrumViewer as VueViewer,
   useSpectrumEngine as useVueEngine,
@@ -899,7 +934,15 @@ export const lut = fillColorScaleLut(presetId, createColorScaleLut());
 export const waferPayload: WaferMapPayload = generateWaferGridPayload(
   createWaferGeometry({ diameterMm: 200, dieWidthMm: 10, dieHeightMm: 10 }),
 );
+export const matrixPayload: MatrixDataPayload = createMatrixDataPayload({
+  rows: 4,
+  cols: 4,
+  values: allocateMatrixBuffer(16),
+});
+commitMatrixRevision(matrixPayload);
+export const matrixStats = computeMatrixStats(matrixPayload, createMatrixStats());
 export type WaferControllerPair = readonly [WaferMapController, WaferMapControllerOptions];
+export type HeatmapControllerPair = readonly [HeatmapController, HeatmapControllerOptions];
 
 export const symbols = [
   lttb,
@@ -917,6 +960,11 @@ export const symbols = [
   createWaferMapController,
   DEFAULT_WAFER_STYLE,
   DEFAULT_WAFER_HYSTERESIS,
+  Canvas2DHeatmapRenderer,
+  WebGL2HeatmapRenderer,
+  createHeatmapController,
+  DEFAULT_HEATMAP_STYLE,
+  DEFAULT_HEATMAP_HYSTERESIS,
   VueViewer,
   useVueEngine,
   vueSnapshotDomain,
@@ -937,8 +985,14 @@ function buildCoreNoNodeTypesFixture() {
   fillColorScaleLut,
   createWaferGeometry,
   generateWaferGridPayload,
+  allocateMatrixBuffer,
+  createMatrixDataPayload,
+  commitMatrixRevision,
+  computeMatrixStats,
+  createMatrixStats,
   type SpectrumDataPayload,
   type WaferMapPayload,
+  type MatrixDataPayload,
 } from "@trace-kit/core";
 import { handleDecimationMessage } from "@trace-kit/core/worker";
 
@@ -954,6 +1008,13 @@ export const coreLut = fillColorScaleLut("viridis", createColorScaleLut());
 export const coreWaferPayload: WaferMapPayload = generateWaferGridPayload(
   createWaferGeometry({ diameterMm: 200, dieWidthMm: 10, dieHeightMm: 10 }),
 );
+export const coreMatrixPayload: MatrixDataPayload = createMatrixDataPayload({
+  rows: 4,
+  cols: 4,
+  values: allocateMatrixBuffer(16),
+});
+commitMatrixRevision(coreMatrixPayload);
+export const coreMatrixStats = computeMatrixStats(coreMatrixPayload, createMatrixStats());
 
 export const coreSymbols = [lttb, minMaxEnvelope, handleDecimationMessage] as const;
 `;

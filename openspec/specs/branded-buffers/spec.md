@@ -2,25 +2,20 @@
 
 > Change: `core-decimation-math`. New capability.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Type-Level-Only Branding With No Runtime Cost
-Branded typed-buffer types (an X buffer, a Y buffer, an index buffer) MUST be distinguished only
-at the type level using generics and unique-symbol brands, and MUST erase completely at runtime:
-no wrapper object, no additional property, no runtime representation distinct from the
-underlying `Float32Array` / `Float64Array` / `Int32Array`.
+Branded typed-buffer types (an X buffer, a Y buffer, an index buffer, and a Z/matrix buffer) MUST be distinguished only at the type level using generics and unique-symbol brands (`BufferAxis = "x" | "y" | "index" | "z"`), and MUST erase completely at runtime: no wrapper object, no additional property, no runtime representation distinct from the underlying `Float32Array` / `Float64Array` / `Int32Array`.
 
-#### Scenario: A branded buffer is identical at runtime to its underlying typed array
-- **GIVEN**: a value constructed as a branded X-buffer over a `Float32Array`
-- **WHEN**: `Object.getPrototypeOf(value) === Float32Array.prototype` and
-  `value instanceof Float32Array` are evaluated at runtime
-- **THEN**: both are `true`, and `value` carries no additional own property beyond what
-  `Float32Array` itself defines
+#### Scenario: A branded `MatrixBuffer` is identical at runtime to its underlying `Float32Array`
+- **GIVEN**: a value constructed via `asMatrixBuffer(new Float32Array(16))`
+- **WHEN**: `Object.getPrototypeOf(value) === Float32Array.prototype` and `value instanceof Float32Array` are evaluated at runtime
+- **THEN**: both are `true`, and `value` carries no additional own property beyond what `Float32Array` itself defines
 
-#### Scenario: Mutually incompatible buffer brands are not assignable
-- **GIVEN**: a function `acceptsXBuffer(buf: XBuffer): void`
-- **WHEN**: a value typed as `YBuffer` is passed to `acceptsXBuffer` in a TypeScript fixture
-- **THEN**: `tsc --noEmit` reports a type error for the fixture
+#### Scenario: `MatrixBuffer` is not assignable to `XBuffer` or `YBuffer` and vice versa
+- **GIVEN**: a function `acceptsMatrixBuffer(buf: MatrixBuffer): void` and a function `acceptsYBuffer(buf: YBuffer): void`
+- **WHEN**: a `YBuffer` is passed to `acceptsMatrixBuffer` or a `MatrixBuffer` is passed to `acceptsYBuffer` in a TypeScript fixture
+- **THEN**: `tsc --noEmit` reports a type error for both fixtures
 
 ### Requirement: Retained / Transit Ownership-Class Brand
 The branded-buffer types MUST gain a `Retained` / `Transit` ownership-class brand, orthogonal to
@@ -40,55 +35,25 @@ simultaneously (e.g. `Retained<XBuffer>`, `Transit<Float32Array>`).
 - **THEN**: `tsc --noEmit` reports a type error for the fixture
 
 ### Requirement: Construction and Narrowing Contract
-For every branded axis (X, Y, index), `@trace-kit/core` MUST export a narrowing constructor
-(`asXBuffer`, `asYBuffer`, `asIndexBuffer`) that accepts a plain, unbranded typed array of the
-matching element type and returns the branded type, and an allocating constructor
-(`allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`) that accepts a capacity and returns
-a newly allocated branded buffer of that capacity. Both constructor kinds MUST validate their
-input at the boundary (a detached or zero-length-but-nonzero-`length` source is rejected by the
-narrowing constructor; a negative or non-integer capacity is rejected by the allocating
-constructor) before returning a branded value, and MUST NOT use `as unknown as` or any other
-double assertion to produce the brand.
+For every branded axis (`"x"`, `"y"`, `"index"`, `"z"`), `@trace-kit/core` MUST export a narrowing constructor (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`) that accepts a plain, unbranded typed array of the matching element type and returns the branded retained type (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), and an allocating constructor (`allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`) that accepts a capacity and returns a newly allocated branded buffer of that capacity. Both constructor kinds MUST validate their input at the boundary (a detached source is rejected by the narrowing constructor; a negative or non-integer capacity is rejected by the allocating constructor) before returning a branded value, and MUST NOT use `as unknown as` or any other double assertion to produce the brand. `TransferableBacking` MUST remain unchanged (`TransitXBuffer | TransitYBuffer | TransitIndexBuffer`).
 
-#### Scenario: A narrowing constructor rejects a detached buffer
-- **GIVEN**: a `Float32Array` whose backing `ArrayBuffer` has been detached (`byteLength === 0`
-  while `length > 0`)
-- **WHEN**: `asXBuffer` is called with it
-- **THEN**: it throws before returning a branded value
+#### Scenario: `asMatrixBuffer` rejects a detached `Float32Array` and `allocateMatrixBuffer` rejects invalid capacities
+- **GIVEN**: a detached `Float32Array` (`byteLength === 0` while `length > 0`) and invalid capacities `-1` and `1.5`
+- **WHEN**: `asMatrixBuffer` is called with the detached buffer and `allocateMatrixBuffer` is called with `-1` and `1.5`
+- **THEN**: every call throws `RangeError` before returning a branded value
 
-#### Scenario: An allocating constructor produces a buffer of the requested capacity
-- **GIVEN**: a capacity of `1024`
-- **WHEN**: `allocateXBuffer(1024)` runs
-- **THEN**: the returned value's `.length` is `1024` and it satisfies the `XBuffer` branded type
+#### Scenario: `allocateMatrixBuffer` produces a `MatrixBuffer` of the requested capacity
+- **GIVEN**: a capacity of `256`
+- **WHEN**: `allocateMatrixBuffer(256)` runs
+- **THEN**: the returned value's `.length` is `256` and it satisfies the `MatrixBuffer` (`Branded<Float32Array, "z", "retained">`) branded type
 
 ### Requirement: Public Export Surface
-`@trace-kit/core`'s package entry point (`src/index.ts`) MUST export, and MUST export only as
-`export type` for type-only bindings (because `isolatedModules: true` is on): the axis and
-ownership brand types (`BufferAxis`, `OwnershipClass`, `Branded`, `XBuffer`, `YBuffer`,
-`IndexBuffer`, `Retained`, `Transit`, `TransitXBuffer`, `TransitYBuffer`, `TransitIndexBuffer`,
-`TransferableBacking`) and the narrowing/allocating constructor functions for each axis
-(`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `allocateXBuffer`, `allocateYBuffer`,
-`allocateIndexBuffer`). It MUST NOT export the internal boundary validators
-(`assertUsableBuffer`, `assertCapacity`) or any bucket-boundary helper internal to
-`minMaxEnvelope`/`lttb`. Every new file added under `src/` by this change MUST gain a
-corresponding row in `packages/core/SIDE_EFFECTS_AUDIT.md`.
+`@trace-kit/core`'s package entry point (`src/index.ts`) MUST export, and MUST export only as `export type` for type-only bindings (because `isolatedModules: true` is on): the axis and ownership brand types (`BufferAxis`, `OwnershipClass`, `Branded`, `XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`, `Retained`, `Transit`, `TransitXBuffer`, `TransitYBuffer`, `TransitIndexBuffer`, `TransitMatrixBuffer`, `TransferableBacking`) and the narrowing/allocating constructor functions for each axis (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`, `allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`). It MUST NOT export the internal boundary validators (`assertUsableBuffer`, `assertCapacity`).
 
-#### Scenario: Type-only exports use export type
+#### Scenario: `MatrixBuffer`, `TransitMatrixBuffer`, `asMatrixBuffer`, and `allocateMatrixBuffer` are exported cleanly under `isolatedModules: true`
 - **GIVEN**: `packages/core/src/index.ts`
-- **WHEN**: `tsc --noEmit` runs with `isolatedModules: true`
-- **THEN**: no type-only re-export triggers an `isolatedModules` error, because each uses
-  `export type`
-
-#### Scenario: Internal boundary validators are not exported
-- **GIVEN**: `packages/core/src/index.ts`
-- **WHEN**: its exports are enumerated
-- **THEN**: `assertUsableBuffer` and `assertCapacity` do not appear among them
-
-#### Scenario: Every new src file has a SIDE_EFFECTS_AUDIT.md row
-- **GIVEN**: the set of files added under `packages/core/src/` by this change
-- **WHEN**: `packages/core/test/side-effects-audit.test.ts` runs its both-directions set-equality
-  check against `packages/core/SIDE_EFFECTS_AUDIT.md`
-- **THEN**: the test passes, meaning every new file has a corresponding audit row
+- **WHEN**: `tsc --noEmit` runs with `isolatedModules: true` and runtime exports are enumerated
+- **THEN**: `asMatrixBuffer` and `allocateMatrixBuffer` appear as runtime exports, `MatrixBuffer` and `TransitMatrixBuffer` are exported via `export type`, and `assertUsableBuffer` / `assertCapacity` remain unexported
 
 ### Requirement: No `any` in Brand Machinery
 The branding implementation (generics, unique-symbol brand fields) MUST NOT use `any` in any

@@ -50,7 +50,7 @@ describe("SIDE-EFFECTS.md audit", () => {
 
     expect(missingFromAudit).toEqual([]);
     expect(staleInAudit).toEqual([]);
-    expect(actual.size).toBe(71);
+    expect(actual.size).toBe(79);
   });
 
   it("lists each file once and declares side effect `none` for every row", () => {

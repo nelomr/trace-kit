@@ -133,7 +133,6 @@ Every function inside a hot path MUST maintain strict argument monomorphism, ver
 
 ---
 
-
 ### Requirement: The Banned-Construct Scope Extends to the Renderer's Trace-Path Module
 The banned-construct check (object/array literals, tuple returns, `for...of` over typed arrays,
 spread/rest/`arguments`, `.map`/`.filter`/`.slice`/`.subarray`, per-call closures, template
@@ -375,3 +374,28 @@ The design and this spec are therefore now in agreement, and the position this s
 following claim **C1b** and holding the gate at zero — is the design's own position. The note is
 retained as an audit record of how the discrepancy was found and settled, not as an open issue.
 No requirement or scenario in this file changes as a result.
+
+### Requirement: Hot-Path Allocation and Transcendental-in-Loop Bans Extend to Core Heatmap and WebGL2 Heatmap Frame Modules
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` blocks MUST additionally cover:
+1. **Core hot-path block** (`packages/core/src/heatmap/**/*.ts`):
+   - Forbidding inside loops (`ForStatement`, `WhileStatement`, `DoWhileStatement`) all object/array literals, template literals, `new`, per-call closures, spread elements, allocating typed-array/array methods (`.map`/`.filter`/`.slice`/`.subarray`/etc.), and transcendental `Math.*` calls (`sin`/`cos`/`exp`/`log`/`log10`/`pow`/`hypot`/etc.), as well as module-wide `for...of`, rest parameters, `arguments`, generators, and `async`/`await`.
+   - Any scalar `Math.sqrt` (e.g. final standard deviation in `computeMatrixStats`) MUST execute strictly outside loops.
+2. **Renderer per-frame hot-path block** (`packages/renderers/src/heatmap/webgl2-heatmap-frame.ts`):
+   - Enforcing the identical loop-scoped allocation bans and module-wide `for...of`/rest/`arguments`/generator/`async` bans on the per-frame WebGL2 heatmap draw hot path, reusing preallocated scratch uniforms/buffers with zero per-frame object or array allocations.
+
+#### Scenario: ESLint hot-path blocks reject banned constructs in core heatmap and renderer heatmap-frame modules while committed modules pass cleanly
+- **GIVEN**: inline fixture sources linted against `packages/core/src/heatmap/**/*.ts` and `packages/renderers/src/heatmap/webgl2-heatmap-frame.ts` containing (a) an object literal inside a `for` loop, (b) `.subarray(...)` inside a `while` loop, (c) `Math.log10(...)` inside a core `for` loop, and (d) a `for...of` statement
+- **WHEN**: ESLint evaluates each negative fixture and all committed files matching those two globs
+- **THEN**: ESLint fails on every negative fixture naming the offending construct, and reports `0` violations across all committed files under `packages/core/src/heatmap/**/*.ts` and `packages/renderers/src/heatmap/webgl2-heatmap-frame.ts`
+
+### Requirement: Zero-GC Gate Covers Matrix Hit-Testing, Cross-Section Slice Extraction, Welford Stats, and Downsampling
+Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entryTypes: ["gc"] })` gate (never `performance.memory`) — paired in the same test run with a deliberately allocating control variant that records `> 0` GC events — MUST observe exactly `0` GC events across warmed-up steady-state runs of:
+1. `hitTestMatrixPoint` (uniform and monotonic axes) and `hitTestMatrixCss` (`50_000` queries writing into a caller-owned `MatrixHitResult`).
+2. `extractMatrixRowSlice`, `extractMatrixColSlice`, `extractMatrixRowToPayload`, and `extractMatrixColToPayload` (`10_000` invocations writing into caller-owned typed arrays / `SpectrumDataPayload`).
+3. `computeMatrixStats` (`5_000` invocations over a `64×64` matrix writing into a caller-owned `MatrixStats`).
+4. `appendMatrixRow` (`10_000` row appends into a preallocated `MatrixDataPayload`) and `downsampleMatrix` (`2_000` block reductions writing into a preallocated `Float32Array`).
+
+#### Scenario: Steady-state heatmap core hot paths record zero GC events against a live allocating control
+- **GIVEN**: warmed-up steady-state runs of `hitTestMatrixPoint`, `hitTestMatrixCss`, `extractMatrixRowSlice`, `extractMatrixColSlice`, `extractMatrixRowToPayload`, `extractMatrixColToPayload`, `computeMatrixStats`, `appendMatrixRow`, and `downsampleMatrix` in `packages/core/test/heatmap/heatmap-allocation-gate.test.ts` under `--expose-gc --no-concurrent-recompilation`, paired with an allocating control constructing a fresh result object per iteration
+- **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
+- **THEN**: every real hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live

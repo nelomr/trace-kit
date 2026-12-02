@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { allocateXBuffer, asXBuffer } from "../../src/buffers/brand.js";
+import {
+  allocateMatrixBuffer,
+  allocateXBuffer,
+  asMatrixBuffer,
+  asXBuffer,
+} from "../../src/buffers/brand.js";
 
 // branded-buffers spec's "Construction and Narrowing Contract" scenarios.
 describe("construction and narrowing", () => {
@@ -19,11 +24,22 @@ describe("construction and narrowing", () => {
 
     expect(detached.byteLength).toBe(0);
     expect(detached.length).toBeGreaterThan(0);
-    expect(() => asXBuffer(detached)).toThrow();
+    expect(() => asXBuffer(detached)).toThrow(RangeError);
+    expect(() => asMatrixBuffer(detached)).toThrow(RangeError);
   });
 
   it("allocates a buffer of the requested capacity", () => {
     const buffer = allocateXBuffer(1024);
     expect(buffer.length).toBe(1024);
+  });
+
+  it("allocates a MatrixBuffer of the requested capacity and rejects invalid capacities", () => {
+    const buffer = allocateMatrixBuffer(256);
+    expect(buffer.length).toBe(256);
+    expect(buffer).toBeInstanceOf(Float32Array);
+
+    expect(() => allocateMatrixBuffer(-1)).toThrow(RangeError);
+    expect(() => allocateMatrixBuffer(1.5)).toThrow(RangeError);
+    expect(() => allocateMatrixBuffer(Number.NaN)).toThrow(RangeError);
   });
 });

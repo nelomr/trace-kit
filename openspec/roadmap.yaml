@@ -850,7 +850,33 @@ changes:
     name: spectral-heatmap-engine
     prerequisites: 
       - wafer-die-map
-    capabilities: not_yet_specified
+    capabilities:
+      - name: allocation-free-hot-path
+        deltas: [ADDED]
+      - name: branded-buffers
+        deltas: [MODIFIED]
+      - name: browser-visual-regression
+        deltas: [ADDED, MODIFIED]
+      - name: color-scale-shaders
+        deltas: [ADDED]
+      - name: float-texture-upload
+        deltas: [ADDED]
+      - name: heatmap-controller
+        deltas: [ADDED]
+      - name: heatmap-hit-testing
+        deltas: [ADDED]
+      - name: matrix-data-payload
+        deltas: [ADDED]
+      - name: package-build-pipeline
+        deltas: [ADDED, MODIFIED]
+      - name: package-exports-verification
+        deltas: [MODIFIED]
+      - name: playground-routing
+        deltas: [ADDED, MODIFIED]
+      - name: playground-spectral-heatmap-view
+        deltas: [ADDED]
+      - name: treeshaking-bundle-gate
+        deltas: [MODIFIED]
     # Intended capability surface:
     #   matrix-data-payload       ADDED — branded 2D buffer, row-major, explicit strides
     #   float-texture-upload      ADDED — float textures with an 8-bit-normalized fallback path

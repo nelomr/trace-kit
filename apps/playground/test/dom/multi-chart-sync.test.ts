@@ -190,7 +190,7 @@ function hudField(container: HTMLElement, field: string): string {
 }
 
 describe("/multi-chart-sync route registration", () => {
-  it("registers /multi-chart-sync additively via views/index.ts with zero shell/home edits and 10 total routes", async () => {
+  it("registers /multi-chart-sync additively via views/index.ts with zero shell/home edits and 11 total routes", async () => {
     await import("../../src/views/index.js");
     const paths = registeredViews()
       .map((v) => v.path)
@@ -203,6 +203,7 @@ describe("/multi-chart-sync route registration", () => {
       "/home",
       "/measurement-markers",
       "/multi-chart-sync",
+      "/spectral-heatmap",
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",

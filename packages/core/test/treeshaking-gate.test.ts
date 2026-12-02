@@ -52,8 +52,8 @@ function writeFixturePackage(
 }
 
 describe("verify-treeshaking contract and negative-fixture anti-vacuity", () => {
-  it("declares all 12 required representative slices with exact spec ceilings", () => {
-    expect(TREESHAKING_SLICES).toHaveLength(12);
+  it("declares all 13 required representative slices with exact spec ceilings", () => {
+    expect(TREESHAKING_SLICES).toHaveLength(13);
 
     const ceilings = Object.fromEntries(
       TREESHAKING_SLICES.map((slice) => [slice.id, slice.maxGzipBytes]),
@@ -71,6 +71,7 @@ describe("verify-treeshaking contract and negative-fixture anti-vacuity", () => 
       "react-snapshot-domain": 1024,
       "react-use-spectrum-engine": 40960,
       "renderers-wafer": 24576,
+      "renderers-heatmap": 24576,
     });
 
     for (const slice of TREESHAKING_SLICES) {

@@ -139,61 +139,13 @@ WebGL2 comparison MUST emit a diff artifact like any other.
 - **THEN**: a diff file exists under `__screenshots__/__diffs__/` named `webgl2-<fixture id>`
 
 ### Requirement: WebGL2 Call-Sequence Tests Live in the Node Project, Not the Visual Project
-Assertions over the sequence of GL calls (uniform values, draw-call counts, create/delete balance,
-paint order, `256×1` LUT texture setup parameters, and in-place rehydration call sequences) MUST run in the `renderers` (Node) project against recording fake GL contexts
-(`webgl2-golden-parity`, `gl-resource-rehydration`, `color-scale-lut`, `wafer-map-renderer`), and assertions over the sequence of 2D context calls (the plot clip's
-`save`/`rect`/`clip`/`restore`, clamped path coordinates, pen-lift call counts, decimator
-invocations, and Canvas2D wafer frustum culling) MUST run there against recording 2D contexts. The `visual` project MUST NOT construct or
-assert against a fake GL or a fake 2D context; its assertions are `toMatchScreenshot` comparisons,
-structural cross-engine checks, the availability smoke test, and behaviour probes that use neither
-goldens nor fakes:
+Assertions over the sequence of GL calls (including `R32F` / `RG8` `texImage2D`, partial-row `texSubImage2D`, `MAX_TEXTURE_SIZE` downsampling, `256×1` LUT setup, and in-place rehydration sequences) MUST run in the `renderers` (Node) project against recording fake GL contexts, while the `visual` project MUST NOT construct or assert against fake GL or fake 2D contexts. Its behaviour probes (zero goldens, zero `toMatchScreenshot` calls) MUST now additionally include:
+- Spectral heatmap probes (`spectral-heatmap.visual.test.ts`): pixel reads of real `HeatmapController`, `Canvas2DHeatmapRenderer`, and `WebGL2HeatmapRenderer` renders verifying `R32F` vs. Canvas2D parity, forced `RG8` (`"u8"`) parity and `NaN`/underflow/overflow sentinels, 4-tap bilinear zero NaN bleed, `texSubImage2D` partial-row streaming updates, and genuine `WEBGL_lose_context` recovery.
 
-- WebGL2 probes (`webgl2-behaviour.visual.test.ts`): pixel reads of a real render for diagonal
-  anti-aliasing, blank gaps, Infinity reaching the plot edge, non-positive log samples, blank
-  gutters, grid under the stacked GL layer, and a canvas with a prior `2d` context;
-- WebGL2 context-recovery probe (`context-recovery.visual.test.ts`): pixel reads of real
-  `SpectrumEngineController` + `WebGL2FigureRenderer` renders across real `WEBGL_lose_context`
-  loss/restore cycles comparing post-restore `ImageData` directly against pre-loss `ImageData`;
-- Wafer die map probes (`wafer-die-map.visual.test.ts`): pixel reads of real `WaferMapController`,
-  `Canvas2DWaferRenderer`, and `WebGL2WaferRenderer` renders verifying continuous & categorical
-  `256×1` `RGBA8` LUT color fidelity (proving non-mipmap sampling never produces black), `NaN` /
-  `EDGE_EXCLUDED` sentinel colors, `< 4` device px anti-moiré high-density rendering, WebGL2
-  unavailability fallback, and real `WEBGL_lose_context` lose/restore recovery;
-- Canvas2D probes: pixel reads of a real `Canvas2DRenderer` render for blank gutters with an
-  out-of-window payload, `±Infinity` reaching the plot's top and bottom bands, non-positive log
-  samples not bridged, and alternating infinities leaving no trace ink outside the plot rectangle
-  (`canvas2d-trace-rendering`);
-- paired probes rendering one test-local payload on both engines in the same page
-  (`webgl2-golden-parity`, "Paired Behaviour Probes Pin Clip, ±Infinity and Log Non-Positive
-  Parity").
-
-No probe MAY add or edit a scenario fixture, and no probe MAY call `toMatchScreenshot`, so a run
-with `--update` cannot write a golden from a probe. The "failing WebGL2 comparison writes a diff"
-scenario is verified once during implementation by a deliberately failing run, not by a permanent
-test.
-
-#### Scenario: No fake GL appears in the visual project
-- **GIVEN**: the files under `packages/renderers/test/visual/` (including `context-recovery.visual.test.ts` and `wafer-die-map.visual.test.ts`)
-- **WHEN**: they are searched for imports of `RecordingGl2Context` and `RecordingContext`
-- **THEN**: there is none
-
-#### Scenario: The fake-GL tests run in the renderers project
-- **GIVEN**: `pnpm run test`
-- **WHEN**: the WebGL2 call-sequence and GL rehydration tests execute
-- **THEN**: they are reported under the `renderers` project
-
-#### Scenario: Behaviour probes including `wafer-die-map.visual.test.ts` run in the visual project without goldens
-- **GIVEN**: the Canvas2D, paired, `context-recovery.visual.test.ts`, and `wafer-die-map.visual.test.ts` behaviour probe files under `packages/renderers/test/visual/`
+#### Scenario: Behaviour probes including `spectral-heatmap.visual.test.ts` run in the visual project without goldens or fake contexts
+- **GIVEN**: `packages/renderers/test/visual/spectral-heatmap.visual.test.ts` alongside the existing probe files under `packages/renderers/test/visual/`
 - **WHEN**: they are inspected and run with `pnpm --filter @trace-kit/renderers test:visual`
-- **THEN**: they construct real renderers/controllers on real canvases, read pixels with `getImageData` / `readPixels`,
-  contain no `toMatchScreenshot` call, import no fake context, preserve exact `12` Vitest projects, and leave the
-  `__screenshots__/` directory unchanged
-
-#### Scenario: Probe payloads are test-local
-- **GIVEN**: `SCENARIO_FIXTURES`, `PARITY_SCENARIO_FIXTURES` and `SVG_EXTENDED_SCENARIO_FIXTURES`
-  before and after this change
-- **WHEN**: their fixture ids are compared
-- **THEN**: they are identical, and no probe payload is exported from `@trace-kit/renderers/fixtures`
+- **THEN**: `spectral-heatmap.visual.test.ts` constructs real heatmap renderers/controllers on real canvases, reads pixels via `getImageData` / `readPixels`, contains zero `toMatchScreenshot` calls and zero fake-context imports, preserves exact `12` Vitest projects, and leaves `__screenshots__/` unchanged
 
 ### Requirement: Cross-Platform Chromium `WEBGL_lose_context` Visual Recovery Probe
 `packages/renderers/test/visual/context-recovery.visual.test.ts` MUST run in the `visual` Chromium Playwright project on **both macOS and Linux CI** against real `SpectrumEngineController` and real `WebGL2FigureRenderer` instances (with zero injected renderer fakes, zero fake GL contexts, zero `toMatchScreenshot` calls, and zero modifications to `__screenshots__/` or `@trace-kit/renderers/fixtures`).
@@ -261,3 +213,16 @@ The probe MUST drive genuine browser context loss and restoration via `plotCanva
 - **GIVEN**: a real `WaferMapController` (`mode: "webgl2"`) in Chromium Playwright capturing `preLoss` `ImageData` on its `plot` canvas, plus a second controller mounted on a container whose `getContext("webgl2")` returns `null`
 - **WHEN**: `ext.loseContext()` -> await `onContextLost` -> `ext.restoreContext()` -> await `onContextRestored` runs on the first controller, and the second controller renders
 - **THEN**: the first controller preserves the exact `plot` `<canvas>` element identity, reports `restoreCount === 1`, and renders `postRestore` `ImageData` with `0` mismatched pixels vs `preLoss`; the second controller reports `activeKind === "canvas2d"`, `webgl2Fallback === true`, and paints non-background colored die pixels
+
+### Requirement: Cross-Platform Chromium Spectral Heatmap `R32F`/`RG8` Parity, NaN-Safe Bilinear, `texSubImage2D` Streaming, and `WEBGL_lose_context` Recovery Probe
+`packages/renderers/test/visual/spectral-heatmap.visual.test.ts` MUST run inside the existing `visual` Chromium Playwright project on both macOS and Linux CI against real `HeatmapController`, `Canvas2DHeatmapRenderer`, and `WebGL2HeatmapRenderer` instances (zero fake contexts, zero `toMatchScreenshot` calls, zero PNG goldens, zero modifications to `__screenshots__/` or `@trace-kit/renderers/fixtures`), and MUST verify via live pixel readback:
+1. **`R32F` vs. Canvas2D Pixel Parity**: Rendering a known multi-cell `"viridis"` gradient matrix on both `Canvas2DHeatmapRenderer` and `WebGL2HeatmapRenderer` (`texturePrecision: "f32"`) MUST produce interior cell-center RGB pixels matching both expected CPU LUT values and each other within `±4` RGB channel units.
+2. **Forced `RG8` (`"u8"`) Parity & Sentinel Fidelity**: Rendering a test-local matrix containing valid, `NaN`, underflow, and overflow cells (`overflowMode: "clip"`) with `texturePrecision: "u8"` MUST report `activeTexturePrecision === "rg8"` and paint distinct expected LUT / `NaN` / underflow / overflow sentinel RGB colors within `±4` channel units.
+3. **4-Tap Bilinear Zero NaN Bleed**: Rendering a matrix with adjacent valid high-value cells and a `NaN` cell using `interpolation: "bilinear"` MUST preserve valid neighbor luminance on the valid side without bleeding the `NaN` sentinel color across the valid boundary, while painting the `NaN` cell center with the `NaN` sentinel color.
+4. **`texSubImage2D` Partial-Row Streaming Update**: Appending a distinct-value row via `appendMatrixRow` and re-rendering MUST update the rendered pixels in that newly appended row on the real WebGL2 `plot` canvas while leaving unmodified rows intact.
+5. **Genuine `WEBGL_lose_context` Recovery**: Calling `ext.loseContext()` and `ext.restoreContext()` on the real WebGL2 `plot` canvas MUST preserve the exact `plot` `<canvas>` DOM node identity, transition `contextLost` `false -> true -> false`, fire `onContextLost` and `onContextRestored` (`restoreCount: 1`), and render post-restore `ImageData` pixel-identical (`0` mismatched pixels) to pre-loss `ImageData` captured in the same Chromium session.
+
+#### Scenario: Real Chromium `R32F`, forced `RG8`, 4-tap bilinear, `texSubImage2D` streaming, and `WEBGL_lose_context` probes all pass via live pixel readback
+- **GIVEN**: real `Canvas2DHeatmapRenderer`, `WebGL2HeatmapRenderer`, and `HeatmapController` instances mounted in Chromium Playwright
+- **WHEN**: all five pixel probes in `packages/renderers/test/visual/spectral-heatmap.visual.test.ts` execute
+- **THEN**: `R32F` and `RG8` cell centers match expected LUT/sentinel RGB within `±4` units, bilinear interpolation exhibits zero NaN bleed across valid neighbors, `appendMatrixRow` visibly updates only the streamed row, and `WEBGL_lose_context` restores pixel-identical (`0` mismatched pixels) output in place on the exact same `plot` canvas element

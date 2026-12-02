@@ -1,7 +1,7 @@
 /**
  * Branded typed-buffer vocabulary.
  *
- * Two orthogonal `unique symbol` brand axes — data axis (`x` / `y` / `index`) and ownership
+ * Two orthogonal `unique symbol` brand axes — data axis (`x` / `y` / `index` / `z`) and ownership
  * class (`retained` / `transit`) — implemented as intersection types over the underlying
  * `Float32Array` / `Int32Array`. `declare const … : unique symbol` is type-only: `tsc` emits
  * nothing for it, so a branded value is runtime-identical to a plain typed array (same
@@ -11,7 +11,7 @@
 declare const AxisTag: unique symbol;
 declare const OwnershipTag: unique symbol;
 
-export type BufferAxis = "x" | "y" | "index";
+export type BufferAxis = "x" | "y" | "index" | "z";
 export type OwnershipClass = "retained" | "transit";
 
 export type Branded<
@@ -33,10 +33,12 @@ export type Transit<TView extends ArrayBufferView> = TView & {
 export type XBuffer = Branded<Float32Array, "x", "retained">;
 export type YBuffer = Branded<Float32Array, "y", "retained">;
 export type IndexBuffer = Branded<Int32Array, "index", "retained">;
+export type MatrixBuffer = Branded<Float32Array, "z", "retained">;
 
 export type TransitXBuffer = Branded<Float32Array, "x", "transit">;
 export type TransitYBuffer = Branded<Float32Array, "y", "transit">;
 export type TransitIndexBuffer = Branded<Int32Array, "index", "transit">;
+export type TransitMatrixBuffer = Branded<Float32Array, "z", "transit">;
 
 /** The only type change 3's transfer-list builder accepts. Declared here, used there. */
 export type TransferableBacking =
@@ -82,6 +84,11 @@ export function asIndexBuffer(source: Int32Array): IndexBuffer {
   return source as IndexBuffer;
 }
 
+export function asMatrixBuffer(source: Float32Array): MatrixBuffer {
+  assertUsableBuffer(source);
+  return source as MatrixBuffer;
+}
+
 export function allocateXBuffer(capacity: number): XBuffer {
   assertCapacity(capacity);
   return new Float32Array(capacity) as XBuffer;
@@ -95,4 +102,9 @@ export function allocateYBuffer(capacity: number): YBuffer {
 export function allocateIndexBuffer(capacity: number): IndexBuffer {
   assertCapacity(capacity);
   return new Int32Array(capacity) as IndexBuffer;
+}
+
+export function allocateMatrixBuffer(capacity: number): MatrixBuffer {
+  assertCapacity(capacity);
+  return new Float32Array(capacity) as MatrixBuffer;
 }

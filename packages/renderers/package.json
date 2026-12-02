@@ -99,6 +99,16 @@
         "types": "./dist/wafer/index.d.cts",
         "default": "./dist/wafer/index.cjs"
       }
+    },
+    "./heatmap": {
+      "import": {
+        "types": "./dist/heatmap/index.d.ts",
+        "default": "./dist/heatmap/index.js"
+      },
+      "require": {
+        "types": "./dist/heatmap/index.d.cts",
+        "default": "./dist/heatmap/index.cjs"
+      }
     }
   },
   "files": [
