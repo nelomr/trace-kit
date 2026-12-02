@@ -5,6 +5,92 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0](https://github.com/nelomr/trace-kit/releases/tag/v1.0.0) (2026-12-02)
+
+### ⚡ Core Engine (`@trace-kit/core` @ 1.0.0)
+
+**Major Changes**
+
+- [`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d) Thanks [@nelomr](https://github.com/nelomr)! - Release **TraceKit v1.0.0** — first stable release covering the complete Steps 1–14 scientific signal visualization, optical metrology, and semiconductor wafer-mapping platform:
+
+  - **`@trace-kit/core`**: Zero-DOM ES2022 mathematical engine with branded SoA buffers, 0-GC LTTB & Min-Max decimation, zero-copy Web Worker / `SharedArrayBuffer` / `worker_threads` transport, multi-axis linear/log10 viewport projection, lossless CSV & NumPy `.npy` export, WCAG tabular projection, pre-decimation binary64 sub-sample interpolation, marker anchoring, log/dB-aware delta cursors, $O(N)$ streaming prominence peak/valley detection, optical FWHM / Q-factor / finesse / FSR extraction, scientific `ColorScale*` LUTs, and SEMI wafer geometry, $O(1)$ hit-testing, and 0-GC spatial yield analytics.
+  - **`@trace-kit/renderers`**: Seven isolated, side-effect-free subpaths (`.`, `/webgl2`, `/controller`, `/wafer`, `/svg`, `/font`, `/fixtures`) delivering Canvas2D & dual-VBO WebGL2 spectrum rendering, hysteresis-stabilized engine switching with `WEBGL_lose_context` recovery, decoupled viewport interaction, multi-chart `CrosshairSyncBus`, compositor-layer range selection & analytical measurement marker overlays, shared `256x1 RGBA8` WebGL2 LUT shaders, and single-draw-call instanced WebGL2 + Canvas2D wafer die mapping.
+  - **`@trace-kit/vue` & `@trace-kit/react`**: Zero-proxy Vue 3 and unmanaged-canvas React 18/19 adapters with 0 framework re-renders during 60 Hz Path A streaming, Dual Echo Guard controlled domain sync, pure Node SSR isomorphism, and built-in WCAG 2.1 AA / EN 301 549 accessibility.
+
+### ⚛️ React Components (`@trace-kit/react` @ 1.0.0)
+
+**Major Changes**
+
+- [`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d) Thanks [@nelomr](https://github.com/nelomr)! - Release **TraceKit v1.0.0** — first stable release covering the complete Steps 1–14 scientific signal visualization, optical metrology, and semiconductor wafer-mapping platform:
+
+  - **`@trace-kit/core`**: Zero-DOM ES2022 mathematical engine with branded SoA buffers, 0-GC LTTB & Min-Max decimation, zero-copy Web Worker / `SharedArrayBuffer` / `worker_threads` transport, multi-axis linear/log10 viewport projection, lossless CSV & NumPy `.npy` export, WCAG tabular projection, pre-decimation binary64 sub-sample interpolation, marker anchoring, log/dB-aware delta cursors, $O(N)$ streaming prominence peak/valley detection, optical FWHM / Q-factor / finesse / FSR extraction, scientific `ColorScale*` LUTs, and SEMI wafer geometry, $O(1)$ hit-testing, and 0-GC spatial yield analytics.
+  - **`@trace-kit/renderers`**: Seven isolated, side-effect-free subpaths (`.`, `/webgl2`, `/controller`, `/wafer`, `/svg`, `/font`, `/fixtures`) delivering Canvas2D & dual-VBO WebGL2 spectrum rendering, hysteresis-stabilized engine switching with `WEBGL_lose_context` recovery, decoupled viewport interaction, multi-chart `CrosshairSyncBus`, compositor-layer range selection & analytical measurement marker overlays, shared `256x1 RGBA8` WebGL2 LUT shaders, and single-draw-call instanced WebGL2 + Canvas2D wafer die mapping.
+  - **`@trace-kit/vue` & `@trace-kit/react`**: Zero-proxy Vue 3 and unmanaged-canvas React 18/19 adapters with 0 framework re-renders during 60 Hz Path A streaming, Dual Echo Guard controlled domain sync, pure Node SSR isomorphism, and built-in WCAG 2.1 AA / EN 301 549 accessibility.
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+  - @trace-kit/renderers@1.0.0
+
+### 🎨 Renderers (`@trace-kit/renderers` @ 1.0.0)
+
+**Major Changes**
+
+- [`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d) Thanks [@nelomr](https://github.com/nelomr)! - Release **TraceKit v1.0.0** — first stable release covering the complete Steps 1–14 scientific signal visualization, optical metrology, and semiconductor wafer-mapping platform:
+
+  - **`@trace-kit/core`**: Zero-DOM ES2022 mathematical engine with branded SoA buffers, 0-GC LTTB & Min-Max decimation, zero-copy Web Worker / `SharedArrayBuffer` / `worker_threads` transport, multi-axis linear/log10 viewport projection, lossless CSV & NumPy `.npy` export, WCAG tabular projection, pre-decimation binary64 sub-sample interpolation, marker anchoring, log/dB-aware delta cursors, $O(N)$ streaming prominence peak/valley detection, optical FWHM / Q-factor / finesse / FSR extraction, scientific `ColorScale*` LUTs, and SEMI wafer geometry, $O(1)$ hit-testing, and 0-GC spatial yield analytics.
+  - **`@trace-kit/renderers`**: Seven isolated, side-effect-free subpaths (`.`, `/webgl2`, `/controller`, `/wafer`, `/svg`, `/font`, `/fixtures`) delivering Canvas2D & dual-VBO WebGL2 spectrum rendering, hysteresis-stabilized engine switching with `WEBGL_lose_context` recovery, decoupled viewport interaction, multi-chart `CrosshairSyncBus`, compositor-layer range selection & analytical measurement marker overlays, shared `256x1 RGBA8` WebGL2 LUT shaders, and single-draw-call instanced WebGL2 + Canvas2D wafer die mapping.
+  - **`@trace-kit/vue` & `@trace-kit/react`**: Zero-proxy Vue 3 and unmanaged-canvas React 18/19 adapters with 0 framework re-renders during 60 Hz Path A streaming, Dual Echo Guard controlled domain sync, pure Node SSR isomorphism, and built-in WCAG 2.1 AA / EN 301 549 accessibility.
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+
+### 🖖 Vue Components (`@trace-kit/vue` @ 1.0.0)
+
+**Major Changes**
+
+- [`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d) Thanks [@nelomr](https://github.com/nelomr)! - Release **TraceKit v1.0.0** — first stable release covering the complete Steps 1–14 scientific signal visualization, optical metrology, and semiconductor wafer-mapping platform:
+
+  - **`@trace-kit/core`**: Zero-DOM ES2022 mathematical engine with branded SoA buffers, 0-GC LTTB & Min-Max decimation, zero-copy Web Worker / `SharedArrayBuffer` / `worker_threads` transport, multi-axis linear/log10 viewport projection, lossless CSV & NumPy `.npy` export, WCAG tabular projection, pre-decimation binary64 sub-sample interpolation, marker anchoring, log/dB-aware delta cursors, $O(N)$ streaming prominence peak/valley detection, optical FWHM / Q-factor / finesse / FSR extraction, scientific `ColorScale*` LUTs, and SEMI wafer geometry, $O(1)$ hit-testing, and 0-GC spatial yield analytics.
+  - **`@trace-kit/renderers`**: Seven isolated, side-effect-free subpaths (`.`, `/webgl2`, `/controller`, `/wafer`, `/svg`, `/font`, `/fixtures`) delivering Canvas2D & dual-VBO WebGL2 spectrum rendering, hysteresis-stabilized engine switching with `WEBGL_lose_context` recovery, decoupled viewport interaction, multi-chart `CrosshairSyncBus`, compositor-layer range selection & analytical measurement marker overlays, shared `256x1 RGBA8` WebGL2 LUT shaders, and single-draw-call instanced WebGL2 + Canvas2D wafer die mapping.
+  - **`@trace-kit/vue` & `@trace-kit/react`**: Zero-proxy Vue 3 and unmanaged-canvas React 18/19 adapters with 0 framework re-renders during 60 Hz Path A streaming, Dual Echo Guard controlled domain sync, pure Node SSR isomorphism, and built-in WCAG 2.1 AA / EN 301 549 accessibility.
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+  - @trace-kit/renderers@1.0.0
+
+### 📦 Playground (`@trace-kit/playground` @ 0.0.17)
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+  - @trace-kit/renderers@1.0.0
+
+### 📦 React Sandbox (`@trace-kit/react-sandbox` @ 0.0.6)
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+  - @trace-kit/renderers@1.0.0
+  - @trace-kit/react@1.0.0
+
+### 📦 Vue Sandbox (`@trace-kit/vue-sandbox` @ 0.0.6)
+
+**Patch Changes**
+
+- Updated dependencies [[`88ddc4b`](https://github.com/nelomr/trace-kit/commit/88ddc4b6b1210189678cfbf7e33b124b005a351d)]:
+  - @trace-kit/core@1.0.0
+  - @trace-kit/renderers@1.0.0
+  - @trace-kit/vue@1.0.0
+
+
 ## [0.0.17](https://github.com/nelomr/trace-kit/releases/tag/v0.0.17) (2026-12-02)
 
 ### ⚡ Core Engine (`@trace-kit/core` @ 0.0.17)
