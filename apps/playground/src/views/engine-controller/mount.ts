@@ -255,9 +255,14 @@ export async function mountEngineController(
   sampleSlider.setAttribute("aria-label", "Sample count");
   sliderLabel.appendChild(sampleSlider);
 
+  const selectStyle =
+    "padding:0.3rem 0.5rem;border:1px solid var(--tk-color-border,#1c2530);border-radius:4px;" +
+    "background:var(--tk-color-surface-raised,#161e27);color:var(--tk-color-text,#e6edf5);font-size:12px";
+
   const modeSelect = document.createElement("select");
   modeSelect.setAttribute("data-action", "mode-select");
   modeSelect.setAttribute("aria-label", "Engine selection mode");
+  modeSelect.style.cssText = selectStyle;
   for (const [value, label] of [
     ["auto", "Mode: Auto"],
     ["canvas2d", "Mode: Canvas2D"],
@@ -272,6 +277,7 @@ export async function mountEngineController(
   const decimationSelect = document.createElement("select");
   decimationSelect.setAttribute("data-action", "decimation-select");
   decimationSelect.setAttribute("aria-label", "Decimation");
+  decimationSelect.style.cssText = selectStyle;
   for (const [value, label] of [
     ["default", "Decimation: Default"],
     ["lttb", "Decimation: LTTB"],

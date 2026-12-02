@@ -28,6 +28,48 @@ body {
   padding: var(--tk-space-6);
 }
 
+/* Non-overlapping workspace layout: active view occupies the primary column while the
+   shared tweakpane options panel docks cleanly beside it (or stacks below on narrow
+   viewports) and can be hidden completely without floating over any interactive controls. */
+#tk-workspace {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-space-4);
+  width: 100%;
+}
+
+#tk-view-host {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#tk-panel-dock {
+  flex: 0 0 280px;
+  width: 280px;
+  max-width: 100%;
+  padding-top: var(--tk-space-3);
+}
+
+#tk-panel-dock[hidden] {
+  display: none;
+}
+
+#tk-panel-host {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  #tk-workspace {
+    flex-direction: column;
+  }
+
+  #tk-panel-dock {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-top: 0;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -41,7 +83,8 @@ a {
 
 /* The router's un-styled `<p>Not found.</p>` fallback (`shell/router.ts`) — it has no class
    hook of its own, so this is the one bare-element rule in the sheet. */
-#app > p {
+#app > p,
+#tk-view-host > p {
   color: var(--tk-color-text-muted);
   font-size: var(--tk-font-size-lg);
   margin: var(--tk-space-8) 0;

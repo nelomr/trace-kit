@@ -35,6 +35,7 @@ import { exportToSvg } from "@trace-kit/renderers/svg";
 import {
   TraceSpectrumViewer,
   snapshotDomain,
+  type SpectrumEnginePlatformOptions,
   type SpectrumEngineReadyEvent,
   type TraceSpectrumViewerSlotProps,
 } from "@trace-kit/vue";
@@ -48,6 +49,7 @@ import {
   onMounted,
   shallowRef,
   watch,
+  type PropType,
   type VNode,
 } from "vue";
 import {
@@ -249,10 +251,26 @@ function attachToolbarRovingFallback(root: HTMLElement): () => void {
   };
 }
 
+const NARROW_VIEWPORT_QUERY = "(max-width: 960px)";
+
+function detectNarrowViewport(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia(NARROW_VIEWPORT_QUERY).matches;
+}
+
 export const App = defineComponent({
   name: "TraceKitOsaSandbox",
-  setup() {
+  props: {
+    platform: {
+      type: Object as PropType<SpectrumEnginePlatformOptions | undefined>,
+      default: undefined,
+    },
+  },
+  setup(props) {
     const shellRef = shallowRef<HTMLElement | null>(null);
+    const controlsToggleRef = shallowRef<HTMLButtonElement | null>(null);
     const theme = createThemeController();
     const signalPool = createSignalPool();
 
@@ -263,7 +281,8 @@ export const App = defineComponent({
     const engineMode = shallowRef<EngineSelectionMode>("auto");
     const decimationChoice = shallowRef<DecimationChoice>("native");
     const dragMode = shallowRef<InteractionDragMode>("pan");
-    const drawerOpen = shallowRef<boolean>(false);
+    const narrowViewport = shallowRef<boolean>(detectNarrowViewport());
+    const drawerOpen = shallowRef<boolean>(!narrowViewport.value);
     const liveStreaming = shallowRef<boolean>(true);
     const fontReady = shallowRef<boolean>(false);
 
@@ -313,6 +332,7 @@ export const App = defineComponent({
     let fpsFrameAcc = 0;
     let frameCostAccMs = 0;
     let stopRovingFallback: (() => void) | null = null;
+    let stopViewportSync: (() => void) | null = null;
 
     const currentScenario = computed(() => SCENARIOS[scenarioId.value]);
     const currentHomeDomain = computed(() =>
@@ -472,14 +492,22 @@ export const App = defineComponent({
       }
 
       workerBacking.value = detectWorkerBacking();
-      workerPort = createWorkerDecimationPort({
-        workerFactory: () =>
-          new Worker(new URL("./decimation.worker.ts", import.meta.url), {
-            type: "module",
-          }),
-        poolPairs: 2,
-        transitCapacitySamples: MAX_SAMPLES,
-      });
+      try {
+        workerPort = createWorkerDecimationPort({
+          workerFactory: () =>
+            new Worker(new URL("./decimation.worker.ts", import.meta.url), {
+              type: "module",
+            }),
+          poolPairs: 2,
+          transitCapacitySamples: MAX_SAMPLES,
+        });
+      } catch {
+        workerEnabled.value = false;
+        workerPort = null;
+        workerHealthLabel.value = "Unavailable";
+        announce("Web Worker decimation pipeline unavailable in this environment");
+        return;
+      }
       workerHealthLabel.value = "Ready";
       runWorkerDecimationPass();
       announce(`Web Worker decimation pipeline enabled (${workerBacking.value})`);
@@ -487,6 +515,16 @@ export const App = defineComponent({
 
     function announce(message: string): void {
       statusAnnouncement.value = message;
+    }
+
+    function setControlsRackOpen(open: boolean): void {
+      if (drawerOpen.value === open) return;
+      drawerOpen.value = open;
+      announce(open ? "Controls rack opened" : "Controls rack hidden");
+    }
+
+    function toggleControlsRack(): void {
+      setControlsRackOpen(!drawerOpen.value);
     }
 
     function stopLiveLoop(): void {
@@ -894,6 +932,35 @@ export const App = defineComponent({
       if (shellRef.value !== null) {
         stopRovingFallback = attachToolbarRovingFallback(shellRef.value);
       }
+
+      const narrowQuery =
+        typeof window.matchMedia === "function"
+          ? window.matchMedia(NARROW_VIEWPORT_QUERY)
+          : null;
+      const onNarrowChange = (event: MediaQueryListEvent): void => {
+        narrowViewport.value = event.matches;
+        drawerOpen.value = !event.matches;
+      };
+      if (narrowQuery !== null) {
+        narrowQuery.addEventListener("change", onNarrowChange);
+      }
+
+      const onWindowKeyDown = (event: KeyboardEvent): void => {
+        if (event.key === "Escape" && drawerOpen.value && narrowViewport.value) {
+          event.preventDefault();
+          setControlsRackOpen(false);
+          controlsToggleRef.value?.focus();
+        }
+      };
+      window.addEventListener("keydown", onWindowKeyDown);
+
+      stopViewportSync = () => {
+        if (narrowQuery !== null) {
+          narrowQuery.removeEventListener("change", onNarrowChange);
+        }
+        window.removeEventListener("keydown", onWindowKeyDown);
+      };
+
       void ensureDefaultFont()
         .then((loaded) => {
           fontReady.value = loaded;
@@ -913,6 +980,10 @@ export const App = defineComponent({
       if (stopRovingFallback !== null) {
         stopRovingFallback();
         stopRovingFallback = null;
+      }
+      if (stopViewportSync !== null) {
+        stopViewportSync();
+        stopViewportSync = null;
       }
       theme.dispose();
     });
@@ -1119,15 +1190,14 @@ export const App = defineComponent({
             h(
               "button",
               {
+                ref: controlsToggleRef,
                 type: "button",
                 class: "tk-btn osa-drawer-toggle",
                 "aria-expanded": String(drawerOpen.value),
                 "aria-controls": "osa-inspector-rack",
-                onClick: () => {
-                  drawerOpen.value = !drawerOpen.value;
-                },
+                onClick: toggleControlsRack,
               },
-              drawerOpen.value ? "Close Rack" : "Controls",
+              drawerOpen.value ? "Hide Controls" : "Controls",
             ),
           ]),
         ]),
@@ -1156,6 +1226,7 @@ export const App = defineComponent({
                           figureStyle: currentFigureStyle.value,
                           axes: SANDBOX_AXES_LAYOUT,
                           yAxes: currentYAxes.value,
+                          ...(props.platform !== undefined ? { platform: props.platform } : {}),
                           onReady: handleViewerReady,
                           "onUpdate:domain": (nextDomain: ViewportDomain) => {
                             domainRef.value = nextDomain;
@@ -1200,6 +1271,7 @@ export const App = defineComponent({
                           figureStyle: currentFigureStyle.value,
                           axes: SANDBOX_AXES_LAYOUT,
                           yAxes: currentYAxes.value,
+                          ...(props.platform !== undefined ? { platform: props.platform } : {}),
                           onReady: (ev: SpectrumEngineReadyEvent) => {
                             secondaryController.value = ev.controller;
                           },
@@ -1242,6 +1314,7 @@ export const App = defineComponent({
                       figureStyle: currentFigureStyle.value,
                       axes: SANDBOX_AXES_LAYOUT,
                       yAxes: currentYAxes.value,
+                      ...(props.platform !== undefined ? { platform: props.platform } : {}),
                       onReady: handleViewerReady,
                       "onUpdate:domain": (nextDomain: ViewportDomain) => {
                         domainRef.value = nextDomain;
@@ -1281,6 +1354,16 @@ export const App = defineComponent({
             ]),
           ]),
 
+          // Narrow-viewport scrim backdrop (inert/hidden on desktop)
+          h("div", {
+            class: "osa-drawer-backdrop",
+            "data-open": String(drawerOpen.value),
+            "aria-hidden": "true",
+            onClick: () => {
+              setControlsRackOpen(false);
+            },
+          }),
+
           // Right Precision Instrument Rack (312px)
           h(
             "aside",
@@ -1289,6 +1372,8 @@ export const App = defineComponent({
               class: "osa-rack",
               "aria-label": "Instrument controls and diagnostics",
               "data-open": String(drawerOpen.value),
+              "aria-hidden": drawerOpen.value ? undefined : "true",
+              inert: !drawerOpen.value || undefined,
             },
             [
               h("div", { class: "rack-scroll" }, [
@@ -1458,6 +1543,7 @@ export const App = defineComponent({
                           key: preset,
                           type: "button",
                           class: "tk-btn",
+                          "aria-pressed": String(sampleCount.value === preset),
                           onClick: () => {
                             updateSampleCount(preset);
                             announce(`Sample count set to ${preset.toLocaleString("en-US")}`);

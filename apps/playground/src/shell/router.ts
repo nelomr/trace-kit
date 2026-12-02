@@ -5,6 +5,8 @@ import { resolveView } from "./registry.js";
 export interface RouterOptions {
   readonly container: HTMLElement;
   readonly panel: Pane;
+  /** Optional hook invoked after each navigation with whether the mounted view added panel controls. */
+  readonly onPanelChange?: (hasControls: boolean) => void;
 }
 
 export interface Router {
@@ -24,7 +26,7 @@ export interface Router {
  * with no server-side routes to match.
  */
 export function createRouter(options: RouterOptions): Router {
-  const { container, panel } = options;
+  const { container, panel, onPanelChange } = options;
   let activeController: AbortController | undefined;
   let activeTeardown: ViewTeardown | undefined;
   let panelChildCountBeforeMount = panel.children.length;
@@ -57,6 +59,7 @@ export function createRouter(options: RouterOptions): Router {
       const notFound = document.createElement("p");
       notFound.textContent = "Not found.";
       container.appendChild(notFound);
+      onPanelChange?.(panel.children.length > 0);
       return;
     }
 
@@ -68,6 +71,7 @@ export function createRouter(options: RouterOptions): Router {
       panel,
       signal: controller.signal,
     });
+    onPanelChange?.(panel.children.length > 0);
   }
 
   function currentPathFromHash(): RoutePath | undefined {

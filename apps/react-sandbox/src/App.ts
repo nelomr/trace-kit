@@ -151,6 +151,16 @@ function formatPresetChip(count: number): string {
   return `${Math.round(count / 1_000)}k`;
 }
 
+const NARROW_VIEWPORT_QUERY = "(max-width: 1023px)";
+
+function detectNarrowViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof window.matchMedia === "function") {
+    return window.matchMedia(NARROW_VIEWPORT_QUERY).matches;
+  }
+  return window.innerWidth < 1024;
+}
+
 function detectWorkerBacking(): "Shared" | "Transfer" {
   const caps = detectTransportCapabilities();
   if (caps.sharedMemory && caps.crossOriginIsolated && typeof Atomics !== "undefined") {
@@ -337,7 +347,8 @@ export function App(props: AppProps): ReactNode {
   const [engineMode, setEngineMode] = useState<EngineSelectionMode>("auto");
   const [decimationChoice, setDecimationChoice] = useState<DecimationChoice>("native");
   const [dragMode, setDragMode] = useState<InteractionDragMode>("pan");
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
+  const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(detectNarrowViewport);
+  const [rackOpen, setRackOpen] = useState<boolean>(() => !detectNarrowViewport());
   const [liveStreaming, setLiveStreaming] = useState<boolean>(true);
   const [fontReady, setFontReady] = useState<boolean>(false);
 
@@ -889,12 +900,23 @@ export function App(props: AppProps): ReactNode {
     [announce, themeController],
   );
 
+  const toggleRackOpen = useCallback((): void => {
+    setRackOpen((prev) => {
+      const next = !prev;
+      announce(next ? "Instrument controls shown" : "Instrument controls hidden");
+      return next;
+    });
+  }, [announce]);
+
   const handleFocusChart = useCallback((): void => {
+    if (isNarrowViewport) {
+      setRackOpen(false);
+    }
     const host = viewerHostRef.current;
     if (host === null) return;
     const viewer = host.querySelector<HTMLElement>("[data-trace-kit-viewer]");
     viewer?.focus();
-  }, []);
+  }, [isNarrowViewport]);
 
   const handlePrimaryDomainChange = useCallback(
     (nextDomain: ViewportDomain, reason: ViewportMutationReason): void => {
@@ -1020,6 +1042,38 @@ export function App(props: AppProps): ReactNode {
       secondaryControllerRef.current = null;
     }
   }, [splitCompare]);
+
+  // Synchronize responsive drawer state when crossing the 1024px breakpoint
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia(NARROW_VIEWPORT_QUERY);
+    const onChange = (event: MediaQueryListEvent): void => {
+      setIsNarrowViewport(event.matches);
+      setRackOpen(!event.matches);
+    };
+    if (typeof mql.addEventListener === "function") {
+      mql.addEventListener("change", onChange);
+      return () => {
+        mql.removeEventListener("change", onChange);
+      };
+    }
+    return undefined;
+  }, []);
+
+  // Close narrow overlay drawer on Escape
+  useEffect(() => {
+    if (!isNarrowViewport || !rackOpen) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") {
+        setRackOpen(false);
+        announce("Instrument controls drawer closed");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [announce, isNarrowViewport, rackOpen]);
 
   // Mount roving tabindex fallback + embedded font preload + cleanup
   useEffect(() => {
@@ -1294,13 +1348,12 @@ export function App(props: AppProps): ReactNode {
           {
             type: "button",
             className: "tk-btn osa-drawer-toggle",
-            "aria-expanded": drawerOpen,
+            "data-controls-toggle": "",
+            "aria-expanded": rackOpen,
             "aria-controls": "osa-inspector-rack",
-            onClick: () => {
-              setDrawerOpen((prev) => !prev);
-            },
+            onClick: toggleRackOpen,
           },
-          drawerOpen ? "Close Rack" : "Controls",
+          rackOpen ? "Hide Controls" : "Controls",
         ),
       ),
     ),
@@ -1423,6 +1476,19 @@ export function App(props: AppProps): ReactNode {
         ),
       ),
 
+      // Narrow-viewport drawer dismissal backdrop (hidden on desktop)
+      createElement("button", {
+        type: "button",
+        className: "osa-drawer-backdrop",
+        "data-open": String(isNarrowViewport && rackOpen),
+        "aria-label": "Close instrument controls",
+        tabIndex: -1,
+        onClick: () => {
+          setRackOpen(false);
+          announce("Instrument controls drawer closed");
+        },
+      }),
+
       // Right Precision Instrument Rack
       createElement(
         "aside",
@@ -1430,7 +1496,8 @@ export function App(props: AppProps): ReactNode {
           id: "osa-inspector-rack",
           className: "osa-rack",
           "aria-label": "Instrument controls and accessibility inspector",
-          "data-open": String(drawerOpen),
+          "aria-hidden": !rackOpen,
+          "data-open": String(rackOpen),
         },
         createElement(
           "div",
@@ -1630,7 +1697,11 @@ export function App(props: AppProps): ReactNode {
             createElement(
               "div",
               { className: "tk-control-row" },
-              createElement("span", { className: "tk-control-label" }, "Engine Mode"),
+              createElement(
+                "span",
+                { className: "tk-control-label" },
+                splitCompare ? "Engine Mode (Pinned in Split)" : "Engine Mode",
+              ),
               createElement(
                 "div",
                 {
@@ -1654,7 +1725,11 @@ export function App(props: AppProps): ReactNode {
                       "aria-pressed": engineMode === modeVal,
                       onClick: () => {
                         setEngineMode(modeVal);
-                        announce(`Engine mode set to ${label}`);
+                        announce(
+                          splitCompare
+                            ? `Engine mode set to ${label} (applies in Single view)`
+                            : `Engine mode set to ${label}`,
+                        );
                       },
                     },
                     label,
@@ -1665,7 +1740,11 @@ export function App(props: AppProps): ReactNode {
             createElement(
               "div",
               { className: "tk-control-row" },
-              createElement("span", { className: "tk-control-label" }, "Decimation Kernel"),
+              createElement(
+                "span",
+                { className: "tk-control-label" },
+                splitCompare ? "Decimation Kernel (Pinned in Split)" : "Decimation Kernel",
+              ),
               createElement(
                 "div",
                 {
@@ -1689,7 +1768,11 @@ export function App(props: AppProps): ReactNode {
                       "aria-pressed": decimationChoice === choice,
                       onClick: () => {
                         setDecimationChoice(choice);
-                        announce(`Decimation kernel set to ${label}`);
+                        announce(
+                          splitCompare
+                            ? `Decimation kernel set to ${label} (applies in Single view)`
+                            : `Decimation kernel set to ${label}`,
+                        );
                       },
                     },
                     label,

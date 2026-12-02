@@ -79,8 +79,13 @@ export async function mountEngineParity(host: ViewHost, factories: EngineFactori
 
   const controls = document.createElement("div");
   controls.style.cssText = "display:flex;flex-wrap:wrap;gap:1rem;align-items:center";
+  const controlStyle =
+    "padding:0.3rem 0.5rem;border:1px solid var(--tk-color-border,#1c2530);border-radius:4px;" +
+    "background:var(--tk-color-surface-raised,#161e27);color:var(--tk-color-text,#e6edf5);font-size:12px";
+
   const scenarioSelect = document.createElement("select");
   scenarioSelect.setAttribute("aria-label", "Scenario");
+  scenarioSelect.style.cssText = controlStyle;
   for (const fixture of SCENARIO_FIXTURES) {
     const option = document.createElement("option");
     option.value = fixture.id;
@@ -89,6 +94,7 @@ export async function mountEngineParity(host: ViewHost, factories: EngineFactori
   }
   const decimationSelect = document.createElement("select");
   decimationSelect.setAttribute("aria-label", "Decimation");
+  decimationSelect.style.cssText = controlStyle;
   for (const [value, label] of [
     ["default", "Default"],
     ["lttb", "LTTB"],
