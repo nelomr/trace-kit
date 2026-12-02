@@ -337,6 +337,31 @@ Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entr
 - **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
 - **THEN**: every analytical hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
+### Requirement: Hot-Path Allocation and Transcendental-in-Loop Bans Extend to Core Colormap, Wafer, and WebGL2 Wafer Frame Modules
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` blocks MUST additionally cover:
+1. **Core hot-path block** (`packages/core/src/colormap/**/*.ts` and `packages/core/src/wafer/**/*.ts`):
+   - Forbidding inside loops (`ForStatement`, `WhileStatement`, `DoWhileStatement`) all object/array literals, template literals, `new`, per-call closures, spread elements, allocating typed-array/array methods (`.map`/`.filter`/`.slice`/`.subarray`/etc.), and transcendental `Math.*` calls (`sin`/`cos`/`exp`/`log`/`log10`/`pow`/`hypot`/etc.), as well as module-wide `for...of`, rest parameters, `arguments`, generators, and `async`/`await`.
+   - Any scalar `Math.log10` (e.g., inside `prepareColorScaleDomain` or loop-free `normalizeColorScaleValue`) MUST execute strictly outside loops, and `computeWaferRadialProfile` MUST bin dies by squared radius `rSq = x * x + y * y` against pre-squared ring thresholds rather than calling `Math.hypot` inside the per-die loop.
+2. **Renderer per-frame hot-path block** (`packages/renderers/src/wafer/webgl2-wafer-frame.ts`):
+   - Enforcing the identical loop-scoped allocation bans and module-wide `for...of`/rest/`arguments`/generator/`async` bans on the per-frame WebGL2 instanced die draw hot path, reusing caller-owned/preallocated `Float32Array` scratch buffers (`scratchFloat4`) and zero per-frame object or array allocations.
+
+#### Scenario: ESLint hot-path blocks reject banned constructs in core colormap/wafer and renderer wafer-frame modules while committed modules pass cleanly
+- **GIVEN**: inline fixture sources linted against `packages/core/src/colormap/**/*.ts`, `packages/core/src/wafer/**/*.ts`, and `packages/renderers/src/wafer/webgl2-wafer-frame.ts` containing (a) an object literal inside a `for` loop, (b) `.subarray(...)` inside a `while` loop, (c) `Math.hypot(...)` inside a core `for` loop, and (d) a `for...of` statement
+- **WHEN**: ESLint evaluates each negative fixture and all committed files matching those three globs
+- **THEN**: ESLint fails on every negative fixture naming the offending construct, and reports `0` violations across all committed files under `packages/core/src/colormap/**/*.ts`, `packages/core/src/wafer/**/*.ts`, and `packages/renderers/src/wafer/webgl2-wafer-frame.ts`
+
+### Requirement: Zero-GC Gate Covers Color-Scale LUT, Wafer Hit-Testing, Isotropic Viewport, and All Five Wafer Analytics Modules
+Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entryTypes: ["gc"] })` gate (never `performance.memory`) — paired in the same test run with a deliberately allocating control variant that records `> 0` GC events — MUST observe exactly `0` GC events across warmed-up steady-state runs of:
+1. `fillColorScaleLut`, `fillCategoricalBinLut`, `normalizeColorScaleValue`, and `sampleColorScaleLutRgba` (`10_000` invocations writing into caller-owned `Uint8Array(1024)`, `ColorScaleSampleResult`, and 4-byte `Uint8Array`).
+2. `hitTestWaferGrid` and `hitTestWaferMm` (uniform and non-uniform street tables, `50_000` queries over a `10_000+`-die `WaferMapPayload`).
+3. `projectWaferMmToCss`, `unprojectWaferCssToMm`, `zoomWaferViewportAtCss`, and `panWaferViewportByCss` (`50_000` invocations writing into caller-owned `WaferPoint2D` and `MutableWaferViewportState`).
+4. All five wafer analytics kernels (`computeWaferYieldSummary`, `computeWaferHistogram`, `computeWaferBinSummary`, `computeWaferRadialProfile`, and `computeWaferDelta`) executed repeatedly over a `10_000+`-die `WaferMapPayload` writing into caller-owned result structures and preallocated typed arrays.
+
+#### Scenario: Steady-state colormap and wafer hot paths record zero GC events against a live allocating control
+- **GIVEN**: warmed-up steady-state runs of `fillColorScaleLut`, `normalizeColorScaleValue`, `sampleColorScaleLutRgba`, `hitTestWaferGrid`, `hitTestWaferMm`, `projectWaferMmToCss`, `unprojectWaferCssToMm`, `zoomWaferViewportAtCss`, `panWaferViewportByCss`, `computeWaferYieldSummary`, `computeWaferHistogram`, `computeWaferBinSummary`, `computeWaferRadialProfile`, and `computeWaferDelta` in `packages/core/test/wafer/wafer-allocation-gate.test.ts` under `--expose-gc --no-concurrent-recompilation`, paired with an allocating control constructing a fresh result object per iteration
+- **WHEN**: `PerformanceObserver({ entryTypes: ["gc"] })` counts GC events over each measured window only
+- **THEN**: every real hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
+
 ## Contradiction Resolution (closed upstream)
 
 The contradiction recorded above has been **resolved at the source**, after this spec was

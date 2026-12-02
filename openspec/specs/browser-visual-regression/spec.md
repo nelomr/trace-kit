@@ -140,10 +140,10 @@ WebGL2 comparison MUST emit a diff artifact like any other.
 
 ### Requirement: WebGL2 Call-Sequence Tests Live in the Node Project, Not the Visual Project
 Assertions over the sequence of GL calls (uniform values, draw-call counts, create/delete balance,
-paint order, and in-place rehydration call sequences) MUST run in the `renderers` (Node) project against `RecordingGl2Context`
-(`webgl2-golden-parity`, `gl-resource-rehydration`), and assertions over the sequence of 2D context calls (the plot clip's
+paint order, `256×1` LUT texture setup parameters, and in-place rehydration call sequences) MUST run in the `renderers` (Node) project against recording fake GL contexts
+(`webgl2-golden-parity`, `gl-resource-rehydration`, `color-scale-lut`, `wafer-map-renderer`), and assertions over the sequence of 2D context calls (the plot clip's
 `save`/`rect`/`clip`/`restore`, clamped path coordinates, pen-lift call counts, decimator
-invocations) MUST run there against `RecordingContext`. The `visual` project MUST NOT construct or
+invocations, and Canvas2D wafer frustum culling) MUST run there against recording 2D contexts. The `visual` project MUST NOT construct or
 assert against a fake GL or a fake 2D context; its assertions are `toMatchScreenshot` comparisons,
 structural cross-engine checks, the availability smoke test, and behaviour probes that use neither
 goldens nor fakes:
@@ -154,6 +154,11 @@ goldens nor fakes:
 - WebGL2 context-recovery probe (`context-recovery.visual.test.ts`): pixel reads of real
   `SpectrumEngineController` + `WebGL2FigureRenderer` renders across real `WEBGL_lose_context`
   loss/restore cycles comparing post-restore `ImageData` directly against pre-loss `ImageData`;
+- Wafer die map probes (`wafer-die-map.visual.test.ts`): pixel reads of real `WaferMapController`,
+  `Canvas2DWaferRenderer`, and `WebGL2WaferRenderer` renders verifying continuous & categorical
+  `256×1` `RGBA8` LUT color fidelity (proving non-mipmap sampling never produces black), `NaN` /
+  `EDGE_EXCLUDED` sentinel colors, `< 4` device px anti-moiré high-density rendering, WebGL2
+  unavailability fallback, and real `WEBGL_lose_context` lose/restore recovery;
 - Canvas2D probes: pixel reads of a real `Canvas2DRenderer` render for blank gutters with an
   out-of-window payload, `±Infinity` reaching the plot's top and bottom bands, non-positive log
   samples not bridged, and alternating infinities leaving no trace ink outside the plot rectangle
@@ -168,7 +173,7 @@ scenario is verified once during implementation by a deliberately failing run, n
 test.
 
 #### Scenario: No fake GL appears in the visual project
-- **GIVEN**: the files under `packages/renderers/test/visual/` (including `context-recovery.visual.test.ts`)
+- **GIVEN**: the files under `packages/renderers/test/visual/` (including `context-recovery.visual.test.ts` and `wafer-die-map.visual.test.ts`)
 - **WHEN**: they are searched for imports of `RecordingGl2Context` and `RecordingContext`
 - **THEN**: there is none
 
@@ -177,11 +182,11 @@ test.
 - **WHEN**: the WebGL2 call-sequence and GL rehydration tests execute
 - **THEN**: they are reported under the `renderers` project
 
-#### Scenario: Behaviour probes run in the visual project without goldens
-- **GIVEN**: the Canvas2D, paired, and `context-recovery.visual.test.ts` behaviour probe files under `packages/renderers/test/visual/`
+#### Scenario: Behaviour probes including `wafer-die-map.visual.test.ts` run in the visual project without goldens
+- **GIVEN**: the Canvas2D, paired, `context-recovery.visual.test.ts`, and `wafer-die-map.visual.test.ts` behaviour probe files under `packages/renderers/test/visual/`
 - **WHEN**: they are inspected and run with `pnpm --filter @trace-kit/renderers test:visual`
-- **THEN**: they construct real renderers/controllers on real canvases, read pixels with `getImageData`,
-  contain no `toMatchScreenshot` call, import no fake context, and leave the
+- **THEN**: they construct real renderers/controllers on real canvases, read pixels with `getImageData` / `readPixels`,
+  contain no `toMatchScreenshot` call, import no fake context, preserve exact `12` Vitest projects, and leave the
   `__screenshots__/` directory unchanged
 
 #### Scenario: Probe payloads are test-local
@@ -233,3 +238,26 @@ The probe MUST drive genuine browser context loss and restoration via `plotCanva
 - **GIVEN**: two real Chromium `SpectrumEngineController` (`mode: "webgl2"`) instances with `onContextLost` spies: controller A healthy, and controller B already in `contextLost === true` after `ext.loseContext()`
 - **WHEN**: `dispose()` is called on both controllers and a microtask/animation-frame tick elapses
 - **THEN**: controller A records `0` `onContextLost` invocations, controller B records exactly `1` (the pre-dispose loss only), both report `disposed === true` and `contextLost === false`, and zero uncaught errors occur
+
+### Requirement: Cross-Platform Chromium Wafer Die Map LUT Fidelity, Anti-Moiré, Fallback, and `WEBGL_lose_context` Recovery Probe
+`packages/renderers/test/visual/wafer-die-map.visual.test.ts` MUST run inside the existing `visual` Chromium Playwright project on both macOS and Linux CI against real `WaferMapController`, `Canvas2DWaferRenderer`, and `WebGL2WaferRenderer` instances (zero fake contexts, zero `toMatchScreenshot` calls, zero modifications to `__screenshots__/` or `@trace-kit/renderers/fixtures`), and MUST verify via live pixel readback:
+
+1. **Continuous & Categorical `256×1` `RGBA8` LUT Fidelity (Anti-Black-Texture Proof)**: Rendering a test-local wafer with known low/mid/high continuous values (`"viridis"`), `NaN` missing die, `EDGE_EXCLUDED` die, and categorical bins on **both** `Canvas2DWaferRenderer` and `WebGL2WaferRenderer` MUST produce sampled die-center RGB pixels matching the expected CPU `fillColorScaleLut` / sentinel RGBA values within `±4` channel units (proving the non-mipmap `256×1` `RGBA8` LUT texture never samples opaque black `(0, 0, 0, 255)`).
+2. **High-Density Anti-Moiré `< 4` Device Px Behavior**: Rendering a high-density (`~10,000+` die) uniform-value bright-LUT wafer where projected die width is `< 4` device px MUST produce wafer-interior pixels whose mean luminance matches the bright LUT fill rather than washing out toward dark border stroke color.
+3. **WebGL2 Unavailability Fallback**: When `getContext("webgl2")` is stubbed to return `null` on a test-local canvas container, `createWaferMapController({ mode: "webgl2" })` MUST latch `webgl2Fallback === true`, fall back to `activeKind === "canvas2d"`, and paint non-background colored die pixels on the Canvas2D surface.
+4. **Genuine `WEBGL_lose_context` Recovery**: Calling `ext.loseContext()` and `ext.restoreContext()` on the real WebGL2 `plot` canvas MUST preserve the exact `plot` `<canvas>` DOM node reference, transition `contextLost` `false -> true -> false`, fire `onContextLost` and `onContextRestored` (`restoreCount: 1`), and render post-restore pixels pixel-identical (`0` mismatched pixels) to pre-loss pixels captured in the same Chromium session.
+
+#### Scenario: Real Chromium Canvas2D and WebGL2 wafer renders match expected LUT and sentinel RGB colors with zero black-texture artifacts
+- **GIVEN**: a real `Canvas2DWaferRenderer` and a real `WebGL2WaferRenderer` in Chromium Playwright rendering a test-local wafer with known viridis endpoints (`0.0`, `0.5`, `1.0`), a `NaN` die, an `EDGE_EXCLUDED` die, and a categorical bin map
+- **WHEN**: die-center pixels are read from both engines' canvases
+- **THEN**: every sampled continuous, categorical, `NaN`, and `EDGE_EXCLUDED` die matches its expected RGBA color within `±4` channel units on both Canvas2D and WebGL2, proving non-mipmap `256×1` `RGBA8` LUT sampling works accurately in real WebGL2
+
+#### Scenario: High-density wafer below `4` device px per die preserves LUT fill luminance without moiré border washout
+- **GIVEN**: a real `WebGL2WaferRenderer` in Chromium Playwright rendering a uniform-high-value `"viridis"` yellow (`[253, 231, 37]`) high-density wafer where each die spans `< 3` device px with dark die borders configured
+- **WHEN**: interior wafer pixels are sampled from the `plot` layer
+- **THEN**: sampled interior RGB channels stay within the bright viridis yellow band rather than collapsing to dark border gray
+
+#### Scenario: Real Chromium `WEBGL_lose_context` cycle restores pixel-identical wafer rendering in place and unavailability falls back to Canvas2D
+- **GIVEN**: a real `WaferMapController` (`mode: "webgl2"`) in Chromium Playwright capturing `preLoss` `ImageData` on its `plot` canvas, plus a second controller mounted on a container whose `getContext("webgl2")` returns `null`
+- **WHEN**: `ext.loseContext()` -> await `onContextLost` -> `ext.restoreContext()` -> await `onContextRestored` runs on the first controller, and the second controller renders
+- **THEN**: the first controller preserves the exact `plot` `<canvas>` element identity, reports `restoreCount === 1`, and renders `postRestore` `ImageData` with `0` mismatched pixels vs `preLoss`; the second controller reports `activeKind === "canvas2d"`, `webgl2Fallback === true`, and paints non-background colored die pixels

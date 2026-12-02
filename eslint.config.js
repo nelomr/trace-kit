@@ -191,6 +191,8 @@ export default tseslint.config(
       "packages/core/src/transport/window-invalidation.ts",
       "packages/core/src/sync/**/*.ts",
       "packages/core/src/analysis/**/*.ts",
+      "packages/core/src/colormap/**/*.ts",
+      "packages/core/src/wafer/**/*.ts",
     ],
     rules: {
       "no-restricted-syntax": [
@@ -385,6 +387,7 @@ export default tseslint.config(
       "packages/renderers/src/webgl2/precision.ts",
       "packages/renderers/src/webgl2/float-bits.ts",
       "packages/renderers/src/webgl2/__hot-path-fixture-proof__.ts",
+      "packages/renderers/src/wafer/webgl2-wafer-frame.ts",
     ],
     rules: {
       "no-restricted-syntax": [

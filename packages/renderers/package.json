@@ -89,6 +89,16 @@
         "types": "./dist/fixtures/scenarios.d.cts",
         "default": "./dist/fixtures/scenarios.cjs"
       }
+    },
+    "./wafer": {
+      "import": {
+        "types": "./dist/wafer/index.d.ts",
+        "default": "./dist/wafer/index.js"
+      },
+      "require": {
+        "types": "./dist/wafer/index.d.cts",
+        "default": "./dist/wafer/index.cjs"
+      }
     }
   },
   "files": [

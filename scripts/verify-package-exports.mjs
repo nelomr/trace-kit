@@ -688,6 +688,16 @@ const specs = [
   ["@trace-kit/renderers/webgl2", ["WebGL2FigureRenderer"]],
   ["@trace-kit/renderers/controller", ["createSpectrumEngineController"]],
   ["@trace-kit/renderers/fixtures", ["SCENARIO_FIXTURES"]],
+  [
+    "@trace-kit/renderers/wafer",
+    [
+      "Canvas2DWaferRenderer",
+      "WebGL2WaferRenderer",
+      "createWaferMapController",
+      "DEFAULT_WAFER_STYLE",
+      "DEFAULT_WAFER_HYSTERESIS",
+    ],
+  ],
   ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
   ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
@@ -763,6 +773,16 @@ const specs = [
   ["@trace-kit/renderers/webgl2", ["WebGL2FigureRenderer"]],
   ["@trace-kit/renderers/controller", ["createSpectrumEngineController"]],
   ["@trace-kit/renderers/fixtures", ["SCENARIO_FIXTURES"]],
+  [
+    "@trace-kit/renderers/wafer",
+    [
+      "Canvas2DWaferRenderer",
+      "WebGL2WaferRenderer",
+      "createWaferMapController",
+      "DEFAULT_WAFER_STYLE",
+      "DEFAULT_WAFER_HYSTERESIS",
+    ],
+  ],
   ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
   ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
@@ -830,7 +850,13 @@ function buildAllEntrypointsTsFixture() {
   minMaxEnvelope,
   createSpectrumDataPayload,
   commitPayloadRevision,
+  createColorScaleLut,
+  fillColorScaleLut,
+  createWaferGeometry,
+  generateWaferGridPayload,
   type SpectrumDataPayload,
+  type ColorScalePresetId,
+  type WaferMapPayload,
 } from "@trace-kit/core";
 import { handleDecimationMessage } from "@trace-kit/core/worker";
 import { adaptNodeWorker } from "@trace-kit/core/node";
@@ -840,6 +866,15 @@ import { exportToSvg } from "@trace-kit/renderers/svg";
 import { WebGL2FigureRenderer } from "@trace-kit/renderers/webgl2";
 import { createSpectrumEngineController } from "@trace-kit/renderers/controller";
 import { SCENARIO_FIXTURES } from "@trace-kit/renderers/fixtures";
+import {
+  Canvas2DWaferRenderer,
+  WebGL2WaferRenderer,
+  createWaferMapController,
+  DEFAULT_WAFER_STYLE,
+  DEFAULT_WAFER_HYSTERESIS,
+  type WaferMapController,
+  type WaferMapControllerOptions,
+} from "@trace-kit/renderers/wafer";
 import {
   TraceSpectrumViewer as VueViewer,
   useSpectrumEngine as useVueEngine,
@@ -859,6 +894,13 @@ export const payload: SpectrumDataPayload = createSpectrumDataPayload({
 });
 commitPayloadRevision(payload, 8);
 
+const presetId: ColorScalePresetId = "viridis";
+export const lut = fillColorScaleLut(presetId, createColorScaleLut());
+export const waferPayload: WaferMapPayload = generateWaferGridPayload(
+  createWaferGeometry({ diameterMm: 200, dieWidthMm: 10, dieHeightMm: 10 }),
+);
+export type WaferControllerPair = readonly [WaferMapController, WaferMapControllerOptions];
+
 export const symbols = [
   lttb,
   minMaxEnvelope,
@@ -870,6 +912,11 @@ export const symbols = [
   WebGL2FigureRenderer,
   createSpectrumEngineController,
   SCENARIO_FIXTURES,
+  Canvas2DWaferRenderer,
+  WebGL2WaferRenderer,
+  createWaferMapController,
+  DEFAULT_WAFER_STYLE,
+  DEFAULT_WAFER_HYSTERESIS,
   VueViewer,
   useVueEngine,
   vueSnapshotDomain,
@@ -886,7 +933,12 @@ function buildCoreNoNodeTypesFixture() {
   minMaxEnvelope,
   createSpectrumDataPayload,
   commitPayloadRevision,
+  createColorScaleLut,
+  fillColorScaleLut,
+  createWaferGeometry,
+  generateWaferGridPayload,
   type SpectrumDataPayload,
+  type WaferMapPayload,
 } from "@trace-kit/core";
 import { handleDecimationMessage } from "@trace-kit/core/worker";
 
@@ -897,6 +949,11 @@ export const corePayload: SpectrumDataPayload = createSpectrumDataPayload({
   yUnit: "dBm",
 });
 commitPayloadRevision(corePayload, 8);
+
+export const coreLut = fillColorScaleLut("viridis", createColorScaleLut());
+export const coreWaferPayload: WaferMapPayload = generateWaferGridPayload(
+  createWaferGeometry({ diameterMm: 200, dieWidthMm: 10, dieHeightMm: 10 }),
+);
 
 export const coreSymbols = [lttb, minMaxEnvelope, handleDecimationMessage] as const;
 `;

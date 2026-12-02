@@ -133,6 +133,16 @@ describe("lint-hot-path glob covers the export, window, and streaming hot-path m
         "packages/core/src/analysis/peaks.ts",
         "packages/core/src/analysis/optical.ts",
         "packages/core/src/analysis/index.ts",
+        "packages/core/src/colormap/presets.ts",
+        "packages/core/src/colormap/lut.ts",
+        "packages/core/src/colormap/normalize.ts",
+        "packages/core/src/colormap/index.ts",
+        "packages/core/src/wafer/geometry.ts",
+        "packages/core/src/wafer/payload.ts",
+        "packages/core/src/wafer/hit-test.ts",
+        "packages/core/src/wafer/viewport.ts",
+        "packages/core/src/wafer/analytics.ts",
+        "packages/core/src/wafer/index.ts",
       ]);
       const violations = results.flatMap((result) =>
         result.messages.map((message) => `${result.filePath}:${message.line} ${message.message}`),
@@ -414,6 +424,80 @@ describe("lint-hot-path glob covers packages/core/src/analysis/**", () => {
               m.message.includes("allocates a new view or object"),
           ),
           `${relativePath}:9 .slice`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 13 &&
+              m.message.includes("for...of"),
+          ),
+          `${relativePath}:13 for...of`,
+        ).toBe(true);
+      },
+      LINT_TIMEOUT_MS,
+    );
+  }
+});
+
+describe("lint-hot-path glob covers packages/core/src/colormap/** and packages/core/src/wafer/**", () => {
+  const WAFER_COLORMAP_PROOF_PATHS = [
+    "packages/core/src/colormap/lut.ts",
+    "packages/core/src/wafer/analytics.ts",
+  ] as const;
+
+  const WAFER_NEGATIVE_FIXTURE = [
+    "export function waferHotPathViolation(values: Float32Array, count: number): number {",
+    "  let total = 0;",
+    "  for (let i = 0; i < count; i += 1) {",
+    "    const rec = { idx: i };",
+    "    total += rec.idx + Math.hypot(i, i + 1);",
+    "  }",
+    "  let j = 0;",
+    "  while (j < count) {",
+    "    const chunk = values.subarray(j, j + 1);",
+    "    total += chunk[0] ?? 0;",
+    "    j += 1;",
+    "  }",
+    "  for (const v of values) {",
+    "    total += v;",
+    "  }",
+    "  return total;",
+    "}",
+    "",
+  ].join("\n");
+
+  for (const relativePath of WAFER_COLORMAP_PROOF_PATHS) {
+    it(
+      `rejects loop object literal, Math.hypot in for, .subarray in while, and for...of at ${relativePath}`,
+      async () => {
+        const messages = await lintInline(WAFER_NEGATIVE_FIXTURE, relativePath);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 4 &&
+              m.message.includes("Object literals"),
+          ),
+          `${relativePath}:4 object literal`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 5 &&
+              m.message.includes("transcendental"),
+          ),
+          `${relativePath}:5 Math.hypot`,
+        ).toBe(true);
+        expect(
+          messages.some(
+            (m) =>
+              m.ruleId === "no-restricted-syntax" &&
+              m.line === 9 &&
+              m.message.includes("allocates a new view or object"),
+          ),
+          `${relativePath}:9 .subarray`,
         ).toBe(true);
         expect(
           messages.some(

@@ -31,7 +31,7 @@ describe("route registry", () => {
 });
 
 describe("the real view registration", () => {
-  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync and /measurement-markers once views/index.ts is imported, and nothing else it didn't already have", async () => {
+  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync, /measurement-markers and /wafer-die-map once views/index.ts is imported, and nothing else it didn't already have", async () => {
     const before = registeredViews().map((view) => view.path);
     await import("../../src/views/index.js");
     const after = registeredViews().map((view) => view.path);
@@ -46,6 +46,7 @@ describe("the real view registration", () => {
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",
+      "/wafer-die-map",
     ]);
     const viewportView = resolveView(asRoutePath("/viewport-interaction"));
     expect(viewportView).toBeDefined();
@@ -57,5 +58,9 @@ describe("the real view registration", () => {
     expect(markersView).toBeDefined();
     expect(markersView?.label).toBe("Measurement Markers");
     expect(typeof markersView?.mount).toBe("function");
+    const waferView = resolveView(asRoutePath("/wafer-die-map"));
+    expect(waferView).toBeDefined();
+    expect(waferView?.label).toBe("Wafer Die Map");
+    expect(typeof waferView?.mount).toBe("function");
   });
 });

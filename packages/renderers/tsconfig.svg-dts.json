@@ -13,6 +13,7 @@
     "src/svg/index.ts",
     "src/webgl2/index.ts",
     "src/controller/index.ts",
-    "src/fixtures/scenarios.ts"
+    "src/fixtures/scenarios.ts",
+    "src/wafer/index.ts"
   ]
 }

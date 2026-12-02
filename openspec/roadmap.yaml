@@ -813,7 +813,29 @@ changes:
     prerequisites: 
       - engine-controller
       - package-exports-and-treeshaking-gates
-    capabilities: not_yet_specified
+    capabilities:
+      - name: allocation-free-hot-path
+        deltas: [ADDED]
+      - name: browser-visual-regression
+        deltas: [ADDED, MODIFIED]
+      - name: color-scale-lut
+        deltas: [ADDED]
+      - name: package-build-pipeline
+        deltas: [ADDED, MODIFIED]
+      - name: package-exports-verification
+        deltas: [MODIFIED]
+      - name: playground-routing
+        deltas: [ADDED, MODIFIED]
+      - name: playground-wafer-die-map-view
+        deltas: [ADDED]
+      - name: treeshaking-bundle-gate
+        deltas: [MODIFIED]
+      - name: wafer-map-controller
+        deltas: [ADDED]
+      - name: wafer-map-data-model
+        deltas: [ADDED]
+      - name: wafer-map-renderer
+        deltas: [ADDED]
 
   # Inserted at revision 6.
   #

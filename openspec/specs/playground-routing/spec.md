@@ -15,10 +15,10 @@ file `apps/playground/src/views/index.ts`.
 - **THEN**: the fixture view's path resolves to the fixture's mount function, with no change
   required to any existing shell source file
 
-#### Scenario: The registry resolves exactly the 9 registered views
+#### Scenario: The registry resolves exactly the 10 registered views
 - **GIVEN**: the playground with every view module imported by `apps/playground/src/views/index.ts` registered
 - **WHEN**: the registry's list of resolvable paths is inspected
-- **THEN**: it equals exactly the 9-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`, `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, `/multi-chart-sync`, and `/measurement-markers`, and no other path
+- **THEN**: it equals exactly the 10-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`, `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, `/multi-chart-sync`, `/measurement-markers`, and `/wafer-die-map`, and no other path
 
 ### Requirement: Landing View and Default Route
 A `/home` view MUST be registered, listing every other registered view (read from the registry
@@ -183,3 +183,16 @@ The measurement markers view (`playground-measurement-markers-view`) MUST be reg
 - **GIVEN**: `/home` mounted with all registered views
 - **WHEN**: its navigation links are enumerated
 - **THEN**: one link targets `/measurement-markers` with the label `"Measurement Markers"` without any edit to the `/home` view source
+
+### Requirement: The Wafer Die Map View Registers at `/wafer-die-map` Without Shell Edits
+The wafer die map view (`playground-wafer-die-map-view`) MUST be registered through the registry's registration function at the path `/wafer-die-map` with the label `"Wafer Die Map"`, a mount function, and an unmount function, from `apps/playground/src/views/wafer-die-map/register.ts` imported additively by `apps/playground/src/views/index.ts`. Registering it MUST require no edit to shell, router, or `/home` landing view sources, MUST introduce zero `vue` or `react` dependencies into `apps/playground/package.json`, and MUST appear automatically as a link on `/home`.
+
+#### Scenario: The route resolves to the wafer die map view
+- **GIVEN**: the playground with all views registered
+- **WHEN**: the registry resolves `/wafer-die-map`
+- **THEN**: it returns the wafer die map view's mount function
+
+#### Scenario: The landing view lists `/wafer-die-map` automatically
+- **GIVEN**: `/home` mounted with all registered views
+- **WHEN**: its navigation links are enumerated
+- **THEN**: one link targets `/wafer-die-map` with the label `"Wafer Die Map"` without any edit to the `/home` view source

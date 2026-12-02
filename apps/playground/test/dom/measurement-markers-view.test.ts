@@ -222,7 +222,7 @@ function parseFirstNumber(text: string): number {
 }
 
 describe("/measurement-markers route registration", () => {
-  it("registers /measurement-markers additively via views/index.ts with zero shell/home edits and 9 total routes", async () => {
+  it("registers /measurement-markers additively via views/index.ts with zero shell/home edits and 10 total routes", async () => {
     await import("../../src/views/index.js");
     const paths = registeredViews()
       .map((v) => v.path)
@@ -238,6 +238,7 @@ describe("/measurement-markers route registration", () => {
       "/streaming-transport",
       "/svg-export",
       "/viewport-interaction",
+      "/wafer-die-map",
     ]);
 
     const view = resolveView(asRoutePath("/measurement-markers"));

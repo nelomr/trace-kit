@@ -156,6 +156,35 @@ touches no DOM or other global and registers nothing, so an unused import can st
 |---|---|---|
 | `fixtures/scenarios.ts` | type declarations, numeric constants, pure payload-builder functions, deterministic in-memory `TypedArray` payload and frozen fixture-list literals | none |
 
+## `src/color-scale-gl/`
+
+Internal die-agnostic WebGL2 `256x1` `RGBA8` color-scale LUT texture and GLSL ES 3.00 seam shared
+by `@trace-kit/renderers/wafer` (Step 14) and future Step 14.5 (`spectral-heatmap-engine`). Never
+imported by `.`, `./font`, `./svg`, `./webgl2`, `./controller`, or `./fixtures`.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `color-scale-gl/index.ts` | re-exports | none |
+| `color-scale-gl/gl-lut-context.ts` | numeric GL constants, type declarations | none |
+| `color-scale-gl/lut-texture.ts` | type declarations, functions | none |
+| `color-scale-gl/color-scale-glsl.ts` | type declarations, GLSL string constants, functions | none |
+
+## `src/wafer/`
+
+Dedicated 7th subpath shipped only through `@trace-kit/renderers/wafer`. Isolated from `.`,
+`./font`, `./svg`, `./webgl2`, `./controller`, and `./fixtures`. `webgl2-wafer-frame.ts` is
+covered by the strict allocation-free renderer hot-path ESLint rule block.
+
+| File | Top-level content | Side effect |
+|---|---|---|
+| `wafer/index.ts` | re-exports | none |
+| `wafer/types.ts` | type declarations, frozen default style and hysteresis literals | none |
+| `wafer/canvas2d-wafer-renderer.ts` | numeric constants, dash literals, helper functions, two classes | none |
+| `wafer/webgl2-wafer-shaders.ts` | GLSL string constants built by template concatenation | none |
+| `wafer/webgl2-wafer-frame.ts` | numeric GL constants, type declarations, allocation-free frame functions | none |
+| `wafer/webgl2-wafer-renderer.ts` | frozen context-attribute literal, helper functions, one class | none |
+| `wafer/wafer-controller.ts` | numeric constants, frozen listener-option literal, helper functions, one factory function | none |
+
 ## Font data
 
 `src/font/index.ts` exports `TRACEKIT_INTER_EMBEDDED_FONT`, a frozen two-field literal. The font
