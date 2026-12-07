@@ -6,7 +6,7 @@ import {
   createViewportTransform,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FigureRenderer, FigureRendererKind } from "../../src/figure-renderer.js";
 import {

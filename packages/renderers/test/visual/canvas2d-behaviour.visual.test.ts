@@ -6,9 +6,9 @@ import {
   projectY,
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import type { ScenarioFixture } from "../../src/fixtures/scenarios.js";
 import { DEFAULT_FIGURE_STYLE } from "../../src/style.js";
 import { mountCanvas2d, readPixels } from "./support/figure-stack.js";

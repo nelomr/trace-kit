@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { commitPayloadRevision, createSpectrumDataPayload, type SpectrumDataPayload } from "@trace-kit/core";
+import { commitPayloadRevision, createSpectrumDataPayload, type SpectrumDataPayload } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import type { OverlayDrawingContext } from "../../src/webgl2/surfaces.js";
 import { getRecoveryHandle } from "../../src/webgl2/rehydrate.js";

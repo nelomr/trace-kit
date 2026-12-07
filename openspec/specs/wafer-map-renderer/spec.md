@@ -1,11 +1,11 @@
 # Capability: wafer-map-renderer
 
-> Changes: `wafer-die-map` (initial, Roadmap Step 14 — dual-engine Canvas2D and single-draw-call instanced WebGL2 wafer rendering capability shipped on dedicated 7th subpath `@trace-kit/renderers/wafer` (`packages/renderers/src/wafer/`), keeping `.`, `./font`, `./svg`, `./webgl2`, `./controller`, `./fixtures`, and frozen `FigureRenderer` (`11` members) 100% untouched).
+> Changes: `wafer-die-map` (initial, Roadmap Step 14 — dual-engine Canvas2D and single-draw-call instanced WebGL2 wafer rendering capability shipped on dedicated 7th subpath `@nmdevs/trace-kit-renderers/wafer` (`packages/renderers/src/wafer/`), keeping `.`, `./font`, `./svg`, `./webgl2`, `./controller`, `./fixtures`, and frozen `FigureRenderer` (`11` members) 100% untouched).
 
 ## Requirements
 
-### Requirement: Unified `WaferRenderer` Contract and Default Visual Style on `@trace-kit/renderers/wafer`
-`@trace-kit/renderers/wafer` (`packages/renderers/src/wafer/types.ts`, `index.ts`) MUST define the `WaferRenderer` interface implemented by both `Canvas2DWaferRenderer` and `WebGL2WaferRenderer`, plus frozen `DEFAULT_WAFER_STYLE`:
+### Requirement: Unified `WaferRenderer` Contract and Default Visual Style on `@nmdevs/trace-kit-renderers/wafer`
+`@nmdevs/trace-kit-renderers/wafer` (`packages/renderers/src/wafer/types.ts`, `index.ts`) MUST define the `WaferRenderer` interface implemented by both `Canvas2DWaferRenderer` and `WebGL2WaferRenderer`, plus frozen `DEFAULT_WAFER_STYLE`:
 - `kind: "canvas2d" | "webgl2"`
 - `render(state: WaferRenderState): void`
 - `resize(cssWidth: number, cssHeight: number, dpr: number): void`

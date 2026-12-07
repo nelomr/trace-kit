@@ -106,11 +106,11 @@ describe("the ./heatmap subpath", () => {
     const esm = (await import(esmUrl)) as Record<string, unknown>;
     expect(Object.keys(esm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
 
-    const pkgEsm = (await import("@trace-kit/renderers/heatmap")) as Record<string, unknown>;
+    const pkgEsm = (await import("@nmdevs/trace-kit-renderers/heatmap")) as Record<string, unknown>;
     expect(Object.keys(pkgEsm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
 
     const cjs = createRequire(import.meta.url)(
-      "@trace-kit/renderers/heatmap",
+      "@nmdevs/trace-kit-renderers/heatmap",
     ) as Record<string, unknown>;
     expect(Object.keys(cjs).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
   });

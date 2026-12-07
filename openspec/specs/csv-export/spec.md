@@ -7,7 +7,7 @@
 ## ADDED Requirements
 
 ### Requirement: CSV Is a Synchronous Generator Over a TraceCollection Window
-`@trace-kit/core` MUST export from its root entry `exportCsv`, a synchronous generator that yields string chunks
+`@nmdevs/trace-kit-core` MUST export from its root entry `exportCsv`, a synchronous generator that yields string chunks
 whose concatenation is a complete CSV document for a `TraceCollection` and a window
 `[xMin, xMax]` (with the neighbour option of `viewport-window-resolution`). Window resolution MUST be
 done per entry against that entry's own `x`, `xOrigin` and `sampleCount`, before any decimation. The
@@ -170,7 +170,7 @@ concatenated bytes. String chunks are immutable and are not subject to the reuse
 - **THEN**: it does not scale with `sampleCount`
 
 ### Requirement: CSV Export Is Core-Owned and DOM-Free
-The CSV module MUST live in `@trace-kit/core`, MUST NOT reference DOM types or browser globals
+The CSV module MUST live in `@nmdevs/trace-kit-core`, MUST NOT reference DOM types or browser globals
 (including `Blob`, `URL`, `TextEncoder`-free text only), and MUST be exercisable under the plain
 `node` Vitest environment. It MUST add no dependency.
 

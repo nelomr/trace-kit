@@ -1,6 +1,6 @@
 # Capability: wafer-map-controller
 
-> Changes: `wafer-die-map` (initial, Roadmap Step 14 — framework-agnostic interactive controller capability shipped on `@trace-kit/renderers/wafer` (`packages/renderers/src/wafer/wafer-controller.ts`), providing dual-engine hysteresis switching, deterministic Canvas2D fallback, isotropic zoom/pan, $O(1)$ hover, single/multi-die selection, keyboard grid navigation, ARIA live announcements, and die-to-spectrum cross-link hooks while keeping `@trace-kit/vue` and `@trace-kit/react` runtime `src/` 100% untouched).
+> Changes: `wafer-die-map` (initial, Roadmap Step 14 — framework-agnostic interactive controller capability shipped on `@nmdevs/trace-kit-renderers/wafer` (`packages/renderers/src/wafer/wafer-controller.ts`), providing dual-engine hysteresis switching, deterministic Canvas2D fallback, isotropic zoom/pan, $O(1)$ hover, single/multi-die selection, keyboard grid navigation, ARIA live announcements, and die-to-spectrum cross-link hooks while keeping `@nmdevs/trace-kit-vue` and `@nmdevs/trace-kit-react` runtime `src/` 100% untouched).
 
 ## Requirements
 

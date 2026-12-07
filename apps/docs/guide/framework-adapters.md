@@ -1,6 +1,6 @@
 # Framework Adapters & Accessibility
 
-TraceKit ships thin, SSR-safe framework adapters for **Vue 3** (`@trace-kit/vue`) and **React 18/19** (`@trace-kit/react`), sharing an identical runtime export surface (`TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain`) and zero-overhead reactivity isolation.
+TraceKit ships thin, SSR-safe framework adapters for **Vue 3** (`@nmdevs/trace-kit-vue`) and **React 18/19** (`@nmdevs/trace-kit-react`), sharing an identical runtime export surface (`TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain`) and zero-overhead reactivity isolation.
 
 ## Framework Comparison & Live Demos
 
@@ -11,7 +11,7 @@ Switch frameworks below to compare Vue 3, React 19, and Vanilla TypeScript integ
 <FrameworkBlock>
 <template #vue>
 
-### Vue 3 (`@trace-kit/vue`)
+### Vue 3 (`@nmdevs/trace-kit-vue`)
 
 - **Reactivity Isolation**: Never wrap `SpectrumDataPayload`, `TraceCollection`, or `SpectrumEngineController` in `ref()` or `reactive()`. Always wrap payloads in `markRaw(...)` and hold references in `shallowRef(...)`.
 - **Two-Way Domain Sync (`v-model:domain`)**: Uses `snapshotDomain` and a Dual Echo Guard so programmatic updates and interactive pan/zoom gestures never loop.
@@ -20,9 +20,9 @@ Switch frameworks below to compare Vue 3, React 19, and Vanilla TypeScript integ
 ```vue
 <script setup lang="ts">
 import { markRaw, shallowRef } from "vue";
-import { TraceSpectrumViewer, snapshotDomain } from "@trace-kit/vue";
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import { TraceSpectrumViewer, snapshotDomain } from "@nmdevs/trace-kit-vue";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 
 const payload = markRaw(
   createSpectrumDataPayload({ capacity: 120_000, xOrigin: 1550, xUnit: "nm", yUnit: "dBm" }),
@@ -57,7 +57,7 @@ const domain = shallowRef<ViewportDomain>(
 </template>
 <template #react>
 
-### React 18 / 19 (`@trace-kit/react`)
+### React 18 / 19 (`@nmdevs/trace-kit-react`)
 
 - **Unmanaged Canvas + Path A Zero-Re-Render Streaming**: Hold `SpectrumEngineHandle` in `useRef<SpectrumEngineHandle | null>(null)`. During 60 Hz hardware sweeps, mutate `payload.y` in place, call `commitPayloadRevision(payload, count)`, and call `viewerRef.current?.requestRender()` — **0 React re-renders**.
 - **External Store Integration**: `useSpectrumEngine` synchronizes discrete UI telemetry (active engine kind, fallback status) via `useSyncExternalStore` without re-rendering on every frame.
@@ -69,9 +69,9 @@ import {
   TraceSpectrumViewer,
   snapshotDomain,
   type SpectrumEngineHandle,
-} from "@trace-kit/react";
-import type { SpectrumDataPayload } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-react";
+import type { SpectrumDataPayload } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 
 export const ReactOsaPanel: React.FC<{ data: SpectrumDataPayload }> = ({ data }) => {
   const viewerRef = useRef<SpectrumEngineHandle | null>(null);
@@ -104,16 +104,16 @@ The live interactive demo below is mounted via a strict client-only React 19 isl
 </template>
 <template #vanilla>
 
-### Vanilla TypeScript (`@trace-kit/renderers/controller`)
+### Vanilla TypeScript (`@nmdevs/trace-kit-renderers/controller`)
 
 For framework-free applications, Web Components, or embedded instrument UIs, wire `createSpectrumEngineController` and `createViewportInteractionController` directly to a host `HTMLElement`:
 
 ```ts
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
 import {
   createSpectrumEngineController,
   createViewportInteractionController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 
 const host = document.getElementById("chart") as HTMLDivElement;
 const controller = createSpectrumEngineController({
@@ -141,7 +141,7 @@ controller.render();
 
 ## Always-Mounted React 19 Island Verification
 
-Below is an always-accessible client-only React 19 island running `@trace-kit/react` inside this VitePress portal. During Node SSG, `<ClientOnly>` and `ReactDemoIsland` emit a deterministic placeholder without importing `react`, `react-dom`, or `@trace-kit/react`; in the browser, `onMounted` dynamically imports the island module and tears down both React root and WebGL2 context on route change.
+Below is an always-accessible client-only React 19 island running `@nmdevs/trace-kit-react` inside this VitePress portal. During Node SSG, `<ClientOnly>` and `ReactDemoIsland` emit a deterministic placeholder without importing `react`, `react-dom`, or `@nmdevs/trace-kit-react`; in the browser, `onMounted` dynamically imports the island module and tears down both React root and WebGL2 context on route change.
 
 <ClientOnly>
   <ReactDemoIsland demo="spectrum" :height="260" label="React 19 Spectrum Island" />
@@ -149,13 +149,13 @@ Below is an always-accessible client-only React 19 island running `@trace-kit/re
 
 ## WCAG 2.1 AA / EN 301 549 Accessibility Layer
 
-`@trace-kit/vue`, `@trace-kit/react`, `@trace-kit/renderers/wafer`, and `@trace-kit/renderers/heatmap` ship with zero-CSS-dependency accessibility enabled by default:
+`@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`, `@nmdevs/trace-kit-renderers/wafer`, and `@nmdevs/trace-kit-renderers/heatmap` ship with zero-CSS-dependency accessibility enabled by default:
 
 ### Semantic Structure & Screen-Reader Data Table
 
 - The outer viewer host (`[data-trace-kit-viewer]`) exposes `role="region"`, `aria-roledescription="interactive spectrum chart"`, and WCAG 2.4.3-gated `tabindex="0"`.
 - Visual `<canvas>` elements carry `aria-hidden="true"` so assistive technologies never announce empty bitmap nodes.
-- **`projectA11yTable`** (`@trace-kit/core`) projects the visible full-resolution `f64` domain window into an `sr-only` semantic `<table>` (bounded by `DEFAULT_A11Y_MAX_ROWS`, `MIN_A11Y_ROWS`, `MAX_A11Y_ROWS`), explicitly preserving narrow peaks and valleys (`4.0 pm` notches inside 120k-sample sweeps).
+- **`projectA11yTable`** (`@nmdevs/trace-kit-core`) projects the visible full-resolution `f64` domain window into an `sr-only` semantic `<table>` (bounded by `DEFAULT_A11Y_MAX_ROWS`, `MIN_A11Y_ROWS`, `MAX_A11Y_ROWS`), explicitly preserving narrow peaks and valleys (`4.0 pm` notches inside 120k-sample sweeps).
 - **`formatA11yDomainSummary`** and **`formatA11yNumber`** drive a debounced `aria-live="polite"` status announcer that automatically freezes during 60 Hz live streaming to prevent screen-reader queue flooding.
 
 ### Keyboard Navigation

@@ -1,17 +1,17 @@
-import type { DecimationSelection } from "@trace-kit/core";
-import type { AxisLayout, FigureRenderer, FigureStyle } from "@trace-kit/renderers";
+import type { DecimationSelection } from "@nmdevs/trace-kit-core";
+import type { AxisLayout, FigureRenderer, FigureStyle } from "@nmdevs/trace-kit-renderers";
 import {
   createSpectrumEngineController,
   createViewportInteractionController,
   type EngineChangeEvent,
   type EngineSelectionMode,
   type SpectrumEngineControllerOptions,
-} from "@trace-kit/renderers/controller";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import {
   WebGL2FigureRenderer,
   type WebGL2FigureRendererOptions,
-} from "@trace-kit/renderers/webgl2";
+} from "@nmdevs/trace-kit-renderers/webgl2";
 import { withBindingScope } from "../../shell/binding-scope.js";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 import {

@@ -173,7 +173,7 @@ status and print a usage message, and it MUST NOT write a `.changeset/*.md` file
 
 #### Scenario: Running with a message still writes the changeset as before
 - **GIVEN**: the `.changeset/` directory in its current state
-- **WHEN**: `node scripts/add-changeset.mjs "fix: correct decimation edge case" patch @trace-kit/core` runs
+- **WHEN**: `node scripts/add-changeset.mjs "fix: correct decimation edge case" patch @nmdevs/trace-kit-core` runs
 - **THEN**: the process exits `0` and a new `.changeset/*.md` file is written whose body is
   exactly `"fix: correct decimation edge case"`, with no placeholder text
 
@@ -485,7 +485,7 @@ therefore be reshaped rather than the coverage reduced.
 
 #### Scenario: The reported errors were never real type errors
 - **GIVEN**: the same workspace
-- **WHEN**: `pnpm --filter @trace-kit/core typecheck:test` is run (the package's existing
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-core typecheck:test` is run (the package's existing
   `tsc -p tsconfig.test.json --noEmit` script)
 - **THEN**: it exits `0` — the project compiles under the same compiler, so any diagnostic of that
   form from the linter is a configuration defect and MUST be fixed in `eslint.config.js`, not by
@@ -518,7 +518,7 @@ therefore be reshaped rather than the coverage reduced.
 - **THEN**: none contains `d3-scale`, `@vue/test-utils`, `vue-tsc`, `@vitejs/plugin-vue`, `vue-eslint-parser`, or `eslint-plugin-vue`
 
 ### Requirement: `scripts/verify-catalog-discipline.mjs` Exempts `peerDependencies` From Exact `"catalog:"` Enforcement
-`scripts/verify-catalog-discipline.mjs` MUST continue enforcing exact `"catalog:"` specifiers for every catalog-governed package name across `dependencies`, `devDependencies`, and `optionalDependencies`, and MUST exempt `peerDependencies` from exact `"catalog:"` enforcement so publishable framework adapters (`@trace-kit/vue` and downstream `@trace-kit/react`) can declare consumer semver peer ranges (e.g., `"vue": "^3.4.0"`, `"react": "^18.3.0 || ^19.0.0"`). `packages/core/test/catalog-discipline.test.ts` MUST cover this rule with both positive (`peerDependencies` semver range allowed) and negative (`dependencies`, `devDependencies`, `optionalDependencies` literal versions still rejected) unit tests.
+`scripts/verify-catalog-discipline.mjs` MUST continue enforcing exact `"catalog:"` specifiers for every catalog-governed package name across `dependencies`, `devDependencies`, and `optionalDependencies`, and MUST exempt `peerDependencies` from exact `"catalog:"` enforcement so publishable framework adapters (`@nmdevs/trace-kit-vue` and downstream `@nmdevs/trace-kit-react`) can declare consumer semver peer ranges (e.g., `"vue": "^3.4.0"`, `"react": "^18.3.0 || ^19.0.0"`). `packages/core/test/catalog-discipline.test.ts` MUST cover this rule with both positive (`peerDependencies` semver range allowed) and negative (`dependencies`, `devDependencies`, `optionalDependencies` literal versions still rejected) unit tests.
 
 #### Scenario: checkCatalogDiscipline permits semver peer ranges in peerDependencies for catalog-governed packages
 - **GIVEN**: a fixture `package.json` declaring `"peerDependencies": { "vue": "^3.4.0" }` and `"devDependencies": { "vue": "catalog:" }` while `vue` is present in `pnpm-workspace.yaml`'s `catalog:`
@@ -539,11 +539,11 @@ therefore be reshaped rather than the coverage reduced.
 `packages/vue/tsconfig.json` MUST extend `../../tsconfig.base.json`, declare `"lib": ["ES2022", "DOM"]`, declare neither `baseUrl` nor `allowImportingTsExtensions`, and MUST NOT relax any governed strictness flag (`strict`, `noUncheckedIndexedAccess`, etc.). `packages/vue/tsconfig.test.json` and `packages/vue/tsconfig.dts.json` MUST likewise declare no `baseUrl` and no relaxed strictness flags.
 
 `eslint.config.js` MUST wire `packages/vue` for full type-aware linting under `typescript@6.0.3` and `eslint@10.14.0`:
-- Add `"packages/vue/tsup.config.ts"` to `projectService.allowDefaultProject` and raise `maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING` from `8` to `10` (providing headroom for both `@trace-kit/vue` and parallel Change `11` `@trace-kit/react`).
+- Add `"packages/vue/tsup.config.ts"` to `projectService.allowDefaultProject` and raise `maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING` from `8` to `10` (providing headroom for both `@nmdevs/trace-kit-vue` and parallel Change `11` `@nmdevs/trace-kit-react`).
 - Add `"packages/vue/test/**"` to the `projectService` block's `ignores`.
 - Add `"packages/vue/test/**/*.ts"` to the classic `parserOptions.project` block's `files` and `"packages/vue/tsconfig.test.json"` to its `parserOptions.project` array.
 
-`packages/vue/package.json` MUST declare `build`, `typecheck`, `typecheck:test`, `lint`, and `test` scripts so `pnpm exec turbo run build`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm run test`, and `scripts/verify-turbo-ran.mjs` automatically execute `@trace-kit/vue` with zero `.github/workflows/ci.yml` modifications and zero Node deprecation warnings.
+`packages/vue/package.json` MUST declare `build`, `typecheck`, `typecheck:test`, `lint`, and `test` scripts so `pnpm exec turbo run build`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm run test`, and `scripts/verify-turbo-ran.mjs` automatically execute `@nmdevs/trace-kit-vue` with zero `.github/workflows/ci.yml` modifications and zero Node deprecation warnings.
 
 #### Scenario: packages/vue tsconfigs inherit base strictness without baseUrl or allowImportingTsExtensions
 - **GIVEN**: `packages/vue/tsconfig.json`, `packages/vue/tsconfig.dts.json`, and `packages/vue/tsconfig.test.json`
@@ -552,35 +552,35 @@ therefore be reshaped rather than the coverage reduced.
 
 #### Scenario: ESLint enforces type-aware no-explicit-any and no-restricted-syntax across packages/vue/src, test, and tsup.config.ts
 - **GIVEN**: `eslint.config.js` configured for `packages/vue`
-- **WHEN**: `pnpm exec turbo run lint --filter=@trace-kit/vue` runs, AND an ESLint Node-API check lints inline fixtures containing `: any` and `as unknown as` under virtual paths in `packages/vue/src/` and `packages/vue/test/`
-- **THEN**: `turbo run lint --filter=@trace-kit/vue` exits `0` cleanly, and the negative checks report `@typescript-eslint/no-explicit-any` and `no-restricted-syntax` with full type information
+- **WHEN**: `pnpm exec turbo run lint --filter=@nmdevs/trace-kit-vue` runs, AND an ESLint Node-API check lints inline fixtures containing `: any` and `as unknown as` under virtual paths in `packages/vue/src/` and `packages/vue/test/`
+- **THEN**: `turbo run lint --filter=@nmdevs/trace-kit-vue` exits `0` cleanly, and the negative checks report `@typescript-eslint/no-explicit-any` and `no-restricted-syntax` with full type information
 
-#### Scenario: Turbo build, typecheck, lint, and test execute @trace-kit/vue cleanly without ci.yml changes
+#### Scenario: Turbo build, typecheck, lint, and test execute @nmdevs/trace-kit-vue cleanly without ci.yml changes
 - **GIVEN**: `packages/vue/package.json` scripts and an untouched `.github/workflows/ci.yml`
 - **WHEN**: `pnpm exec turbo run build`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, and `pnpm run test` run across the workspace
-- **THEN**: every command exits `0`, includes `@trace-kit/vue` in its executed task summary, passes `scripts/verify-turbo-ran.mjs`, and emits zero repository-caused Node deprecation warnings
+- **THEN**: every command exits `0`, includes `@nmdevs/trace-kit-vue` in its executed task summary, passes `scripts/verify-turbo-ran.mjs`, and emits zero repository-caused Node deprecation warnings
 
-### Requirement: Catalog Discipline and ESLint Coverage for @trace-kit/react
+### Requirement: Catalog Discipline and ESLint Coverage for @nmdevs/trace-kit-react
 `react`, `react-dom`, `@types/react`, and `@types/react-dom` MUST be pinned in `pnpm-workspace.yaml` under `catalog:` and referenced via `"catalog:"` in `packages/react/package.json`. Root `eslint.config.js` MUST type-check and enforce `@typescript-eslint/no-explicit-any` and `no-restricted-syntax` across `packages/react/src/**`, `packages/react/test/**`, and `packages/react/tsup.config.ts`. `packages/core`, `packages/renderers`, `packages/vue`, and `apps/playground` MUST NOT declare any `react` or `react-dom` dependency.
 
 #### Scenario: Catalog discipline, zero React leakage, and ESLint rules are verified in CI
 - **GIVEN**: The monorepo workspace with `packages/react` added
-- **WHEN**: `verify-catalog-discipline.mjs`, `CI=true turbo run lint`, and `@trace-kit/react` static build/lint meta-tests run
+- **WHEN**: `verify-catalog-discipline.mjs`, `CI=true turbo run lint`, and `@nmdevs/trace-kit-react` static build/lint meta-tests run
 - **THEN**: All checks exit 0, `packages/core`, `packages/renderers`, `packages/vue`, and `apps/playground` have zero `react`/`react-dom` dependencies, and ESLint flags violations in `packages/react/src` and `packages/react/test`
 
 ### Requirement: Tri-Surface GitHub Pages Staging Workflow
-`.github/workflows/pages.yml` MUST build all four workspace packages (`@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, `@trace-kit/react`) and all four static web surfaces with their respective subpath bases:
-1. `@trace-kit/playground` with `PLAYGROUND_BASE: /trace-kit/` staged into `_site/`.
-2. `@trace-kit/vue-sandbox` with `SANDBOX_BASE: /trace-kit/vue/` staged into `_site/vue/`.
-3. `@trace-kit/react-sandbox` with `SANDBOX_BASE: /trace-kit/react/` staged into `_site/react/`.
-4. `@trace-kit/docs` with `DOCS_BASE: /trace-kit/docs/` staged into `_site/docs/` from `apps/docs/.vitepress/dist/.`.
+`.github/workflows/pages.yml` MUST build all four workspace packages (`@nmdevs/trace-kit-core`, `@nmdevs/trace-kit-renderers`, `@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`) and all four static web surfaces with their respective subpath bases:
+1. `@nmdevs/trace-kit-playground` with `PLAYGROUND_BASE: /trace-kit/` staged into `_site/`.
+2. `@nmdevs/trace-kit-vue-sandbox` with `SANDBOX_BASE: /trace-kit/vue/` staged into `_site/vue/`.
+3. `@nmdevs/trace-kit-react-sandbox` with `SANDBOX_BASE: /trace-kit/react/` staged into `_site/react/`.
+4. `@nmdevs/trace-kit-docs` with `DOCS_BASE: /trace-kit/docs/` staged into `_site/docs/` from `apps/docs/.vitepress/dist/.`.
 
 The workflow MUST preserve Node `24`, `pnpm install --frozen-lockfile`, and `_site/.nojekyll` creation before uploading `_site` via `actions/upload-pages-artifact`.
 
 #### Scenario: GitHub Pages workflow stages Playground, Vue Sandbox, React Sandbox, and Docs Portal under _site/
 - **GIVEN**: `.github/workflows/pages.yml`
 - **WHEN**: its build and staging steps are inspected and validated
-- **THEN**: it builds `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`, builds `@trace-kit/playground` (`PLAYGROUND_BASE: /trace-kit/`), `@trace-kit/vue-sandbox` (`SANDBOX_BASE: /trace-kit/vue/`), `@trace-kit/react-sandbox` (`SANDBOX_BASE: /trace-kit/react/`), and `@trace-kit/docs` (`DOCS_BASE: /trace-kit/docs/`), and stages `_site/`, `_site/vue/`, `_site/react/`, `_site/docs/`, and `_site/.nojekyll`
+- **THEN**: it builds `@nmdevs/trace-kit-core`, `@nmdevs/trace-kit-renderers`, `@nmdevs/trace-kit-vue`, and `@nmdevs/trace-kit-react`, builds `@nmdevs/trace-kit-playground` (`PLAYGROUND_BASE: /trace-kit/`), `@nmdevs/trace-kit-vue-sandbox` (`SANDBOX_BASE: /trace-kit/vue/`), `@nmdevs/trace-kit-react-sandbox` (`SANDBOX_BASE: /trace-kit/react/`), and `@nmdevs/trace-kit-docs` (`DOCS_BASE: /trace-kit/docs/`), and stages `_site/`, `_site/vue/`, `_site/react/`, `_site/docs/`, and `_site/.nojekyll`
 
 ### Requirement: Workspace Integration for `apps/react-sandbox` Preserving 12-Project Root Vitest Gate and `**/*.ts` ESLint Glob
 Registering `apps/react-sandbox` in the workspace MUST satisfy every existing monorepo toolchain invariant:
@@ -591,19 +591,19 @@ Registering `apps/react-sandbox` in the workspace MUST satisfy every existing mo
 #### Scenario: Full workspace verification gates remain green with apps/react-sandbox registered
 - **GIVEN**: the live monorepo workspace with `apps/react-sandbox` present
 - **WHEN**: `node scripts/verify-catalog-discipline.mjs`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm run test` execute
-- **THEN**: every command exits `0`, `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts` pass their 12-project root `vitest.config.ts` assertions, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@trace-kit/react-sandbox`
+- **THEN**: every command exits `0`, `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts` pass their 12-project root `vitest.config.ts` assertions, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@nmdevs/trace-kit-react-sandbox`
 
 ### Requirement: Bilingual README Synchronization for Tri-Surface Showcase and Step 11.5 Accessibility
 Both `README.md` (English) and `README.es.md` (Spanish) MUST be synchronized to document:
 1. All three live GitHub Pages showcase links (`/trace-kit/`, `/trace-kit/vue/`, `/trace-kit/react/`).
-2. Step 11.5 DOM Accessibility (`a11y` prop, `sr-only` semantic table, debounced `aria-live="polite"`, `projectA11yTable`) and focus-scoped keyboard shortcut navigation (`Arrow*` 10%, `Shift+Arrow*` 2% fine step, `+`/`=` zoom in, `-`/`_` zoom out, `Home`/`0` reset, `Escape` cancel) for both `@trace-kit/vue` and `@trace-kit/react`.
+2. Step 11.5 DOM Accessibility (`a11y` prop, `sr-only` semantic table, debounced `aria-live="polite"`, `projectA11yTable`) and focus-scoped keyboard shortcut navigation (`Arrow*` 10%, `Shift+Arrow*` 2% fine step, `+`/`=` zoom in, `-`/`_` zoom out, `Home`/`0` reset, `Escape` cancel) for both `@nmdevs/trace-kit-vue` and `@nmdevs/trace-kit-react`.
 3. Updated monorepo directory tree including `apps/react-sandbox`.
-4. Development command `pnpm --filter @trace-kit/react-sandbox dev`.
+4. Development command `pnpm --filter @nmdevs/trace-kit-react-sandbox dev`.
 
 #### Scenario: Both README.md and README.es.md contain tri-surface links, Step 11.5 keyboard/a11y docs, and react-sandbox commands
 - **GIVEN**: `README.md` and `README.es.md` at the repository root
 - **WHEN**: both files are inspected
-- **THEN**: each file links to `/trace-kit/`, `/trace-kit/vue/`, and `/trace-kit/react/`, documents the Step 11.5 accessibility layer and keyboard shortcuts (including `Shift+Arrow` 2% fine step), lists `apps/react-sandbox` in the repository structure, and includes `pnpm --filter @trace-kit/react-sandbox dev`
+- **THEN**: each file links to `/trace-kit/`, `/trace-kit/vue/`, and `/trace-kit/react/`, documents the Step 11.5 accessibility layer and keyboard shortcuts (including `Shift+Arrow` 2% fine step), lists `apps/react-sandbox` in the repository structure, and includes `pnpm --filter @nmdevs/trace-kit-react-sandbox dev`
 
 ### Requirement: Catalog-Pinned Packaging and Tree-Shaking Verification Tooling
 `pnpm-workspace.yaml`'s `catalog:` block MUST pin `'publint': '0.3.25'`, `'@arethetypeswrong/core': '0.18.5'`, and `'esbuild': '0.28.2'` (exact **stable** releases published at least **two days** before the change cutoff with zero prerelease identifiers `-rc`, `-beta`, `-alpha`, `-next`, `-dev`). Typed declaration sidecars (`scripts/verify-package-exports.d.mts` and `scripts/verify-treeshaking.d.mts`, matching `scripts/verify-catalog-discipline.d.mts`) MUST accompany the verification scripts so strict TypeScript Vitest meta-tests import them with zero `any` or untyped-module suppressions. Under locked Option A, `next` MUST NOT be added to `pnpm-workspace.yaml` or any workspace `package.json`.
@@ -625,7 +625,7 @@ Implementing `package-exports-and-treeshaking-gates` MUST strictly preserve exis
 - **THEN**: root `vitest.config.ts` retains its exact 12 projects, `tsconfig.base.json` retains `target: "ES2022"` with no `tsup` target override, all four Node 24 workspace toolchain files remain unchanged at Node 24, and all new Step 12 tests execute cleanly inside existing projects
 
 ### Requirement: Workspace Integration for `apps/docs` Preserving 12-Project Root Vitest Gate, Catalog Prerelease Policy, and Type-Aware ESLint
-Registering `apps/docs` (`@trace-kit/docs`) in the workspace MUST satisfy every existing monorepo toolchain invariant:
+Registering `apps/docs` (`@nmdevs/trace-kit-docs`) in the workspace MUST satisfy every existing monorepo toolchain invariant:
 1. Root `vitest.config.ts` MUST remain untouched at its exact `12`-project workspace list (preserving assertions in `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts`). `apps/docs` MUST run its tests via its own local `apps/docs/vitest.config.ts` invoked by `"test": "vitest run"`.
 2. `pnpm-workspace.yaml`'s `catalog:` MUST retain zero prerelease specifiers (`packages/core/test/catalog-discipline.test.ts` stays green without weakening). `apps/docs/package.json` MUST pin `"vitepress": "2.0.0-alpha.21"` directly in its app-local `devDependencies` (not in `catalog:`) and MUST resolve every catalog-governed dependency (`vue`, `react`, `react-dom`, `@types/react`, `@types/react-dom`, `vite`, `vitest`, `typescript`, `eslint`, `typescript-eslint`, `happy-dom`, `@types/node`) via `"catalog:"`.
 3. `apps/docs/tsconfig.json` MUST extend `../../tsconfig.base.json` with `"noEmit": true` and MUST NOT relax any governed strictness flag (`checkTsconfigStrictness` returns `[]`).
@@ -635,15 +635,15 @@ Registering `apps/docs` (`@trace-kit/docs`) in the workspace MUST satisfy every 
 #### Scenario: Full workspace verification gates remain green with apps/docs registered
 - **GIVEN**: the monorepo workspace with `apps/docs` present
 - **WHEN**: `node scripts/verify-catalog-discipline.mjs`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm exec turbo run test --concurrency=2` execute
-- **THEN**: every command exits `0`, `packages/core/test/catalog-discipline.test.ts` passes with zero prereleases in `catalog:`, root `vitest.config.ts` retains its exact 12 projects, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@trace-kit/docs`
+- **THEN**: every command exits `0`, `packages/core/test/catalog-discipline.test.ts` passes with zero prereleases in `catalog:`, root `vitest.config.ts` retains its exact 12 projects, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@nmdevs/trace-kit-docs`
 
 ### Requirement: Root README Links Updated for Documentation Portal
-Both `README.md` (English) and `README.es.md` (Spanish) MUST be updated to link to the live documentation portal (`/trace-kit/docs/`), list `apps/docs` in the repository directory tree, and document `pnpm --filter @trace-kit/docs dev` in the local development commands.
+Both `README.md` (English) and `README.es.md` (Spanish) MUST be updated to link to the live documentation portal (`/trace-kit/docs/`), list `apps/docs` in the repository directory tree, and document `pnpm --filter @nmdevs/trace-kit-docs dev` in the local development commands.
 
 #### Scenario: Both README.md and README.es.md reference the docs portal and local dev command
 - **GIVEN**: `README.md` and `README.es.md` at the repository root
 - **WHEN**: both files are inspected
-- **THEN**: each file links to `https://nelomr.github.io/trace-kit/docs/`, lists `apps/docs` in the repository tree, and includes `pnpm --filter @trace-kit/docs dev`
+- **THEN**: each file links to `https://nelomr.github.io/trace-kit/docs/`, lists `apps/docs` in the repository tree, and includes `pnpm --filter @nmdevs/trace-kit-docs dev`
 
 ### Requirement: Root Coverage and Template Scripts, Catalog Pinning, and Zero New Overrides
 Root `package.json` MUST declare:
@@ -659,9 +659,9 @@ Root `package.json` MUST declare:
 - **THEN**: `devDependencies["@vitest/coverage-v8"] === "catalog:"`, `scripts["test:coverage"]` and `scripts["verify:templates"]` exist, `pnpm.overrides` contains zero new entries beyond `esbuild`, and `pnpm audit --audit-level=moderate` reports `0` vulnerabilities
 
 ### Requirement: Quad-Surface GitHub Pages Workflow Publishes the 12-Route Playground Including `/stress-test-lab`
-`.github/workflows/pages.yml` MUST continue staging all four static surfaces (`/`, `/vue/`, `/react/`, `/docs/`) under `_site/` with `_site/.nojekyll`, and building `@trace-kit/playground` with `PLAYGROUND_BASE: /trace-kit/` MUST bundle the 12th route (`/stress-test-lab`) into `apps/playground/dist/` with zero COOP/COEP header requirements.
+`.github/workflows/pages.yml` MUST continue staging all four static surfaces (`/`, `/vue/`, `/react/`, `/docs/`) under `_site/` with `_site/.nojekyll`, and building `@nmdevs/trace-kit-playground` with `PLAYGROUND_BASE: /trace-kit/` MUST bundle the 12th route (`/stress-test-lab`) into `apps/playground/dist/` with zero COOP/COEP header requirements.
 
-#### Scenario: Production build of `@trace-kit/playground` for `/trace-kit/` includes `/stress-test-lab`
+#### Scenario: Production build of `@nmdevs/trace-kit-playground` for `/trace-kit/` includes `/stress-test-lab`
 - **GIVEN**: `apps/playground` with `/stress-test-lab` registered in `apps/playground/src/views/index.ts`
-- **WHEN**: `PLAYGROUND_BASE=/trace-kit/ pnpm --filter @trace-kit/playground build` executes
+- **WHEN**: `PLAYGROUND_BASE=/trace-kit/ pnpm --filter @nmdevs/trace-kit-playground build` executes
 - **THEN**: the Vite production build exits `0` and produces `apps/playground/dist/index.html` and bundled assets containing the `/stress-test-lab` route without requiring COOP/COEP headers

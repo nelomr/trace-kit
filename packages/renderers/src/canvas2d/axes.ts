@@ -7,7 +7,7 @@
  * lives in `../layout/` and is shared with the SVG exporter; the symbols below are re-exported
  * only so existing imports keep resolving.
  */
-import { projectY, type ViewportTransform } from "@trace-kit/core";
+import { projectY, type ViewportTransform } from "@nmdevs/trace-kit-core";
 import type { AxisLayout, FigureStyle } from "../style.js";
 import type { TraceDrawingContext } from "../surface.js";
 

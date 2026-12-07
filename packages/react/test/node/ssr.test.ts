@@ -5,14 +5,14 @@ import {
   createCrosshairSyncBus,
   createSpectrumDataPayload,
   createTraceCollection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { createElement, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TraceSpectrumViewer, snapshotDomain, useSpectrumEngine } from "../../src/index.js";
 
 describe("react-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
-  it("imports @trace-kit/react cleanly in plain Node with zero DOM globals", () => {
+  it("imports @nmdevs/trace-kit-react cleanly in plain Node with zero DOM globals", () => {
     expect(typeof window).toBe("undefined");
     expect(typeof document).toBe("undefined");
     expect(typeof TraceSpectrumViewer).toBe("object");

@@ -6,7 +6,7 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { FigureRenderer, FigureRendererKind } from "../../src/figure-renderer.js";
 
 // @ts-expect-error — missing `setDecimation` names it as the absent member.

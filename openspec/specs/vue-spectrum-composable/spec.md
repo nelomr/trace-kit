@@ -5,7 +5,7 @@
 ## Requirements
 
 ### Requirement: Canonical `useSpectrumEngine(container, options)` API and Mount-Time Forwarding
-`@trace-kit/vue` MUST export `useSpectrumEngine(container, options?)` accepting a `MaybeRefOrGetter<HTMLElement | null | undefined>` host container and optional `UseSpectrumEngineOptions`. Reactive options (`data`, `traces`, `revision`, `domain`, `mode`, `decimation`, `interactive`, `dragMode`, `homeDomain`, `syncBus`, `crosshair`, `rangeSelection`, `syncId`) MUST accept `MaybeRefOrGetter<T>` values. Mount-time immutable options MUST be forwarded to `createSpectrumEngineController`: `figureStyle` (mapped to `style`), `axes`, `yAxes`, `hysteresis`, `decimationPort` (unwrapped via `toRaw`), `settlementSink` (unwrapped via `toRaw`), `autoResize` (default `true`), `initialWidth`, `initialHeight`, `initialDpr`, and grouped `platform` (`SpectrumEnginePlatformOptions`: `createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`).
+`@nmdevs/trace-kit-vue` MUST export `useSpectrumEngine(container, options?)` accepting a `MaybeRefOrGetter<HTMLElement | null | undefined>` host container and optional `UseSpectrumEngineOptions`. Reactive options (`data`, `traces`, `revision`, `domain`, `mode`, `decimation`, `interactive`, `dragMode`, `homeDomain`, `syncBus`, `crosshair`, `rangeSelection`, `syncId`) MUST accept `MaybeRefOrGetter<T>` values. Mount-time immutable options MUST be forwarded to `createSpectrumEngineController`: `figureStyle` (mapped to `style`), `axes`, `yAxes`, `hysteresis`, `decimationPort` (unwrapped via `toRaw`), `settlementSink` (unwrapped via `toRaw`), `autoResize` (default `true`), `initialWidth`, `initialHeight`, `initialDpr`, and grouped `platform` (`SpectrumEnginePlatformOptions`: `createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`).
 
 #### Scenario: Mount-time options including figureStyle, platform seams, syncBus, crosshair, and rangeSelection forward cleanly
 - **GIVEN**: a host `HTMLElement` in `vue-dom` and `useSpectrumEngine(containerRef, { figureStyle, axes, yAxes, hysteresis, autoResize: false, initialWidth: 640, initialHeight: 320, initialDpr: 2, platform, syncBus, rangeSelection: true, syncId: "chart-a" })`
@@ -76,7 +76,7 @@ Because `SpectrumEngineController.setTraces(collection)` overwrites `effectiveDo
 - **THEN**: `interaction.value?.dragMode === "box-zoom"` and `interaction.value?.homeDomain` equals `{ xMin: 5, xMax: 25, yMin: -50, yMax: 0 }`
 
 ### Requirement: Plain `snapshotDomain()` Emission and Dual Echo Suppression Guard
-`@trace-kit/vue` MUST export the pure helper `snapshotDomain(domain: ViewportDomain): ViewportDomain` which returns a fresh, plain `{ xMin, xMax, yMin, yMax }` object copying the four scalar coordinates from `domain`. `@trace-kit/vue` MUST NEVER emit `controller.domain` (the live `#domainView` getter reference) into Vue reactive state, `onDomainChange`, `update:domain`, or `domainChange`. Instead, whenever interaction or programmatic mutation updates the domain, the adapter MUST:
+`@nmdevs/trace-kit-vue` MUST export the pure helper `snapshotDomain(domain: ViewportDomain): ViewportDomain` which returns a fresh, plain `{ xMin, xMax, yMin, yMax }` object copying the four scalar coordinates from `domain`. `@nmdevs/trace-kit-vue` MUST NEVER emit `controller.domain` (the live `#domainView` getter reference) into Vue reactive state, `onDomainChange`, `update:domain`, or `domainChange`. Instead, whenever interaction or programmatic mutation updates the domain, the adapter MUST:
 1. Create a fresh snapshot `S = snapshotDomain(domain)`.
 2. Record `S` in the adapter's emitted-snapshot tracker (e.g. `WeakSet<ViewportDomain>` / `lastEmittedDomain`) prior to emission.
 3. Update shallow reactive `domain.value = S`.
@@ -131,7 +131,7 @@ Every imperative method MUST be safe to invoke before mount (`controller.value =
 - **THEN**: each call delegates to the corresponding method on `controller` or `interaction`, updates reactive `domain.value` via `snapshotDomain(...)`, and returns the delegated boolean result
 
 ### Requirement: Opt-In `CrosshairController` Integration, Zero-Re-Render Pointer Isolation, and Strict Teardown Order
-`useSpectrumEngine` MUST integrate `createCrosshairController` strictly on an opt-in basis with 1:1 parity to `@trace-kit/react`:
+`useSpectrumEngine` MUST integrate `createCrosshairController` strictly on an opt-in basis with 1:1 parity to `@nmdevs/trace-kit-react`:
 1. **Opt-in activation**:
    - When `crosshair` is omitted/`undefined` and `syncBus` is omitted/`null`/`undefined`, `useSpectrumEngine` MUST instantiate **zero** `CrosshairController` (`handle.crosshair.value === null`) and insert **zero** `[data-trace-kit-overlay="crosshair"]` DOM elements.
    - When `syncBus` is non-nullish and `crosshair !== false`, OR when `crosshair` is `true` or a `TraceCrosshairOptions` object, `useSpectrumEngine` MUST instantiate `createCrosshairController`, wrap it with `markRaw(...)`, assign it to `handle.crosshair` (`shallowRef`), unwrap `syncBus` via `toRaw(...)`, forward `syncId` as `sourceId`, forward `platform.requestAnimationFrame` / `platform.cancelAnimationFrame`, and forward `onCrosshairChange` as `onReadout`.
@@ -159,7 +159,7 @@ Every imperative method MUST be safe to invoke before mount (`controller.value =
 - **THEN**: `handle.controller.value` remains strictly identical (`===`) across the bus swap, `handle.crosshair.value?.bus === busB`, and teardown executes in exact order `["crosshair:dispose", "interaction:dispose", "controller:dispose"]` with `busB` cleared before canvases unmount
 
 ### Requirement: Opt-In `RangeSelectionController` Integration, `dragMode: "brush"` Coordination, Zero-Re-Render Isolation, and Strict Teardown Order
-`useSpectrumEngine` MUST integrate `createRangeSelectionController` strictly on an opt-in basis with 1:1 parity to `@trace-kit/react`:
+`useSpectrumEngine` MUST integrate `createRangeSelectionController` strictly on an opt-in basis with 1:1 parity to `@nmdevs/trace-kit-react`:
 1. **Opt-in activation (never auto-enabled from `syncBus` alone)**:
    - Range selection MUST be active iff `rangeSelection !== false && (Boolean(rangeSelection) || dragMode === "brush")`.
    - When `rangeSelection` is omitted/`undefined`/`false` and `dragMode !== "brush"` (even when `syncBus` is provided), `useSpectrumEngine` MUST instantiate **zero** `RangeSelectionController` (`handle.rangeSelection.value === null`) and insert **zero** `<div data-trace-kit-overlay="selection">` DOM nodes — preserving 100% Step 13 crosshair-only DOM assertions.

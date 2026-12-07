@@ -5,7 +5,7 @@ import {
   createSpectrumDataPayload,
   type DecimationSelection,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { deriveDecimationTarget } from "../../src/rules/decimation.js";

@@ -4,8 +4,8 @@ import {
   PARITY_SCENARIO_FIXTURES,
   SVG_EXTENDED_SCENARIO_FIXTURES,
   type ScenarioFixture,
-} from "@trace-kit/renderers/fixtures";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/fixtures";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 
 // Goldens are generated and compared exclusively in CI on `ubuntu-latest` — Chromium's

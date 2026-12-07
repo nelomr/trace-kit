@@ -1,7 +1,7 @@
 // Ambient type declaration for the plain-JS ownership prototype, which stays `.mjs` and runnable
 // with no build step — see `ownership-prototype.mjs`'s own header comment for why. This file
 // exists only so `test/transport/ownership-prototype.test.ts` type-checks under
-// `tsc -p tsconfig.test.json --noEmit`; it is not part of the published `@trace-kit/core` build.
+// `tsc -p tsconfig.test.json --noEmit`; it is not part of the published `@nmdevs/trace-kit-core` build.
 
 export interface PrototypeRunOptions {
   mode?: "sync" | "transfer";

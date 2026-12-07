@@ -8,7 +8,7 @@
 ## Requirements
 
 ### Requirement: `RawSampleRing` Is a Frozen Public Structural Contract
-`@trace-kit/core` MUST export an interface `RawSampleRing` from
+`@nmdevs/trace-kit-core` MUST export an interface `RawSampleRing` from
 `packages/core/src/transport/streaming-contract.ts`, re-exported through the transport barrel,
 with exactly the members frozen by design.md §D6: `readonly capacity: number`,
 `readonly x: Retained<Float32Array>`, `readonly y: Retained<Float32Array>`,
@@ -85,7 +85,7 @@ by `buffer-ownership-protocol` and `spectrum-data-payload`; this requirement bin
   a real brand error and not a signature that rejects everything
 
 ### Requirement: `BucketAccumulator` Is a Frozen Public Structural Contract
-`@trace-kit/core` MUST export an interface `BucketAccumulator` with exactly the members frozen by
+`@nmdevs/trace-kit-core` MUST export an interface `BucketAccumulator` with exactly the members frozen by
 design.md §D6: `readonly bucketCount: number`, `readonly min: Retained<Float32Array>`,
 `readonly max: Retained<Float32Array>`, `readonly count: Retained<Int32Array>`,
 `bucketOrigin: number`, `domainMin: number`, `invBucketWidth: number`, `coveredFromSeq: number`,
@@ -172,7 +172,7 @@ and `rebuildDomain` MUST compute and return `partialHistory` accurately at runti
 - **THEN**: the returned result has `partialHistory === false`
 
 ### Requirement: Tier-1/2/3 Domain-Change Invalidation Executes Incrementally
-`@trace-kit/core` MUST implement all three domain-change invalidation tiers over `RawSampleRing`
+`@nmdevs/trace-kit-core` MUST implement all three domain-change invalidation tiers over `RawSampleRing`
 and `BucketAccumulator` without allocating arrays or per-sample objects on the hot path:
 - **Tier 1 (Aligned Pan via `applyDomainChange(accumulator, ring, request, stats?)` /
   `rotateBucketOrigin`)**: When `selectTier` selects tier `1` with signed integer shift `k`
@@ -382,7 +382,7 @@ upon as a constraint on `bucketCount`.
   applied unconditionally
 
 ### Requirement: Allocation-Free Incremental Ingest
-`@trace-kit/core` MUST provide working `ingestSample(ring, x, y, accumulator?)` and
+`@nmdevs/trace-kit-core` MUST provide working `ingestSample(ring, x, y, accumulator?)` and
 `ingestBatch(ring, xs, ys, offset, count, accumulator?)` executing in `O(new samples)` time with
 zero heap allocation on the hot path:
 - Every ingested sample MUST be written to `ring.x[ring.writeIndex]` and `ring.y[ring.writeIndex]`,
@@ -429,7 +429,7 @@ convention MUST be documented normatively in JSDoc on `RawSampleRing` and `Bucke
   single f32 quantization step, and the materialized payload carries `payload.xOrigin === 1550.0`
 
 ### Requirement: Zero-Allocation Materialization Into Retained SpectrumDataPayload
-`@trace-kit/core` MUST export `materializeBucketsToPayload(accumulator, payload, ringXOrigin?)`
+`@nmdevs/trace-kit-core` MUST export `materializeBucketsToPayload(accumulator, payload, ringXOrigin?)`
 and `materializeTier3ToPayload(target, targetBucketCount, domainMin, invBucketWidth, payload,
 ringXOrigin?)`, each writing directly into a caller-preallocated `Retained` `SpectrumDataPayload`
 with zero heap allocation, committing the emitted sample count via `commitPayloadRevision`, and
@@ -461,8 +461,8 @@ returning the emitted sample count:
 - **THEN**: `materializeBucketsToPayload` records `0` GC events while the allocating control
   records `> 0`
 
-### Requirement: Streaming Primitives Are Re-Exported From `@trace-kit/core`
-`@trace-kit/core` (root `.` entry) MUST export `MAX_BUCKETS`, `BUCKET_OVERSAMPLE_DEFAULT`,
+### Requirement: Streaming Primitives Are Re-Exported From `@nmdevs/trace-kit-core`
+`@nmdevs/trace-kit-core` (root `.` entry) MUST export `MAX_BUCKETS`, `BUCKET_OVERSAMPLE_DEFAULT`,
 `computeBucketCount`, `createRawSampleRing`, `createBucketAccumulator`, `selectTier`,
 `rotateBucketOrigin`, `ingestSample`, `ingestBatch`, `applyDomainChange`, `rebuildDomain`,
 `projectTier3`, `materializeBucketsToPayload`, and `materializeTier3ToPayload` together with their
@@ -470,6 +470,6 @@ public interfaces (`RawSampleRing`, `BucketAccumulator`, `TierResult`, `Tier1Res
 `Tier2Result`, `Tier3Result`, `TierSelectionRequest`, `Tier3ProjectionTarget`).
 
 #### Scenario: Root entry exposes the full streaming API in ESM and CJS
-- **GIVEN**: the built `@trace-kit/core` package
-- **WHEN**: imported via ESM `import('@trace-kit/core')` and CJS `require('@trace-kit/core')`
+- **GIVEN**: the built `@nmdevs/trace-kit-core` package
+- **WHEN**: imported via ESM `import('@nmdevs/trace-kit-core')` and CJS `require('@nmdevs/trace-kit-core')`
 - **THEN**: every listed streaming function and constant is defined and callable in both formats

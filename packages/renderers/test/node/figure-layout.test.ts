@@ -9,7 +9,7 @@ import {
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,8 +30,8 @@ import {
   type AxisLayout,
 } from "../../src/style.js";
 
-vi.mock("@trace-kit/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/core")>();
+vi.mock("@nmdevs/trace-kit-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-core")>();
   return {
     ...actual,
     selectTicks: vi.fn(actual.selectTicks),
@@ -352,7 +352,7 @@ describe("layout module neutrality", () => {
     const source = readFileSync(`${dir}figure-layout.ts`, "utf8");
     expect(source).toMatch(/selectTicks/);
     expect(source).toMatch(/selectLogTicks/);
-    expect(source).toMatch(/from\s+["']@trace-kit\/core["']/);
+    expect(source).toMatch(/from\s+["']@nmdevs\/trace-kit-core["']/);
     expect(source).not.toMatch(/Math\.(log10|pow)/);
   });
 });

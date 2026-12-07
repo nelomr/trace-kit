@@ -1,4 +1,4 @@
-import type { CrosshairSyncBus, SpectrumDataPayload, TraceCollection } from "@trace-kit/core";
+import type { CrosshairSyncBus, SpectrumDataPayload, TraceCollection } from "@nmdevs/trace-kit-core";
 import {
   DEFAULT_MIN_BOX_SIZE_CSS,
   createCrosshairController,
@@ -20,7 +20,7 @@ import {
   type ViewportInteractionController,
   type ViewportInteractionControllerOptions,
   type ViewportMutationReason,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import {
   getCurrentInstance,
   getCurrentScope,
@@ -85,7 +85,7 @@ function resolveBrushTrigger(
 }
 
 /**
- * Vue 3 composable bridging `@trace-kit/renderers/controller` (`SpectrumEngineController`
+ * Vue 3 composable bridging `@nmdevs/trace-kit-renderers/controller` (`SpectrumEngineController`
  * and `ViewportInteractionController`) with strict reactivity isolation (`markRaw` +
  * `shallowRef` + `shallowReadonly` + ingress `toRaw`), zero deep watchers, multi-frame
  * `v-model:domain` echo suppression, and deterministic SSR/component/`effectScope` lifecycles.

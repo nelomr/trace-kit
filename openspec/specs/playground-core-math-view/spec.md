@@ -4,7 +4,7 @@
 
 ### Requirement: Deterministic Synthetic Lorentzian Generator Into Preallocated Buffers
 The `/core-math` view MUST include a synthetic Lorentzian signal generator that writes directly
-into preallocated branded `Float32Array` buffers from `@trace-kit/core`, with no intermediate
+into preallocated branded `Float32Array` buffers from `@nmdevs/trace-kit-core`, with no intermediate
 array, and MUST be deterministic: identical seed and parameters produce byte-identical buffer
 contents across runs.
 
@@ -32,7 +32,7 @@ with the new parameters.
   tolerance
 
 ### Requirement: LTTB vs Min-Max Toggle Renders the Contractually Correct Output Shape
-Toggling between LTTB and Min-Max MUST invoke the corresponding `@trace-kit/core` function and
+Toggling between LTTB and Min-Max MUST invoke the corresponding `@nmdevs/trace-kit-core` function and
 MUST produce output of the contractually correct shape for each — an `Int32Array` of
 `threshold` indices for LTTB, `bucketCount * 2` values for Min-Max — with no reallocation across
 toggles.

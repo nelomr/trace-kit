@@ -8,8 +8,8 @@ import {
   type IndexBuffer,
   type SpectrumDataPayload,
   type YBuffer,
-} from "@trace-kit/core";
-import { Canvas2DRenderer, type AxisLayout, type FigureStyle } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import { Canvas2DRenderer, type AxisLayout, type FigureStyle } from "@nmdevs/trace-kit-renderers";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 import { withBindingScope } from "../../shell/binding-scope.js";
 import { generateLorentzian, type LorentzianParams } from "./lorentzian.js";

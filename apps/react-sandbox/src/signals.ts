@@ -8,8 +8,8 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 import type { ResolvedScheme } from "./theme.ts";
 
 export type ScenarioId = "fbg-1550" | "dwdm-40ch" | "live-60hz" | "log-y-mw";

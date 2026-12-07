@@ -6,7 +6,7 @@
  * never samples opaque black `(0, 0, 0, 1)`.
  */
 
-import { COLOR_SCALE_LUT_BYTES, COLOR_SCALE_LUT_ENTRIES } from "@trace-kit/core";
+import { COLOR_SCALE_LUT_BYTES, COLOR_SCALE_LUT_ENTRIES } from "@nmdevs/trace-kit-core";
 import {
   GL_CLAMP_TO_EDGE,
   GL_LINEAR,

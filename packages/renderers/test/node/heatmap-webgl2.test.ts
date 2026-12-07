@@ -8,7 +8,7 @@ import {
   appendMatrixRow,
   createMatrixDataPayload,
   createViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import {
   GL_CLAMP_TO_EDGE,

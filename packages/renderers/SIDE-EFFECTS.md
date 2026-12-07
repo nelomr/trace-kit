@@ -13,7 +13,7 @@ pure: it neither reaches outside the module nor can be observed by another modul
 
 ## `src/svg/`
 
-Cold, offline path; shipped only through the `@trace-kit/renderers/svg` subpath.
+Cold, offline path; shipped only through the `@nmdevs/trace-kit-renderers/svg` subpath.
 
 | File | Top-level content | Side effect |
 |---|---|---|
@@ -32,7 +32,7 @@ never inside a render loop.
 
 ## `src/webgl2/`
 
-Shipped only through the `@trace-kit/renderers/webgl2` subpath. The GLSL sources are string
+Shipped only through the `@nmdevs/trace-kit-renderers/webgl2` subpath. The GLSL sources are string
 constants concatenated at module scope by template literals over other constants, which is pure:
 nothing reaches a DOM or GL object at import time.
 
@@ -59,7 +59,7 @@ create GL objects, parse colors and grow scratch buffers, so they are exempt.
 
 ## `src/controller/`
 
-Shipped only through the `@trace-kit/renderers/controller` subpath. Coordinates `Canvas2DRenderer`
+Shipped only through the `@nmdevs/trace-kit-renderers/controller` subpath. Coordinates `Canvas2DRenderer`
 and `WebGL2FigureRenderer` without importing `src/svg/` or `src/font/`. No module touches a DOM
 global, acquires a rendering context, or registers an observer at import time.
 
@@ -134,7 +134,7 @@ block.
 
 ## `src/font/`
 
-Shipped only through the `@trace-kit/renderers/font` subpath, except `font/family.ts`, whose plain
+Shipped only through the `@nmdevs/trace-kit-renderers/font` subpath, except `font/family.ts`, whose plain
 string constant is re-exported from the root entry. `font/index.ts` holds one module-private `let`
 that is declared uninitialised: it is only assigned inside `ensureDefaultFont()` when a caller
 invokes it, never at import time.
@@ -147,7 +147,7 @@ invokes it, never at import time.
 
 ## `src/fixtures/`
 
-Shipped only through the `@trace-kit/renderers/fixtures` subpath. `fixtures/scenarios.ts` builds its
+Shipped only through the `@nmdevs/trace-kit-renderers/fixtures` subpath. `fixtures/scenarios.ts` builds its
 scenario payloads at import time, but that construction is deterministic, pure in-memory
 `TypedArray` allocation from fixed seeds and literals: it performs no I/O, reads no environment,
 touches no DOM or other global and registers nothing, so an unused import can still be dropped.
@@ -159,7 +159,7 @@ touches no DOM or other global and registers nothing, so an unused import can st
 ## `src/color-scale-gl/`
 
 Internal die-agnostic WebGL2 `256x1` `RGBA8` color-scale LUT texture and GLSL ES 3.00 seam shared
-by `@trace-kit/renderers/wafer` (Step 14) and future Step 14.5 (`spectral-heatmap-engine`). Never
+by `@nmdevs/trace-kit-renderers/wafer` (Step 14) and future Step 14.5 (`spectral-heatmap-engine`). Never
 imported by `.`, `./font`, `./svg`, `./webgl2`, `./controller`, or `./fixtures`.
 
 | File | Top-level content | Side effect |
@@ -171,7 +171,7 @@ imported by `.`, `./font`, `./svg`, `./webgl2`, `./controller`, or `./fixtures`.
 
 ## `src/wafer/`
 
-Dedicated 7th subpath shipped only through `@trace-kit/renderers/wafer`. Isolated from `.`,
+Dedicated 7th subpath shipped only through `@nmdevs/trace-kit-renderers/wafer`. Isolated from `.`,
 `./font`, `./svg`, `./webgl2`, `./controller`, and `./fixtures`. `webgl2-wafer-frame.ts` is
 covered by the strict allocation-free renderer hot-path ESLint rule block.
 
@@ -187,7 +187,7 @@ covered by the strict allocation-free renderer hot-path ESLint rule block.
 
 ## `src/heatmap/`
 
-Dedicated 8th subpath shipped only through `@trace-kit/renderers/heatmap`. Isolated from `.`,
+Dedicated 8th subpath shipped only through `@nmdevs/trace-kit-renderers/heatmap`. Isolated from `.`,
 `./font`, `./svg`, `./webgl2`, `./controller`, `./fixtures`, and `./wafer`.
 `webgl2-heatmap-frame.ts` is covered by the strict allocation-free renderer hot-path ESLint rule
 block.

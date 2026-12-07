@@ -10,7 +10,7 @@ import {
   type SpectrumDataPayload,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { buildTraceTransforms } from "../../src/layout/trace-transforms.js";
 

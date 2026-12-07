@@ -7,7 +7,7 @@ import {
   createSpectrumDataPayload,
   createTraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import type { FigureRenderer } from "../../src/figure-renderer.js";

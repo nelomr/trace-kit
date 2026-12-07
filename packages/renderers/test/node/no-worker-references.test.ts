@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-// `@trace-kit/renderers` is a headless drawing surface, not a transport: it never spawns a
+// `@nmdevs/trace-kit-renderers` is a headless drawing surface, not a transport: it never spawns a
 // worker, never posts a message, and never transfers a buffer. Those concerns belong entirely
 // to the host application (mirrors `apps/playground/test/node/no-transport-imports.test.ts`).
 // This scans the actual compiled-from source, not a snapshot, so it stays accurate as files

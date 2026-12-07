@@ -3,8 +3,8 @@ import {
   createSpectrumDataPayload,
   projectA11yTable,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import { StrictMode, act, createElement, useRef } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";

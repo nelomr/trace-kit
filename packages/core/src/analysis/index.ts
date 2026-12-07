@@ -1,6 +1,6 @@
 /**
  * Internal barrel re-exporting all 26 public analytical measurement runtime symbols and their
- * public TypeScript types for `@trace-kit/core`.
+ * public TypeScript types for `@nmdevs/trace-kit-core`.
  */
 export type {
   XUnitKind,

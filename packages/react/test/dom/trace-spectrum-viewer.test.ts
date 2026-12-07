@@ -1,4 +1,4 @@
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 import { act, createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { TraceSpectrumViewer } from "../../src/trace-spectrum-viewer.js";

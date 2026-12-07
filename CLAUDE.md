@@ -50,7 +50,7 @@ openspec/
    - In Vue 3, telemetry buffers must NEVER be wrapped in deep reactive proxies. Always isolate with `shallowRef` or `markRaw`.
    - In React, manage canvas references and render loops outside state renders via `useRef`.
 
-5. **Isomorphic Pure Core (`@trace-kit/core`):**
+5. **Isomorphic Pure Core (`@nmdevs/trace-kit-core`):**
    - Must execute in Node.js, Web Workers, and browsers.
    - Absolutely zero imports or references to `document`, `window`, `HTMLCanvasElement`, or browser globals.
 

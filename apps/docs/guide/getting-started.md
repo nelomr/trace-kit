@@ -7,17 +7,17 @@ TraceKit is a decoupled, zero-allocation scientific telemetry and physical signa
 Install the core numerical engine and headless renderers:
 
 ```bash
-pnpm add @trace-kit/core @trace-kit/renderers
+pnpm add @nmdevs/trace-kit-core @nmdevs/trace-kit-renderers
 ```
 
-If you are building with Vue 3 or React 18/19, install the corresponding framework adapter alongside `@trace-kit/core` and `@trace-kit/renderers`:
+If you are building with Vue 3 or React 18/19, install the corresponding framework adapter alongside `@nmdevs/trace-kit-core` and `@nmdevs/trace-kit-renderers`:
 
 ```bash
 # Vue 3 adapter (peer: vue ^3.4.0)
-pnpm add @trace-kit/vue
+pnpm add @nmdevs/trace-kit-vue
 
 # React 18 / 19 adapter (peer: react ^18.2.0 || ^19.0.0)
-pnpm add @trace-kit/react
+pnpm add @nmdevs/trace-kit-react
 ```
 
 ## Quickstart
@@ -32,9 +32,9 @@ Select your target framework below. The preference synchronizes across every mul
 ```vue
 <script setup lang="ts">
 import { markRaw, shallowRef } from "vue";
-import { TraceSpectrumViewer } from "@trace-kit/vue";
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import { TraceSpectrumViewer } from "@nmdevs/trace-kit-vue";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 
 const sampleCount = 100_000;
 const payload = markRaw(
@@ -80,9 +80,9 @@ const domain = shallowRef<ViewportDomain>({
 
 ```tsx
 import React, { useRef, useState } from "react";
-import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@trace-kit/react";
-import type { SpectrumDataPayload } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@nmdevs/trace-kit-react";
+import type { SpectrumDataPayload } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 
 export const SpectrumQuickstart: React.FC<{ data: SpectrumDataPayload }> = ({ data }) => {
   const viewerRef = useRef<SpectrumEngineHandle | null>(null);
@@ -111,11 +111,11 @@ export const SpectrumQuickstart: React.FC<{ data: SpectrumDataPayload }> = ({ da
 <template #vanilla>
 
 ```ts
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
 import {
   createSpectrumEngineController,
   createViewportInteractionController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 
 const container = document.getElementById("spectrum-host") as HTMLDivElement;
 const payload = createSpectrumDataPayload({
@@ -158,9 +158,9 @@ Run TraceKit directly in the browser with three self-contained Vite + TypeScript
 
 | Template | Stack | Repository Path | StackBlitz |
 |---|---|---|---|
-| **Vanilla TypeScript** | `@trace-kit/core` + `@trace-kit/renderers/controller` | [`examples/stackblitz/vanilla/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
-| **Vue 3** | `@trace-kit/vue` (`markRaw` + `shallowRef`) | [`examples/stackblitz/vue/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vue) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
-| **React 19** | `@trace-kit/react` (`useRef` isolation) | [`examples/stackblitz/react/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/react) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
+| **Vanilla TypeScript** | `@nmdevs/trace-kit-core` + `@nmdevs/trace-kit-renderers/controller` | [`examples/stackblitz/vanilla/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
+| **Vue 3** | `@nmdevs/trace-kit-vue` (`markRaw` + `shallowRef`) | [`examples/stackblitz/vue/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vue) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
+| **React 19** | `@nmdevs/trace-kit-react` (`useRef` isolation) | [`examples/stackblitz/react/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/react) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
 
 To benchmark up to `1,000,000` samples interactively across Lorentzian, Fano, Fabry-Perot, and Gaussian optical line shapes, open the [Stress-Test Lab (`#/stress-test-lab`)](https://nelomr.github.io/trace-kit/#/stress-test-lab) inside the 12-view [Vanilla Laboratory Workbench](https://nelomr.github.io/trace-kit/).
 
@@ -170,10 +170,10 @@ Every package declares `"sideEffects": false` and ships dual ESM/CJS builds with
 
 | Package | Entrypoints | Target Environment |
 |---|---|---|
-| `@trace-kit/core` | `.`, `/worker`, `/node` | Isomorphic ES2022 (Browser + Node.js, 0 DOM dependencies) |
-| `@trace-kit/renderers` | `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` | Browser Canvas2D / WebGL2 (`/svg`, `/font`, `/fixtures` isomorphic) |
-| `@trace-kit/vue` | `.` | Vue 3 (`^3.4.0`), SSR-safe |
-| `@trace-kit/react` | `.` | React 18 / 19 (`^18.2.0 \|\| ^19.0.0`), SSR-safe |
+| `@nmdevs/trace-kit-core` | `.`, `/worker`, `/node` | Isomorphic ES2022 (Browser + Node.js, 0 DOM dependencies) |
+| `@nmdevs/trace-kit-renderers` | `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` | Browser Canvas2D / WebGL2 (`/svg`, `/font`, `/fixtures` isomorphic) |
+| `@nmdevs/trace-kit-vue` | `.` | Vue 3 (`^3.4.0`), SSR-safe |
+| `@nmdevs/trace-kit-react` | `.` | React 18 / 19 (`^18.2.0 \|\| ^19.0.0`), SSR-safe |
 
 ## Verified Tree-Shaking & Bundle Budgets
 
@@ -200,7 +200,7 @@ TraceKit is distributed under the **Mozilla Public License 2.0 (`MPL-2.0`)**, an
 
 - **Commercial & Proprietary Integration**: You may combine TraceKit packages with closed-source applications and commercial SaaS products under your own license terms.
 - **File-Level Give-Back**: Modifications made directly to TraceKit source files must be made available under `MPL-2.0`.
-- **Historical Releases**: Prior releases up to and including `v1.1.0` (`@trace-kit/core <= 1.1.0`, `@trace-kit/renderers <= 1.1.0`, `@trace-kit/vue <= 1.0.1`, `@trace-kit/react <= 1.0.1`) remain irrevocably available under the MIT License; `MPL-2.0` governs all subsequent commits and releases.
+- **Historical Releases**: Prior releases up to and including `v1.1.0` (`@nmdevs/trace-kit-core <= 1.1.0`, `@nmdevs/trace-kit-renderers <= 1.1.0`, `@nmdevs/trace-kit-vue <= 1.0.1`, `@nmdevs/trace-kit-react <= 1.0.1`) remain irrevocably available under the MIT License; `MPL-2.0` governs all subsequent commits and releases.
 
 ## Next Steps
 

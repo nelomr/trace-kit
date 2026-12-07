@@ -1,6 +1,6 @@
 /**
  * Pure, DOM-free decimation-invalidation adapters. They keep every `SpectrumDataPayload`
- * mutation and every `DecimationPort` buffer copy inside `@trace-kit/core`, so the renderer-side
+ * mutation and every `DecimationPort` buffer copy inside `@nmdevs/trace-kit-core`, so the renderer-side
  * viewport controller only ever talks to callback interfaces.
  *
  * - `createStreamingInvalidationAdapter` bridges a viewport change to the incremental

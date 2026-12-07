@@ -1,5 +1,5 @@
 /**
- * `@trace-kit/react`
+ * `@nmdevs/trace-kit-react`
  * Unmanaged-canvas, zero-overhead, SSR-safe React 18/19 adapter for TraceKit spectrum visualization.
  *
  * Exact runtime export surface (sorted):

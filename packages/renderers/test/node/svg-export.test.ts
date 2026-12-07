@@ -6,7 +6,7 @@ import {
   selectLogTicks,
   Y_SCALE_KIND_LOG,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -173,7 +173,7 @@ describe("module boundaries", () => {
     for (const match of source.matchAll(/from\s+["']([^"']+)["']/g)) {
       const specifier = match[1] ?? "";
       expect(specifier).not.toMatch(/canvas2d|\/font\/|\.\.\/index|fixtures/);
-      if (!specifier.startsWith(".")) expect(specifier).toBe("@trace-kit/core");
+      if (!specifier.startsWith(".")) expect(specifier).toBe("@nmdevs/trace-kit-core");
     }
     expect(source).not.toMatch(/\b(document|window|XMLSerializer|Path2D|HTMLCanvasElement)\b/);
   });
@@ -182,7 +182,7 @@ describe("module boundaries", () => {
     const pkg = JSON.parse(
       readFileSync(fileURLToPath(new URL("../../package.json", import.meta.url)), "utf8"),
     ) as { dependencies: Record<string, string> };
-    expect(Object.keys(pkg.dependencies)).toEqual(["@trace-kit/core"]);
+    expect(Object.keys(pkg.dependencies)).toEqual(["@nmdevs/trace-kit-core"]);
   });
 
   it("core contains no exporter", () => {

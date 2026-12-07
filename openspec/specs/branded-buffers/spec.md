@@ -35,7 +35,7 @@ simultaneously (e.g. `Retained<XBuffer>`, `Transit<Float32Array>`).
 - **THEN**: `tsc --noEmit` reports a type error for the fixture
 
 ### Requirement: Construction and Narrowing Contract
-For every branded axis (`"x"`, `"y"`, `"index"`, `"z"`), `@trace-kit/core` MUST export a narrowing constructor (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`) that accepts a plain, unbranded typed array of the matching element type and returns the branded retained type (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), and an allocating constructor (`allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`) that accepts a capacity and returns a newly allocated branded buffer of that capacity. Both constructor kinds MUST validate their input at the boundary (a detached source is rejected by the narrowing constructor; a negative or non-integer capacity is rejected by the allocating constructor) before returning a branded value, and MUST NOT use `as unknown as` or any other double assertion to produce the brand. `TransferableBacking` MUST remain unchanged (`TransitXBuffer | TransitYBuffer | TransitIndexBuffer`).
+For every branded axis (`"x"`, `"y"`, `"index"`, `"z"`), `@nmdevs/trace-kit-core` MUST export a narrowing constructor (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`) that accepts a plain, unbranded typed array of the matching element type and returns the branded retained type (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), and an allocating constructor (`allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`) that accepts a capacity and returns a newly allocated branded buffer of that capacity. Both constructor kinds MUST validate their input at the boundary (a detached source is rejected by the narrowing constructor; a negative or non-integer capacity is rejected by the allocating constructor) before returning a branded value, and MUST NOT use `as unknown as` or any other double assertion to produce the brand. `TransferableBacking` MUST remain unchanged (`TransitXBuffer | TransitYBuffer | TransitIndexBuffer`).
 
 #### Scenario: `asMatrixBuffer` rejects a detached `Float32Array` and `allocateMatrixBuffer` rejects invalid capacities
 - **GIVEN**: a detached `Float32Array` (`byteLength === 0` while `length > 0`) and invalid capacities `-1` and `1.5`
@@ -48,7 +48,7 @@ For every branded axis (`"x"`, `"y"`, `"index"`, `"z"`), `@trace-kit/core` MUST 
 - **THEN**: the returned value's `.length` is `256` and it satisfies the `MatrixBuffer` (`Branded<Float32Array, "z", "retained">`) branded type
 
 ### Requirement: Public Export Surface
-`@trace-kit/core`'s package entry point (`src/index.ts`) MUST export, and MUST export only as `export type` for type-only bindings (because `isolatedModules: true` is on): the axis and ownership brand types (`BufferAxis`, `OwnershipClass`, `Branded`, `XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`, `Retained`, `Transit`, `TransitXBuffer`, `TransitYBuffer`, `TransitIndexBuffer`, `TransitMatrixBuffer`, `TransferableBacking`) and the narrowing/allocating constructor functions for each axis (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`, `allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`). It MUST NOT export the internal boundary validators (`assertUsableBuffer`, `assertCapacity`).
+`@nmdevs/trace-kit-core`'s package entry point (`src/index.ts`) MUST export, and MUST export only as `export type` for type-only bindings (because `isolatedModules: true` is on): the axis and ownership brand types (`BufferAxis`, `OwnershipClass`, `Branded`, `XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`, `Retained`, `Transit`, `TransitXBuffer`, `TransitYBuffer`, `TransitIndexBuffer`, `TransitMatrixBuffer`, `TransferableBacking`) and the narrowing/allocating constructor functions for each axis (`asXBuffer`, `asYBuffer`, `asIndexBuffer`, `asMatrixBuffer`, `allocateXBuffer`, `allocateYBuffer`, `allocateIndexBuffer`, `allocateMatrixBuffer`). It MUST NOT export the internal boundary validators (`assertUsableBuffer`, `assertCapacity`).
 
 #### Scenario: `MatrixBuffer`, `TransitMatrixBuffer`, `asMatrixBuffer`, and `allocateMatrixBuffer` are exported cleanly under `isolatedModules: true`
 - **GIVEN**: `packages/core/src/index.ts`
@@ -61,5 +61,5 @@ form banned by CLAUDE.md rule 1.
 
 #### Scenario: Lint passes over the brand module
 - **GIVEN**: `packages/core/src/buffers/brand.ts` implements the brand generics
-- **WHEN**: `pnpm exec turbo run lint --filter=@trace-kit/core` runs
+- **WHEN**: `pnpm exec turbo run lint --filter=@nmdevs/trace-kit-core` runs
 - **THEN**: no violation is reported for `brand.ts`

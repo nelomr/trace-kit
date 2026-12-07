@@ -5,8 +5,8 @@ import {
   type DecimationSelection,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
-import type { FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
 import {
   FrameTelemetryRing,
   STRESS_TELEMETRY_SCHEMA_VERSION,

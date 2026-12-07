@@ -1,7 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { Pane } from "tweakpane";
 import type { InputBindingApi } from "@tweakpane/core";
-import type { TraceDrawingContext } from "@trace-kit/renderers";
+import type { TraceDrawingContext } from "@nmdevs/trace-kit-renderers";
 import { mount } from "../../src/views/core-math/mount.js";
 
 // Records every `setDecimation`/`render` call issued through the real `Canvas2DRenderer`,
@@ -13,8 +13,8 @@ const rendererCalls = vi.hoisted(
   (): Array<{ method: "setDecimation" | "render"; selection?: unknown }> => [],
 );
 
-vi.mock("@trace-kit/renderers", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/renderers")>();
+vi.mock("@nmdevs/trace-kit-renderers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-renderers")>();
   class SpyingCanvas2DRenderer extends actual.Canvas2DRenderer {
     override setDecimation(selection: Parameters<typeof actual.Canvas2DRenderer.prototype.setDecimation>[0]): void {
       rendererCalls.push({ method: "setDecimation", selection });
@@ -31,7 +31,7 @@ vi.mock("@trace-kit/renderers", async (importOriginal) => {
 // happy-dom's `HTMLCanvasElement.getContext` returns `null` with no 2D backend installed;
 // `Canvas2DRenderer` throws synchronously on that, so every test mounting the real `/core-math`
 // view needs a stub context installed first. This is the DOM-side equivalent of the fake
-// surface `@trace-kit/renderers`'s own lifecycle tests use.
+// surface `@nmdevs/trace-kit-renderers`'s own lifecycle tests use.
 let originalGetContext: typeof HTMLCanvasElement.prototype.getContext;
 let originalPath2D: typeof globalThis.Path2D;
 

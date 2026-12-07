@@ -29,13 +29,13 @@ const EXPECTED_RUNTIME_EXPORTS = [
   "useSpectrumEngine",
 ];
 
-describe("@trace-kit/react build surface, packaging, and static audits (node)", () => {
+describe("@nmdevs/trace-kit-react build surface, packaging, and static audits (node)", () => {
   it("declares sideEffects: false, dual ESM/CJS exports, React 18/19 peer range, and catalog pins", () => {
     const manifest = JSON.parse(
       readFileSync(path.join(packageRoot, "package.json"), "utf8"),
     ) as PackageManifest;
 
-    expect(manifest.name).toBe("@trace-kit/react");
+    expect(manifest.name).toBe("@nmdevs/trace-kit-react");
     expect(manifest.sideEffects).toBe(false);
     expect(manifest.main).toBe("./dist/index.cjs");
     expect(manifest.module).toBe("./dist/index.js");
@@ -98,14 +98,14 @@ describe("@trace-kit/react build surface, packaging, and static audits (node)", 
     }
   });
 
-  it("externalizes react and @trace-kit/renderers/controller without inlining runtime internals or JSX runtime", () => {
+  it("externalizes react and @nmdevs/trace-kit-renderers/controller without inlining runtime internals or JSX runtime", () => {
     const esmText = readFileSync(path.join(distDir, "index.js"), "utf8");
     const cjsText = readFileSync(path.join(distDir, "index.cjs"), "utf8");
 
     expect(esmText).toMatch(/from\s*["']react["']/);
     expect(cjsText).toMatch(/require\(["']react["']\)/);
-    expect(esmText).toMatch(/from\s*["']@trace-kit\/renderers\/controller["']/);
-    expect(cjsText).toMatch(/require\(["']@trace-kit\/renderers\/controller["']\)/);
+    expect(esmText).toMatch(/from\s*["']@nmdevs\/trace-kit-renderers\/controller["']/);
+    expect(cjsText).toMatch(/require\(["']@nmdevs\/trace-kit-renderers\/controller["']\)/);
     expect(esmText).not.toContain("react/jsx-runtime");
     expect(cjsText).not.toContain("react/jsx-runtime");
     expect(esmText).not.toContain("ReactCurrentDispatcher");

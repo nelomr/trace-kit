@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { describe, expect, it } from "vitest";
-import { asXBuffer, asYBuffer } from "@trace-kit/core";
+import { asXBuffer, asYBuffer } from "@nmdevs/trace-kit-core";
 import {
   OPTICAL_PRESET_IDS,
   STRESS_LAB_MAX_SAMPLES,

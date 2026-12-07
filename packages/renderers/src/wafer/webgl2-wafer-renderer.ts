@@ -4,7 +4,7 @@
  * anti-moiré fragment borders, and in-place `rehydrate.ts` context-loss recovery.
  */
 
-import type { WaferMapPayload } from "@trace-kit/core";
+import type { WaferMapPayload } from "@nmdevs/trace-kit-core";
 import {
   createColorScaleLutTexture,
   getColorScaleUniformLocations,

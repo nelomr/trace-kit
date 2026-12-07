@@ -1,6 +1,6 @@
 /**
  * Render-scenario fixtures, shipped as published package source through the stable
- * `@trace-kit/renderers/fixtures` subpath so a later package's own test suite can import a
+ * `@nmdevs/trace-kit-renderers/fixtures` subpath so a later package's own test suite can import a
  * fixture without a relative path that reaches across package boundaries.
  *
  * The corpus is split in two. The *parity set* is the five payloads a second engine (WebGL2) will
@@ -34,7 +34,7 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 export interface ScenarioDomain {
   readonly xMin: number;

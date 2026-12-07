@@ -1,11 +1,11 @@
 # Capability: nearest-sample-lookup
 
-> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — authoritative pre-decimation $O(\log N)$ binary64 physical-X nearest-sample lookup with `NaN` gap-sentinel preservation and `projectAbsoluteX` in `@trace-kit/core`).
+> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — authoritative pre-decimation $O(\log N)$ binary64 physical-X nearest-sample lookup with `NaN` gap-sentinel preservation and `projectAbsoluteX` in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Pre-Decimation $O(\log N)$ Binary64 Physical-X Nearest-Sample Lookup
-`@trace-kit/core` MUST export `createSampleReadout(): SampleReadout` and `resolveNearestSample(payload: SpectrumDataPayload, targetX: number, out: SampleReadout, options?: NearestSampleOptions): SampleReadout` along with the TypeScript types `SampleReadout` and `NearestSampleOptions`.
+`@nmdevs/trace-kit-core` MUST export `createSampleReadout(): SampleReadout` and `resolveNearestSample(payload: SpectrumDataPayload, targetX: number, out: SampleReadout, options?: NearestSampleOptions): SampleReadout` along with the TypeScript types `SampleReadout` and `NearestSampleOptions`.
 
 `resolveNearestSample` MUST resolve the nearest sample directly against the authoritative pre-decimation `payload.x` / `payload.y` typed arrays in binary64 physical X (`payload.xOrigin + payload.x[i]`) — NEVER against decimated renderer vertices — and MUST satisfy every contract rule:
 1. **Binary64 physical-X arithmetic**: Every sample's physical X coordinate MUST be computed in IEEE 754 binary64 as `payload.xOrigin + (payload.x[i] as number)` (mirroring `resolveSampleWindow` in `packages/core/src/viewport/window.ts`), preserving full precision for large origins (e.g., `xOrigin = 1.9e14` Hz or `1550` nm with sub-picometer offsets).
@@ -44,7 +44,7 @@
 - **THEN**: `out.found === true`, `out.sampleIndex === 1`, `out.x === 1501`, `Number.isNaN(out.y) === true`, `out.isGap === true`, and `out.inBounds === true`
 
 ### Requirement: Allocation-Free Multi-Trace `TraceCollection` Lookup Across Heterogeneous Grids
-`@trace-kit/core` MUST export `createTraceSampleReadout(): TraceSampleReadout` and `resolveTraceCollectionReadout(collection: TraceCollection, targetX: number, out: TraceSampleReadout[]): number` along with the TypeScript type `TraceSampleReadout`.
+`@nmdevs/trace-kit-core` MUST export `createTraceSampleReadout(): TraceSampleReadout` and `resolveTraceCollectionReadout(collection: TraceCollection, targetX: number, out: TraceSampleReadout[]): number` along with the TypeScript type `TraceSampleReadout`.
 
 For each `TraceEntry` in `collection.entries`:
 1. `resolveTraceCollectionReadout` MUST run an independent binary64 physical-X nearest-sample search against that entry's own `entry.payload` (`entry.payload.xOrigin + entry.payload.x[i]`) — NEVER assuming identical `xOrigin`, sample count, or sampling grid across traces.
@@ -57,7 +57,7 @@ For each `TraceEntry` in `collection.entries`:
 - **THEN**: it returns `2`, `out[0]` resolves Trace A's sample at `1555.0` (`traceId: "tx"`, `yAxisId: "dbm"`, `isGap: false`), `out[1]` resolves Trace B's gapped sample at `1555.0` (`traceId: "phase"`, `yAxisId: "rad"`, `isGap: true`, `Number.isNaN(out[1].y) === true`), and `out[0]`/`out[1]` retain their exact preallocated object references
 
 ### Requirement: Absolute Physical-X Projection Helper (`projectAbsoluteX`)
-`@trace-kit/core` MUST export `projectAbsoluteX(transform: ViewportTransform, xAbs: number): number` from `packages/core/src/viewport/transform.ts` (re-exported via `packages/core/src/index.ts`).
+`@nmdevs/trace-kit-core` MUST export `projectAbsoluteX(transform: ViewportTransform, xAbs: number): number` from `packages/core/src/viewport/transform.ts` (re-exported via `packages/core/src/index.ts`).
 
 `projectAbsoluteX(transform, xAbs)` MUST compute `transform.plotLeft + (xAbs - transform.xDomainMin) * transform.xScale` directly in binary64 physical X so synced crosshairs align identically across charts with differing `payload.xOrigin` values and multi-trace `TraceCollection` charts whose `transform.xOrigin === 0`.
 

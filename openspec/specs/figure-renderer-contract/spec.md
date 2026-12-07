@@ -8,7 +8,7 @@
 ## Requirements
 
 ### Requirement: `FigureRenderer` Is Lifecycle-Shaped and Excludes Interaction
-`@trace-kit/renderers` MUST export a `FigureRenderer` interface whose members are exactly:
+`@nmdevs/trace-kit-renderers` MUST export a `FigureRenderer` interface whose members are exactly:
 `kind` (readonly `FigureRendererKind`), `disposed` (readonly `boolean`), `transform` (readonly
 `ViewportTransform`), `setData(payload)`, `setTraces(collection)`, `setDomain(xMin, xMax, yMin,
 yMax)`, `resize(width, height, dpr)`, `render()`, `clear()`, `dispose()`, and
@@ -66,7 +66,7 @@ describe LTTB at the viewport-derived threshold as the default of every backend.
 #### Scenario: setDecimation's parameter type is the shared core selection type
 - **GIVEN**: the compiled `FigureRenderer` type declaration
 - **WHEN**: `setDecimation`'s parameter type is inspected
-- **THEN**: it is exactly `DecimationSelection | undefined` from `@trace-kit/core`, with no
+- **THEN**: it is exactly `DecimationSelection | undefined` from `@nmdevs/trace-kit-core`, with no
   Canvas2D-specific, WebGL2-specific, or backend-local type substituted or unioned in
 
 #### Scenario: The JSDoc records the per-engine default

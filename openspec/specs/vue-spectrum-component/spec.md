@@ -1,11 +1,11 @@
 # Capability: vue-spectrum-component
 
-> Canonical pure-TypeScript `<TraceSpectrumViewer>` component (`/*#__PURE__*/ defineComponent` + `h()`) featuring a strict two-layer VDOM/hydration-safe DOM host, sibling `#overlay` and `#default` scoped slots, non-colliding `figureStyle` prop, `v-model:domain`, typed `emits`, typed `expose` (`SpectrumEngineHandle`), and 1:1 symmetry with `@trace-kit/react`.
+> Canonical pure-TypeScript `<TraceSpectrumViewer>` component (`/*#__PURE__*/ defineComponent` + `h()`) featuring a strict two-layer VDOM/hydration-safe DOM host, sibling `#overlay` and `#default` scoped slots, non-colliding `figureStyle` prop, `v-model:domain`, typed `emits`, typed `expose` (`SpectrumEngineHandle`), and 1:1 symmetry with `@nmdevs/trace-kit-react`.
 
 ## Requirements
 
 ### Requirement: Pure-TypeScript `TraceSpectrumViewer` Component With `/*#__PURE__*/` Annotation
-`@trace-kit/vue` MUST export `TraceSpectrumViewer` authored in 100% pure TypeScript using `/*#__PURE__*/ defineComponent(...)` and Vue's `h()` render function (zero `.vue` Single File Components). The component definition MUST provide full TypeScript and Volar template type safety via typed `props`, typed `emits`, Vue 3.3+ `SlotsType` (`overlay` and `default` scoped slots), and typed `expose` (`SpectrumEngineHandle`).
+`@nmdevs/trace-kit-vue` MUST export `TraceSpectrumViewer` authored in 100% pure TypeScript using `/*#__PURE__*/ defineComponent(...)` and Vue's `h()` render function (zero `.vue` Single File Components). The component definition MUST provide full TypeScript and Volar template type safety via typed `props`, typed `emits`, Vue 3.3+ `SlotsType` (`overlay` and `default` scoped slots), and typed `expose` (`SpectrumEngineHandle`).
 
 #### Scenario: TraceSpectrumViewer mounts cleanly with createApp and h() in Happy-DOM
 - **GIVEN**: a Vue 3 application created with `createApp` rendering `h(TraceSpectrumViewer, { data, mode: "canvas2d", platform })` in `vue-dom`
@@ -43,7 +43,7 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 - **THEN**: child order inside `[data-trace-kit-viewer]` is `[data-trace-kit-surface]`, `[data-trace-kit-slot-overlay]`, `[data-trace-kit-a11y-live]` / `[data-trace-kit-a11y-table]`, and `#default` slot nodes, and both the `<canvas>` and `[data-trace-kit-overlay="crosshair"]` DOM references inside `[data-trace-kit-surface]` remain strictly identical (`===`)
 
 ### Requirement: Non-Colliding `figureStyle` Prop, `$attrs` Fallthrough, and Grouped `platform` Seam
-`<TraceSpectrumViewer>` MUST name its renderer styling prop `figureStyle?: Partial<FigureStyle>` rather than `style` so native HTML `style` and `class` attributes (plus `role`, `aria-label`, `tabindex`, and DOM event listeners) fall through cleanly onto the outer `<div data-trace-kit-viewer>` in full symmetry with Change `11` (`@trace-kit/react`). Low-level injectable engine seams (`createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`) MUST be grouped under a single optional `platform?: SpectrumEnginePlatformOptions` prop rather than cluttering top-level component props.
+`<TraceSpectrumViewer>` MUST name its renderer styling prop `figureStyle?: Partial<FigureStyle>` rather than `style` so native HTML `style` and `class` attributes (plus `role`, `aria-label`, `tabindex`, and DOM event listeners) fall through cleanly onto the outer `<div data-trace-kit-viewer>` in full symmetry with Change `11` (`@nmdevs/trace-kit-react`). Low-level injectable engine seams (`createCanvas2DRenderer`, `createWebGL2Renderer`, `createCanvas`, `resizeObserverFactory`, `getDevicePixelRatio`, `requestAnimationFrame`, `cancelAnimationFrame`) MUST be grouped under a single optional `platform?: SpectrumEnginePlatformOptions` prop rather than cluttering top-level component props.
 
 #### Scenario: HTML style, class, and ARIA attributes fall through to outer viewer while figureStyle configures the renderer
 - **GIVEN**: `<TraceSpectrumViewer class="my-viewer" style="height: 320px; width: 640px" role="region" aria-label="Optical Spectrum" :figureStyle="{ backgroundColor: '#111111' }" :platform="platform" />` mounted in `vue-dom`
@@ -51,7 +51,7 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 - **THEN**: `[data-trace-kit-viewer]` has class `"my-viewer"`, preserves `position: relative` alongside `height: 320px` and `width: 640px`, carries `role="region"` and `aria-label="Optical Spectrum"`, does NOT leak `figureStyle` as a DOM attribute, and the renderer factory receives `style: { backgroundColor: "#111111" }`
 
 ### Requirement: `v-model:domain`, Full Typed `emits`, and Typed `expose` Handle (`SpectrumEngineHandle`)
-`<TraceSpectrumViewer>` MUST declare and emit the complete 12-event contract aligned 1:1 with `@trace-kit/renderers/controller` and `@trace-kit/react`:
+`<TraceSpectrumViewer>` MUST declare and emit the complete 12-event contract aligned 1:1 with `@nmdevs/trace-kit-renderers/controller` and `@nmdevs/trace-kit-react`:
 - `ready`: `(event: SpectrumEngineReadyEvent)` (`{ controller, interaction, crosshair, rangeSelection }`, all `markRaw`)
 - `update:domain`: `(domain: ViewportDomain)` (plain `snapshotDomain()` for `v-model:domain`)
 - `domainChange`: `(domain: ViewportDomain, reason: ViewportMutationReason)`
@@ -83,15 +83,15 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 - **THEN**: `viewerRef.value` exposes `controller`, `interaction`, `crosshair`, `isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`, and all 11 imperative methods (`render`, `requestRender`, `clear`, `setDomain`, `resize`, `retryWebGL2`, `resetDomain`, `zoomByFactor`, `panByFraction`, `cancelGesture`, `dispose`)
 
 ### Requirement: Opt-In Crosshair Props (`syncBus`, `crosshair`, `syncId`), Type-Only `TraceCrosshairOptions`, SSR Safety, and Preserved 3-Symbol Runtime Exports
-`<TraceSpectrumViewer>` MUST accept the optional props `syncBus?: CrosshairSyncBus | null`, `crosshair?: boolean | TraceCrosshairOptions`, and `syncId?: string` with 1:1 parity to `@trace-kit/react`:
-1. `TraceCrosshairOptions` (`Omit<CrosshairControllerOptions, "controller" | "bus" | "sourceId" | "enabled" | "onReadout">`) MUST be exported as a TypeScript type only (`export type`), preserving the exact 3-symbol runtime export surface of `@trace-kit/vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+`<TraceSpectrumViewer>` MUST accept the optional props `syncBus?: CrosshairSyncBus | null`, `crosshair?: boolean | TraceCrosshairOptions`, and `syncId?: string` with 1:1 parity to `@nmdevs/trace-kit-react`:
+1. `TraceCrosshairOptions` (`Omit<CrosshairControllerOptions, "controller" | "bus" | "sourceId" | "enabled" | "onReadout">`) MUST be exported as a TypeScript type only (`export type`), preserving the exact 3-symbol runtime export surface of `@nmdevs/trace-kit-vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
 2. During Node SSR (`renderToString`), passing `syncBus` and/or `crosshair` MUST NOT access DOM globals, MUST NOT throw, and MUST emit zero `[data-trace-kit-overlay="crosshair"]` markup inside `[data-trace-kit-surface]`.
 3. Sweeping the pointer or receiving remote `syncBus` broadcasts MUST produce strictly **`0` outer `<TraceSpectrumViewer>` re-renders**.
-4. `@trace-kit/vue` MUST continue to enforce zero `{ deep: true }` watchers and zero Vue 3.5-only `useId()` imports across `packages/vue/src/**/*.ts`.
+4. `@nmdevs/trace-kit-vue` MUST continue to enforce zero `{ deep: true }` watchers and zero Vue 3.5-only `useId()` imports across `packages/vue/src/**/*.ts`.
 
 #### Scenario: Node SSR with syncBus and crosshair renders zero crosshair DOM and runtime exports remain locked to 3 symbols
-- **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :crosshair="true" syncId="ssr-chart" />` rendered via Vue `renderToString` in Node (`vue` project) AND the built `@trace-kit/vue` ESM bundle
-- **WHEN**: `renderToString` completes AND `Object.keys(await import("@trace-kit/vue")).sort()` is inspected
+- **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :crosshair="true" syncId="ssr-chart" />` rendered via Vue `renderToString` in Node (`vue` project) AND the built `@nmdevs/trace-kit-vue` ESM bundle
+- **WHEN**: `renderToString` completes AND `Object.keys(await import("@nmdevs/trace-kit-vue")).sort()` is inspected
 - **THEN**: `renderToString` succeeds without touching DOM globals, emits zero `data-trace-kit-overlay="crosshair"` markup inside `[data-trace-kit-surface]`, and runtime exports equal `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`
 
 #### Scenario: Two Vue TraceSpectrumViewer instances sharing one syncBus synchronize with zero outer re-renders
@@ -101,19 +101,19 @@ Both `#overlay` and `#default` scoped slots MUST receive a typed `TraceSpectrumV
 
 ### Requirement: Optional `a11y` Prop, `keyboardTarget` Wiring, and Preserved 3-Symbol Runtime Export Surface
 `<TraceSpectrumViewer>` MUST accept an optional `a11y?: boolean | SpectrumA11yOptions` prop (default `true`), wiring the outer `[data-trace-kit-viewer]` element as `keyboardTarget` in `ViewportInteractionController` so keyboard viewport navigation functions when the viewer is focused.
-`SpectrumA11yOptions` MUST be exported as a TypeScript type only (`export type { SpectrumA11yOptions }`), preserving the exact 3-symbol runtime export gate of `@trace-kit/vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+`SpectrumA11yOptions` MUST be exported as a TypeScript type only (`export type { SpectrumA11yOptions }`), preserving the exact 3-symbol runtime export gate of `@nmdevs/trace-kit-vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
 
 #### Scenario: Runtime export surface stays locked to 3 symbols while keyboard navigation works on outer viewer focus
-- **GIVEN**: the built `@trace-kit/vue` ESM bundle and a mounted `<TraceSpectrumViewer>` in `vue-dom`
-- **WHEN**: `Object.keys(await import("@trace-kit/vue")).sort()` is inspected AND a `keydown` (`ArrowRight`) event is dispatched on `[data-trace-kit-viewer]`
+- **GIVEN**: the built `@nmdevs/trace-kit-vue` ESM bundle and a mounted `<TraceSpectrumViewer>` in `vue-dom`
+- **WHEN**: `Object.keys(await import("@nmdevs/trace-kit-vue")).sort()` is inspected AND a `keydown` (`ArrowRight`) event is dispatched on `[data-trace-kit-viewer]`
 - **THEN**: runtime exports equal `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`, and `ArrowRight` pans `controller.domain` right by `10%` with `reason: "keyboard"`
 
 ### Requirement: Vue Build-Gate, Tree-Shaking, and Vue 3.4 Compatibility for `A11yRegion`
-The internal `<A11yRegion>` component MUST live in `packages/vue/src/a11y-region.ts` and MUST satisfy all `@trace-kit/vue` static quality and peer-compatibility gates:
-1. Annotated with `/*#__PURE__*/ defineComponent(...)` so `useSpectrumEngine`-only consumers tree-shake out the entire a11y region and its `@trace-kit/core` projection imports.
+The internal `<A11yRegion>` component MUST live in `packages/vue/src/a11y-region.ts` and MUST satisfy all `@nmdevs/trace-kit-vue` static quality and peer-compatibility gates:
+1. Annotated with `/*#__PURE__*/ defineComponent(...)` so `useSpectrumEngine`-only consumers tree-shake out the entire a11y region and its `@nmdevs/trace-kit-core` projection imports.
 2. Uses `shallowRef` and shallow watchers ONLY — zero `{ deep: true }` watchers across `packages/vue/src/**/*.ts`.
 3. Zero imports of Vue 3.5-only `useId()` (preserving declared `"peerDependencies": { "vue": "^3.4.0" }`).
-4. Zero imports of `@trace-kit/renderers/svg` or `@trace-kit/renderers/font`.
+4. Zero imports of `@nmdevs/trace-kit-renderers/svg` or `@nmdevs/trace-kit-renderers/font`.
 5. Documented in `packages/vue/SIDE-EFFECTS.md` with side-effect status `none`.
 6. Outer `<TraceSpectrumViewer>` retains `0` tracked reactive dependencies on continuous 60 Hz Path A streaming (`0` outer re-renders).
 
@@ -123,13 +123,13 @@ The internal `<A11yRegion>` component MUST live in `packages/vue/src/a11y-region
 - **THEN**: zero `{ deep: true }` watchers are found, `SIDE-EFFECTS.md` bidirectional parity passes with status `none`, zero `useId` imports appear in `packages/vue/src/**`, zero SVG/font renderer imports exist, and `useSpectrumEngine`-only bundles tree-shake out `A11yRegion`
 
 ### Requirement: Opt-In `rangeSelection` Prop, Type-Only `TraceRangeSelectionOptions`, SSR Safety, and Preserved 3-Symbol Runtime Exports
-`<TraceSpectrumViewer>` MUST accept `rangeSelection?: boolean | TraceRangeSelectionOptions` and emit `rangeChange` (`@rangeChange`) with 1:1 parity to `@trace-kit/react`:
-1. `TraceRangeSelectionOptions` (`Omit<RangeSelectionControllerOptions, "controller" | "bus" | "sourceId" | "enabled" | "keyboardTarget" | "onRangeChange">`) MUST be exported as a TypeScript type only (`export type`), preserving the exact 3-symbol runtime export surface of `@trace-kit/vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
+`<TraceSpectrumViewer>` MUST accept `rangeSelection?: boolean | TraceRangeSelectionOptions` and emit `rangeChange` (`@rangeChange`) with 1:1 parity to `@nmdevs/trace-kit-react`:
+1. `TraceRangeSelectionOptions` (`Omit<RangeSelectionControllerOptions, "controller" | "bus" | "sourceId" | "enabled" | "keyboardTarget" | "onRangeChange">`) MUST be exported as a TypeScript type only (`export type`), preserving the exact 3-symbol runtime export surface of `@nmdevs/trace-kit-vue` (`["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`).
 2. During Node SSR (`renderToString`), rendering `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" />` MUST NOT access DOM globals, MUST NOT throw, and MUST emit zero `[data-trace-kit-overlay="selection"]` markup inside `[data-trace-kit-surface]`.
 3. Brushing locally or receiving remote `syncBus` range updates MUST produce strictly **`0` outer `<TraceSpectrumViewer>` re-renders**.
-4. `@trace-kit/vue` MUST continue enforcing zero `{ deep: true }` watchers and zero Vue 3.5-only `useId()` imports across `packages/vue/src/**/*.ts`.
+4. `@nmdevs/trace-kit-vue` MUST continue enforcing zero `{ deep: true }` watchers and zero Vue 3.5-only `useId()` imports across `packages/vue/src/**/*.ts`.
 
 #### Scenario: Node SSR with rangeSelection emits zero selection DOM and two Vue viewers sync brushed ranges with zero outer re-renders
 - **GIVEN**: `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" />` rendered via Node `renderToString` (`vue` project), plus two mounted `<TraceSpectrumViewer :data="payload" :syncBus="bus" :rangeSelection="true" dragMode="brush" :platform="platform" />` instances instrumented with render counters in `vue-dom`
-- **WHEN**: (1) `renderToString` runs, (2) Viewer 1 drags a 50-move brush and commits on `pointerup`, and (3) `Object.keys(await import("@trace-kit/vue")).sort()` is checked
+- **WHEN**: (1) `renderToString` runs, (2) Viewer 1 drags a 50-move brush and commits on `pointerup`, and (3) `Object.keys(await import("@nmdevs/trace-kit-vue")).sort()` is checked
 - **THEN**: (1) SSR succeeds emitting zero `data-trace-kit-overlay="selection"` markup, (2) Viewer 2's `[data-trace-kit-selection="band"]` syncs via `translate3d` with `data-trace-kit-selection-phase="committed"` while both viewers record `0` additional renders, and (3) runtime exports equal `["TraceSpectrumViewer", "snapshotDomain", "useSpectrumEngine"]`

@@ -5,7 +5,7 @@
  * zero heap allocations, zero loops over dies, zero CPU buffer copies.
  */
 
-import type { ColorScalePreparedDomain, WaferMapPayload, WaferViewportTransform } from "@trace-kit/core";
+import type { ColorScalePreparedDomain, WaferMapPayload, WaferViewportTransform } from "@nmdevs/trace-kit-core";
 import {
   bindColorScaleUniforms,
   type ColorScaleGlSentinels,

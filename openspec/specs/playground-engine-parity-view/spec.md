@@ -4,7 +4,7 @@
 
 ### Requirement: The View Draws One Scenario on Both Engines Side by Side
 The view MUST let the user choose a scenario from the shared fixture set
-(`SCENARIO_FIXTURES` from `@trace-kit/renderers/fixtures`) and MUST show two panes
+(`SCENARIO_FIXTURES` from `@nmdevs/trace-kit-renderers/fixtures`) and MUST show two panes
 side by side at the same CSS size (the fixture's viewport): the left is one `<canvas>` drawn by
 `Canvas2DRenderer`; the right is a stack of three `<canvas>` elements (underlay, plot, overlay; same
 CSS box, overlay on top) created by the view and passed as `surfaces` to `WebGL2FigureRenderer`, each applying the fixture through

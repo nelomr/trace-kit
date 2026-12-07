@@ -1,5 +1,5 @@
 /** @vitest-environment happy-dom */
-import { commitPayloadRevision } from "@trace-kit/core";
+import { commitPayloadRevision } from "@nmdevs/trace-kit-core";
 import type {
   BoxSelectEvent,
   EngineChangeEvent,
@@ -10,7 +10,7 @@ import type {
   WebGL2ContextLostEvent,
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,

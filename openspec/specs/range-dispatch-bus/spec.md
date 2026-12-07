@@ -5,7 +5,7 @@
 ## Requirements
 
 ### Requirement: Additive Pure-ES2022 Range Channel on `CrosshairSyncBus` and `snapshotRangeState()`
-`@trace-kit/core` MUST extend `packages/core/src/sync/sync-bus.ts` (re-exported via `packages/core/src/sync/index.ts` and `packages/core/src/index.ts`) under pure ES2022 (`"lib": ["ES2022"], "types": []`, zero DOM/Node globals, `"sideEffects": false`) with:
+`@nmdevs/trace-kit-core` MUST extend `packages/core/src/sync/sync-bus.ts` (re-exported via `packages/core/src/sync/index.ts` and `packages/core/src/index.ts`) under pure ES2022 (`"lib": ["ES2022"], "types": []`, zero DOM/Node globals, `"sideEffects": false`) with:
 - Extended `SyncChannelKind = "crosshair" | "range"`.
 - Types `RangeSyncPhase = "idle" | "brushing" | "committed"`, `RangeSyncState` (`{ readonly active: boolean; readonly phase: RangeSyncPhase; readonly sourceId: string | null; readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number; readonly hasY: boolean; readonly seq: number }`), and `RangeSyncListener = (state: Readonly<RangeSyncState>) => void`.
 - Runtime helper `snapshotRangeState(state: Readonly<RangeSyncState>): RangeSyncState` returning a fresh plain object detached from the bus's reusable state record.
@@ -58,7 +58,7 @@
 - **THEN**: the first `dispose()` emits `1` inactive crosshair notification and `1` inactive range notification per listener, `bus.disposed === true`, `bus.listenerCount === 0`, `bus.rangeListenerCount === 0`, the second `dispose()` emits `0` notifications, and late calls are safe no-ops
 
 ### Requirement: `RangeWireEnvelope` Cross-Tab Sync With Independent Coalescing Flags in `attachBroadcastSync`
-`@trace-kit/core` MUST extend `packages/core/src/sync/broadcast-bridge.ts` (still pure ES2022 with zero DOM globals) with:
+`@nmdevs/trace-kit-core` MUST extend `packages/core/src/sync/broadcast-bridge.ts` (still pure ES2022 with zero DOM globals) with:
 - `RangeWireEnvelope`: `{ readonly kind: "range"; readonly originId: string; readonly groupId: string; readonly active: boolean; readonly phase: RangeSyncPhase; readonly sourceId: string | null; readonly xMin: number; readonly xMax: number; readonly yMin: number; readonly yMax: number; readonly hasY: boolean }`.
 - Extended `SyncWireEnvelope = CrosshairWireEnvelope | RangeWireEnvelope`.
 - `attachBroadcastSync(bus, channel, options)` MUST subscribe to BOTH `bus.subscribeCrosshair` and `bus.subscribeRange`, maintain **independent** `crosshairDirty` and `rangeDirty` outbound flags sharing the single coalesced flush handle, and post a `RangeWireEnvelope` when `rangeDirty` flushes and a `CrosshairWireEnvelope` when `crosshairDirty` flushes so simultaneous same-frame crosshair and range updates NEVER overwrite or starve each other.

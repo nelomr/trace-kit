@@ -6,7 +6,7 @@ import {
   isInsidePlotArea,
   type AxisMask,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { PointerRegion, WheelZoomAxis } from "./interaction-types.js";
 
 /** Default CSS pixel height per discrete line for `DOM_DELTA_LINE` wheel events. */

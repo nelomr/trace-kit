@@ -6,7 +6,7 @@
 The `/streaming-transport` view MUST drive synthetic Lorentzian streaming data through:
 1. A real browser module Web Worker created via
    `new Worker(new URL('./streaming.worker.ts', import.meta.url), { type: 'module' })` whose entry
-   calls `attachCurrentDecimationWorker()` (from `@trace-kit/core/worker`), wrapped in
+   calls `attachCurrentDecimationWorker()` (from `@nmdevs/trace-kit-core/worker`), wrapped in
    `createWorkerDecimationPort`.
 2. The incremental streaming primitives (`RawSampleRing`, `BucketAccumulator`, `ingestBatch`,
    `applyDomainChange` / `rebuildDomain` / `projectTier3`, and `materializeBucketsToPayload` /
@@ -73,6 +73,6 @@ its module worker entry MUST bundle cleanly under `apps/playground`'s production
 
 #### Scenario: Playground production Vite build bundles the module worker cleanly
 - **GIVEN**: `apps/playground` containing `src/views/streaming-transport/streaming.worker.ts`
-- **WHEN**: `pnpm --filter @trace-kit/playground run build` executes
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-playground run build` executes
 - **THEN**: Vite exits `0` and emits the built application and worker bundle without unresolved
   `node:*` imports or bundler errors

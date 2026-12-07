@@ -12,20 +12,20 @@ interface CompanionCardSpec {
 
 const COMPANION_CARDS: readonly CompanionCardSpec[] = [
   {
-    badge: "VUE 3 // @trace-kit/vue",
+    badge: "VUE 3 // @nmdevs/trace-kit-vue",
     title: "Vue 3 OSA-1550 Sandbox",
     description:
-      "Full-bleed OSA-1550 benchtop workbench powered by @trace-kit/vue with zero-proxy " +
+      "Full-bleed OSA-1550 benchtop workbench powered by @nmdevs/trace-kit-vue with zero-proxy " +
       "telemetry, 60 Hz streaming, log-Y power scaling, and live WebGL2 context loss/recovery.",
     href: "./vue/",
     ctaLabel: "Launch Vue 3 OSA-1550 Sandbox ->",
     accentColor: "#42b883",
   },
   {
-    badge: "REACT 19 // @trace-kit/react",
+    badge: "REACT 19 // @nmdevs/trace-kit-react",
     title: "React 19 OSA-1550 Sandbox + A11y Inspector",
     description:
-      "Pure-TypeScript React 19 OSA-1550 workbench powered by @trace-kit/react with " +
+      "Pure-TypeScript React 19 OSA-1550 workbench powered by @nmdevs/trace-kit-react with " +
       "unmanaged-canvas 60 Hz streaming, synchronized Split Compare, and the interactive " +
       "Accessibility & Keyboard Inspector.",
     href: "./react/",
@@ -116,7 +116,7 @@ export function mount(host: ViewHost): ViewTeardown {
 
   const intro = document.createElement("p");
   intro.textContent =
-    "Zero-framework testbed for @trace-kit/core decimation kernels, dual-engine Canvas2D/WebGL2 " +
+    "Zero-framework testbed for @nmdevs/trace-kit-core decimation kernels, dual-engine Canvas2D/WebGL2 " +
     "orchestration, viewport interaction math, streaming transport, and publication-grade SVG export.";
   intro.style.cssText =
     "margin:0;max-width:68ch;color:var(--tk-color-text-muted);font-size:var(--tk-font-size-base);";

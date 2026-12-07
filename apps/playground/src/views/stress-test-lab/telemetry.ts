@@ -1,5 +1,5 @@
-import type { FigureRendererKind } from "@trace-kit/renderers";
-import type { EngineSelectionMode } from "@trace-kit/renderers/controller";
+import type { FigureRendererKind } from "@nmdevs/trace-kit-renderers";
+import type { EngineSelectionMode } from "@nmdevs/trace-kit-renderers/controller";
 import type { OpticalPresetId } from "./generators.js";
 
 /** Schema identifier for exported `/stress-test-lab` telemetry snapshots. */

@@ -207,7 +207,7 @@ export function auditTarballEntries(pkgName, entries) {
   if (!hasDistFile) {
     violations.push(`${pkgName}: tarball contains no built files under "package/dist/"`);
   }
-  if (pkgName === "@trace-kit/renderers") {
+  if (pkgName === "@nmdevs/trace-kit-renderers") {
     if (!entrySet.has("package/dist/font/LICENSE-Inter.txt")) {
       violations.push(
         `${pkgName}: tarball missing required SIL OFL 1.1 license file "package/dist/font/LICENSE-Inter.txt"`,
@@ -253,7 +253,7 @@ export function auditWorkspaceRootAndChangeset(repoRoot = DEFAULT_REPO_ROOT) {
         ? JSON.stringify(changesetConfig.access)
         : typeof changesetConfig;
       violations.push(
-        `.changeset/config.json: "access" must be "public" for scoped @trace-kit/* publishing (found ${actual})`,
+        `.changeset/config.json: "access" must be "public" for scoped @nmdevs/trace-kit-* publishing (found ${actual})`,
       );
     }
   } catch (err) {
@@ -484,7 +484,7 @@ export function auditPackageManifest(pkgName, packedManifest, extractedPackageDi
     }
   }
 
-  if (pkgName === "@trace-kit/react") {
+  if (pkgName === "@nmdevs/trace-kit-react") {
     for (const relBundle of ["dist/index.js", "dist/index.cjs"]) {
       const absBundle = path.join(extractedPackageDir, relBundle);
       if (!existsSync(absBundle)) {
@@ -679,17 +679,17 @@ assert.equal(typeof ResizeObserver, "undefined", "ResizeObserver must be undefin
 
 const expectedPrefix = ${JSON.stringify(expectedRootDir + path.sep)};
 const specs = [
-  ["@trace-kit/core", ["lttb", "minMaxEnvelope", "createSpectrumDataPayload", "commitPayloadRevision"]],
-  ["@trace-kit/core/worker", ["handleDecimationMessage"]],
-  ["@trace-kit/core/node", ["adaptNodeWorker"]],
-  ["@trace-kit/renderers", ["Canvas2DRenderer"]],
-  ["@trace-kit/renderers/font", ["TRACEKIT_INTER_EMBEDDED_FONT"]],
-  ["@trace-kit/renderers/svg", ["exportToSvg"]],
-  ["@trace-kit/renderers/webgl2", ["WebGL2FigureRenderer"]],
-  ["@trace-kit/renderers/controller", ["createSpectrumEngineController"]],
-  ["@trace-kit/renderers/fixtures", ["SCENARIO_FIXTURES"]],
+  ["@nmdevs/trace-kit-core", ["lttb", "minMaxEnvelope", "createSpectrumDataPayload", "commitPayloadRevision"]],
+  ["@nmdevs/trace-kit-core/worker", ["handleDecimationMessage"]],
+  ["@nmdevs/trace-kit-core/node", ["adaptNodeWorker"]],
+  ["@nmdevs/trace-kit-renderers", ["Canvas2DRenderer"]],
+  ["@nmdevs/trace-kit-renderers/font", ["TRACEKIT_INTER_EMBEDDED_FONT"]],
+  ["@nmdevs/trace-kit-renderers/svg", ["exportToSvg"]],
+  ["@nmdevs/trace-kit-renderers/webgl2", ["WebGL2FigureRenderer"]],
+  ["@nmdevs/trace-kit-renderers/controller", ["createSpectrumEngineController"]],
+  ["@nmdevs/trace-kit-renderers/fixtures", ["SCENARIO_FIXTURES"]],
   [
-    "@trace-kit/renderers/wafer",
+    "@nmdevs/trace-kit-renderers/wafer",
     [
       "Canvas2DWaferRenderer",
       "WebGL2WaferRenderer",
@@ -699,7 +699,7 @@ const specs = [
     ],
   ],
   [
-    "@trace-kit/renderers/heatmap",
+    "@nmdevs/trace-kit-renderers/heatmap",
     [
       "Canvas2DHeatmapRenderer",
       "WebGL2HeatmapRenderer",
@@ -708,8 +708,8 @@ const specs = [
       "DEFAULT_HEATMAP_HYSTERESIS",
     ],
   ],
-  ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
-  ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
+  ["@nmdevs/trace-kit-vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
+  ["@nmdevs/trace-kit-react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
 
 const loaded = new Map();
@@ -727,7 +727,7 @@ for (const [specifier, requiredExports] of specs) {
   loaded.set(specifier, mod);
 }
 
-const { createSpectrumDataPayload, commitPayloadRevision } = loaded.get("@trace-kit/core");
+const { createSpectrumDataPayload, commitPayloadRevision } = loaded.get("@nmdevs/trace-kit-core");
 const payload = createSpectrumDataPayload({ capacity: 16, xOrigin: 1550, xUnit: "nm", yUnit: "dBm" });
 for (let i = 0; i < 16; i += 1) {
   payload.x[i] = i * 0.1;
@@ -737,7 +737,7 @@ commitPayloadRevision(payload, 16);
 
 const { createSSRApp, h } = await import("vue");
 const { renderToString: vueRenderToString } = await import("vue/server-renderer");
-const { TraceSpectrumViewer: VueViewer } = loaded.get("@trace-kit/vue");
+const { TraceSpectrumViewer: VueViewer } = loaded.get("@nmdevs/trace-kit-vue");
 const vueHtml = await vueRenderToString(
   createSSRApp({
     render() {
@@ -753,7 +753,7 @@ assert.ok(!vueHtml.includes("<canvas"), "Vue ESM SSR output must not contain <ca
 
 const { createElement } = await import("react");
 const { renderToString: reactRenderToString } = await import("react-dom/server");
-const { TraceSpectrumViewer: ReactViewer } = loaded.get("@trace-kit/react");
+const { TraceSpectrumViewer: ReactViewer } = loaded.get("@nmdevs/trace-kit-react");
 const reactHtml = reactRenderToString(createElement(ReactViewer, { data: payload }));
 assert.ok(reactHtml.includes("<div"), "React ESM SSR output must contain <div");
 assert.ok(reactHtml.includes("data-trace-kit-viewer"), "React ESM SSR output must contain data-trace-kit-viewer");
@@ -774,17 +774,17 @@ assert.equal(typeof ResizeObserver, "undefined", "ResizeObserver must be undefin
 
 const expectedPrefix = ${JSON.stringify(expectedRootDir + path.sep)};
 const specs = [
-  ["@trace-kit/core", ["lttb", "minMaxEnvelope", "createSpectrumDataPayload", "commitPayloadRevision"]],
-  ["@trace-kit/core/worker", ["handleDecimationMessage"]],
-  ["@trace-kit/core/node", ["adaptNodeWorker"]],
-  ["@trace-kit/renderers", ["Canvas2DRenderer"]],
-  ["@trace-kit/renderers/font", ["TRACEKIT_INTER_EMBEDDED_FONT"]],
-  ["@trace-kit/renderers/svg", ["exportToSvg"]],
-  ["@trace-kit/renderers/webgl2", ["WebGL2FigureRenderer"]],
-  ["@trace-kit/renderers/controller", ["createSpectrumEngineController"]],
-  ["@trace-kit/renderers/fixtures", ["SCENARIO_FIXTURES"]],
+  ["@nmdevs/trace-kit-core", ["lttb", "minMaxEnvelope", "createSpectrumDataPayload", "commitPayloadRevision"]],
+  ["@nmdevs/trace-kit-core/worker", ["handleDecimationMessage"]],
+  ["@nmdevs/trace-kit-core/node", ["adaptNodeWorker"]],
+  ["@nmdevs/trace-kit-renderers", ["Canvas2DRenderer"]],
+  ["@nmdevs/trace-kit-renderers/font", ["TRACEKIT_INTER_EMBEDDED_FONT"]],
+  ["@nmdevs/trace-kit-renderers/svg", ["exportToSvg"]],
+  ["@nmdevs/trace-kit-renderers/webgl2", ["WebGL2FigureRenderer"]],
+  ["@nmdevs/trace-kit-renderers/controller", ["createSpectrumEngineController"]],
+  ["@nmdevs/trace-kit-renderers/fixtures", ["SCENARIO_FIXTURES"]],
   [
-    "@trace-kit/renderers/wafer",
+    "@nmdevs/trace-kit-renderers/wafer",
     [
       "Canvas2DWaferRenderer",
       "WebGL2WaferRenderer",
@@ -794,7 +794,7 @@ const specs = [
     ],
   ],
   [
-    "@trace-kit/renderers/heatmap",
+    "@nmdevs/trace-kit-renderers/heatmap",
     [
       "Canvas2DHeatmapRenderer",
       "WebGL2HeatmapRenderer",
@@ -803,8 +803,8 @@ const specs = [
       "DEFAULT_HEATMAP_HYSTERESIS",
     ],
   ],
-  ["@trace-kit/vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
-  ["@trace-kit/react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
+  ["@nmdevs/trace-kit-vue", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
+  ["@nmdevs/trace-kit-react", ["TraceSpectrumViewer", "useSpectrumEngine", "snapshotDomain"]],
 ];
 
 const loaded = new Map();
@@ -822,7 +822,7 @@ for (const [specifier, requiredExports] of specs) {
 }
 
 async function runSsr() {
-  const { createSpectrumDataPayload, commitPayloadRevision } = loaded.get("@trace-kit/core");
+  const { createSpectrumDataPayload, commitPayloadRevision } = loaded.get("@nmdevs/trace-kit-core");
   const payload = createSpectrumDataPayload({ capacity: 16, xOrigin: 1550, xUnit: "nm", yUnit: "dBm" });
   for (let i = 0; i < 16; i += 1) {
     payload.x[i] = i * 0.1;
@@ -832,7 +832,7 @@ async function runSsr() {
 
   const { createSSRApp, h } = require("vue");
   const { renderToString: vueRenderToString } = require("vue/server-renderer");
-  const { TraceSpectrumViewer: VueViewer } = loaded.get("@trace-kit/vue");
+  const { TraceSpectrumViewer: VueViewer } = loaded.get("@nmdevs/trace-kit-vue");
   const vueHtml = await vueRenderToString(
     createSSRApp({
       render() {
@@ -848,7 +848,7 @@ async function runSsr() {
 
   const { createElement } = require("react");
   const { renderToString: reactRenderToString } = require("react-dom/server");
-  const { TraceSpectrumViewer: ReactViewer } = loaded.get("@trace-kit/react");
+  const { TraceSpectrumViewer: ReactViewer } = loaded.get("@nmdevs/trace-kit-react");
   const reactHtml = reactRenderToString(createElement(ReactViewer, { data: payload }));
   assert.ok(reactHtml.includes("<div"), "React CJS SSR output must contain <div");
   assert.ok(reactHtml.includes("data-trace-kit-viewer"), "React CJS SSR output must contain data-trace-kit-viewer");
@@ -883,15 +883,15 @@ function buildAllEntrypointsTsFixture() {
   type ColorScalePresetId,
   type WaferMapPayload,
   type MatrixDataPayload,
-} from "@trace-kit/core";
-import { handleDecimationMessage } from "@trace-kit/core/worker";
-import { adaptNodeWorker } from "@trace-kit/core/node";
-import { Canvas2DRenderer } from "@trace-kit/renderers";
-import { TRACEKIT_INTER_EMBEDDED_FONT } from "@trace-kit/renderers/font";
-import { exportToSvg } from "@trace-kit/renderers/svg";
-import { WebGL2FigureRenderer } from "@trace-kit/renderers/webgl2";
-import { createSpectrumEngineController } from "@trace-kit/renderers/controller";
-import { SCENARIO_FIXTURES } from "@trace-kit/renderers/fixtures";
+} from "@nmdevs/trace-kit-core";
+import { handleDecimationMessage } from "@nmdevs/trace-kit-core/worker";
+import { adaptNodeWorker } from "@nmdevs/trace-kit-core/node";
+import { Canvas2DRenderer } from "@nmdevs/trace-kit-renderers";
+import { TRACEKIT_INTER_EMBEDDED_FONT } from "@nmdevs/trace-kit-renderers/font";
+import { exportToSvg } from "@nmdevs/trace-kit-renderers/svg";
+import { WebGL2FigureRenderer } from "@nmdevs/trace-kit-renderers/webgl2";
+import { createSpectrumEngineController } from "@nmdevs/trace-kit-renderers/controller";
+import { SCENARIO_FIXTURES } from "@nmdevs/trace-kit-renderers/fixtures";
 import {
   Canvas2DWaferRenderer,
   WebGL2WaferRenderer,
@@ -900,7 +900,7 @@ import {
   DEFAULT_WAFER_HYSTERESIS,
   type WaferMapController,
   type WaferMapControllerOptions,
-} from "@trace-kit/renderers/wafer";
+} from "@nmdevs/trace-kit-renderers/wafer";
 import {
   Canvas2DHeatmapRenderer,
   WebGL2HeatmapRenderer,
@@ -909,17 +909,17 @@ import {
   DEFAULT_HEATMAP_HYSTERESIS,
   type HeatmapController,
   type HeatmapControllerOptions,
-} from "@trace-kit/renderers/heatmap";
+} from "@nmdevs/trace-kit-renderers/heatmap";
 import {
   TraceSpectrumViewer as VueViewer,
   useSpectrumEngine as useVueEngine,
   snapshotDomain as vueSnapshotDomain,
-} from "@trace-kit/vue";
+} from "@nmdevs/trace-kit-vue";
 import {
   TraceSpectrumViewer as ReactViewer,
   useSpectrumEngine as useReactEngine,
   snapshotDomain as reactSnapshotDomain,
-} from "@trace-kit/react";
+} from "@nmdevs/trace-kit-react";
 
 export const payload: SpectrumDataPayload = createSpectrumDataPayload({
   capacity: 8,
@@ -993,8 +993,8 @@ function buildCoreNoNodeTypesFixture() {
   type SpectrumDataPayload,
   type WaferMapPayload,
   type MatrixDataPayload,
-} from "@trace-kit/core";
-import { handleDecimationMessage } from "@trace-kit/core/worker";
+} from "@nmdevs/trace-kit-core";
+import { handleDecimationMessage } from "@nmdevs/trace-kit-core/worker";
 
 export const corePayload: SpectrumDataPayload = createSpectrumDataPayload({
   capacity: 8,
@@ -1080,7 +1080,7 @@ export function runIsolatedConsumerSmoke(repoRoot, extractedTarballs) {
       "utf8",
     );
 
-    const traceKitScopeDir = path.join(consumerNodeModules, "@trace-kit");
+    const traceKitScopeDir = path.join(consumerNodeModules, "@nmdevs");
     const smokeMjsPath = path.join(tmpDir, "smoke.mjs");
     const smokeCjsPath = path.join(tmpDir, "smoke.cjs");
     writeFileSync(smokeMjsPath, buildSmokeEsmScript(traceKitScopeDir), "utf8");
@@ -1220,7 +1220,7 @@ export function runIsolatedConsumerSmoke(repoRoot, extractedTarballs) {
     } catch (err) {
       violations.push(
         formatSubprocessError(
-          "Isolated consumer tsc (@trace-kit/core zero @types/node & zero DOM lib)",
+          "Isolated consumer tsc (@nmdevs/trace-kit-core zero @types/node & zero DOM lib)",
           err,
         ),
       );

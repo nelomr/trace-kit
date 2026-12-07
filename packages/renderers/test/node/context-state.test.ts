@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createTraceCollection } from "@trace-kit/core";
+import { createTraceCollection } from "@nmdevs/trace-kit-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { scaleFontSize } from "../../src/layout/figure-layout.js";

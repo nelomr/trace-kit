@@ -1,8 +1,8 @@
 import pixelmatch from "pixelmatch";
 import { describe, expect, it } from "vitest";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
-import { commitPayloadRevision, createSpectrumDataPayload } from "@trace-kit/core";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
+import { commitPayloadRevision, createSpectrumDataPayload } from "@nmdevs/trace-kit-core";
 import { DEFAULT_FIGURE_STYLE, TRACE_PALETTE } from "../../src/style.js";
 import { deriveDecimationTarget } from "../../src/rules/decimation.js";
 import {

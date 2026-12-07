@@ -1,5 +1,5 @@
 /** @vitest-environment happy-dom */
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, isProxy, nextTick, shallowRef } from "vue";
 import type { UseSpectrumEngineReturn } from "../../src/types.js";

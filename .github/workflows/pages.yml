@@ -39,30 +39,30 @@ jobs:
 
       - name: Build core, renderers, vue, and react packages
         run: |
-          pnpm --filter @trace-kit/core build
-          pnpm --filter @trace-kit/renderers build
-          pnpm --filter @trace-kit/vue build
-          pnpm --filter @trace-kit/react build
+          pnpm --filter @nmdevs/trace-kit-core build
+          pnpm --filter @nmdevs/trace-kit-renderers build
+          pnpm --filter @nmdevs/trace-kit-vue build
+          pnpm --filter @nmdevs/trace-kit-react build
 
       - name: Build Vanilla Playground for /trace-kit/
         env:
           PLAYGROUND_BASE: /trace-kit/
-        run: pnpm --filter @trace-kit/playground build
+        run: pnpm --filter @nmdevs/trace-kit-playground build
 
       - name: Build Vue 3 Instrument Sandbox for /trace-kit/vue/
         env:
           SANDBOX_BASE: /trace-kit/vue/
-        run: pnpm --filter @trace-kit/vue-sandbox build
+        run: pnpm --filter @nmdevs/trace-kit-vue-sandbox build
 
       - name: Build React 19 Instrument Sandbox for /trace-kit/react/
         env:
           SANDBOX_BASE: /trace-kit/react/
-        run: pnpm --filter @trace-kit/react-sandbox build
+        run: pnpm --filter @nmdevs/trace-kit-react-sandbox build
 
       - name: Build VitePress Docs Portal for /trace-kit/docs/
         env:
           DOCS_BASE: /trace-kit/docs/
-        run: pnpm --filter @trace-kit/docs build
+        run: pnpm --filter @nmdevs/trace-kit-docs build
 
       - name: Stage combined GitHub Pages artifact
         run: |

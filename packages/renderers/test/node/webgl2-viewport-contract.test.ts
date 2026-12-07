@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { readdirSync, readFileSync } from "node:fs";
-import { commitPayloadRevision, createSpectrumDataPayload, createViewportTransform } from "@trace-kit/core";
+import { commitPayloadRevision, createSpectrumDataPayload, createViewportTransform } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { LINE_VERTEX_SHADER, MARKER_VERTEX_SHADER } from "../../src/webgl2/shaders.js";
 import { createHarness } from "./support/webgl2-harness.js";

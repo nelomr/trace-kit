@@ -4,7 +4,7 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   commitPayloadRevision,
   createSpectrumDataPayload,
@@ -14,13 +14,13 @@ import {
   projectX,
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   PARITY_SCENARIO_FIXTURES,
   SCENARIO_FIXTURES,
   SVG_EXTENDED_SCENARIO_FIXTURES,
   type ScenarioFixture,
-} from "@trace-kit/renderers/fixtures";
+} from "@nmdevs/trace-kit-renderers/fixtures";
 import type { FigureRenderer, FigureRendererKind } from "../../src/figure-renderer.js";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { exportToSvg } from "../../src/svg/index.js";
@@ -189,7 +189,7 @@ describe("scenario fixtures", () => {
   });
 
   it("is importable via the stable package-relative fixtures subpath", () => {
-    // The import at the top of this file already exercises `@trace-kit/renderers/fixtures`
+    // The import at the top of this file already exercises `@nmdevs/trace-kit-renderers/fixtures`
     // rather than a `../../../renderers/...` relative path — this assertion just confirms the
     // module actually resolved to something usable, not an empty/undefined shim.
     expect(Array.isArray(SCENARIO_FIXTURES)).toBe(true);

@@ -10,7 +10,7 @@
 ## ADDED Requirements
 
 ### Requirement: `TraceCollection` Is an Ordered, Frozen List of Trace Entries Sharing One X Domain
-`@trace-kit/core` MUST export a factory producing a `TraceCollection`: an ordered, frozen list of
+`@nmdevs/trace-kit-core` MUST export a factory producing a `TraceCollection`: an ordered, frozen list of
 trace entries, each entry carrying a stable `id: string`, a `SpectrumDataPayload` reference, a
 `yAxisId: string` binding, and a per-trace style. A `TraceCollection` MUST carry exactly one
 shared X **domain** (`xDomainMin`, `xDomainMax`), not one shared X **buffer**: each entry's
@@ -138,7 +138,7 @@ collection's own composition change," not "did any payload's data change."
 Per-trace style (color, line width, dash pattern, and the optional boolean `markIsolatedSamples`)
 MUST be represented as a frozen plain data
 object attached to each entry, resolved once at construction or update, never recomputed per
-point or per frame. `@trace-kit/core` MUST NOT supply a default color palette; supplying and
+point or per frame. `@nmdevs/trace-kit-core` MUST NOT supply a default color palette; supplying and
 resolving default style values from a fixed palette is a renderer concern
 (`canvas2d-trace-rendering`), per `proposal.md` Approach step 5 and CLAUDE.md rule 5 (core stays
 DOM- and rendering-concern-free).
@@ -156,12 +156,12 @@ DOM- and rendering-concern-free).
   `true`) and the second is `false`; core applies no default and performs no rendering based on it
 
 #### Scenario: Core exposes no default color palette
-- **GIVEN**: `@trace-kit/core`'s full export surface
+- **GIVEN**: `@nmdevs/trace-kit-core`'s full export surface
 - **WHEN**: it is inspected for a default trace color palette or default style constant
 - **THEN**: no such export exists
 
 ### Requirement: `TraceCollection` Is Core-Owned and DOM-Free
-`TraceCollection` and its factory MUST live in `@trace-kit/core`, MUST NOT import or reference
+`TraceCollection` and its factory MUST live in `@nmdevs/trace-kit-core`, MUST NOT import or reference
 any DOM type (`HTMLCanvasElement`, `OffscreenCanvas`, `CanvasRenderingContext2D`, or equivalent),
 and MUST be constructible and fully exercisable in a plain Node.js environment with no browser or
 `happy-dom` globals, consistent with CLAUDE.md rule 5.

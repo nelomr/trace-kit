@@ -15,7 +15,7 @@ import {
   type PanGestureSnapshot,
   type ViewportDomainConstraints,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { BoxZoomOverlay } from "./box-zoom-overlay.js";
 import {
   DEFAULT_KEYBOARD_FINE_PAN_FRACTION,

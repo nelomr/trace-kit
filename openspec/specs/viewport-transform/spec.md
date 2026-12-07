@@ -1,14 +1,14 @@
 # Capability: viewport-transform
 
 > `ViewportTransform` is the single projection consumed by every renderer and by the SVG exporter. It
-> lives in `@trace-kit/core` (`packages/core/src/viewport/transform.ts`; tick selection in
+> lives in `@nmdevs/trace-kit-core` (`packages/core/src/viewport/transform.ts`; tick selection in
 > `packages/core/src/viewport/ticks.ts`) and MUST satisfy CLAUDE.md rule 5 (zero DOM reference) with no
 > environment guard anywhere.
 
 ## ADDED Requirements
 
 ### Requirement: `ViewportTransform` Is a Frozen Flat Object, Not a Class
-`@trace-kit/core` MUST export `ViewportTransform` as a plain interface of `readonly number`
+`@nmdevs/trace-kit-core` MUST export `ViewportTransform` as a plain interface of `readonly number`
 fields only (`xDomainMin`, `xDomainMax`, `yDomainMin`, `yDomainMax`, `xOrigin`, `xOffsetMin`,
 `deviceWidth`, `deviceHeight`, `dpr`, `plotLeft`, `plotTop`, `plotWidth`, `plotHeight`, `xScale`,
 `yScale`, `yBase`, `yScaleKind`, `yLogDomainMin`, `yLogScale` — nineteen fields total), and
@@ -239,7 +239,7 @@ the integer backing-store size the renderer writes to `canvas.width`/`canvas.hei
 - **THEN**: `transform.deviceWidth === Math.round(801 * 2)`
 
 ### Requirement: `selectTicks` Writes Into a Caller Buffer and Returns a Count
-`@trace-kit/core` MUST export `selectTicks(domainMin, domainMax, targetCount, out, outputOffset)`
+`@nmdevs/trace-kit-core` MUST export `selectTicks(domainMin, domainMax, targetCount, out, outputOffset)`
 which writes "nice" (1/2/5 × 10^k) tick values covering `[domainMin, domainMax]` into `out`
 starting at `outputOffset`, and returns the number of ticks written. It MUST NOT allocate an
 array to return values, MUST NOT call `Math.log10` or `Math.pow` or any other transcendental
@@ -297,7 +297,7 @@ or `x - xOffsetMin` with a single float).
 `createViewportTransform` MUST store `xOrigin`, `xOffsetMin`, `xDomainMin` and `xDomainMax`
 without any float32 rounding, so that `Math.fround(t.xOrigin) !== t.xOrigin` holds for an origin
 such as `1550.123456`. Conformance of a specific consumer's GLSL and upload code is not verifiable
-from `@trace-kit/core`, which has no GPU access; it is an acceptance criterion of the WebGL2
+from `@nmdevs/trace-kit-core`, which has no GPU access; it is an acceptance criterion of the WebGL2
 renderer that consumes this contract, verified there by `Math.fround` emulation tests against a
 float64 reference (`webgl2-golden-parity`).
 

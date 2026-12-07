@@ -4,18 +4,18 @@ Complex laboratory dashboards frequently correlate multiple synchronized spectra
 
 ## Synchronized Crosshair Bus (`createCrosshairSyncBus`)
 
-`@trace-kit/core` provides a framework-agnostic, zero-allocation synchronization bus (`createCrosshairSyncBus`) paired with `@trace-kit/renderers/controller` overlays (`createCrosshairController`, `createCrosshairOverlay`):
+`@nmdevs/trace-kit-core` provides a framework-agnostic, zero-allocation synchronization bus (`createCrosshairSyncBus`) paired with `@nmdevs/trace-kit-renderers/controller` overlays (`createCrosshairController`, `createCrosshairOverlay`):
 
 - **Deterministic Source Attribution**: Each chart allocates a unique identifier via `allocateSourceId()` so echo events originating from the same chart are skipped cleanly.
 - **Exact Nearest-Sample Readout**: `resolveNearestSample` and `resolveTraceCollectionReadout` evaluate full-resolution payloads into reusable `createSampleReadout()` / `createTraceSampleReadout()` structs, reporting exact `(x, y)` coordinates across all linked charts.
-- **Cross-Tab Synchronization**: Pair `attachBroadcastSync` (`@trace-kit/core`) with `createBrowserBroadcastBridge` (`@trace-kit/renderers/controller`) to mirror crosshair position and range selections across separate browser tabs over `BroadcastChannel`.
+- **Cross-Tab Synchronization**: Pair `attachBroadcastSync` (`@nmdevs/trace-kit-core`) with `createBrowserBroadcastBridge` (`@nmdevs/trace-kit-renderers/controller`) to mirror crosshair position and range selections across separate browser tabs over `BroadcastChannel`.
 
 ```ts
-import { createCrosshairSyncBus, attachBroadcastSync } from "@trace-kit/core";
+import { createCrosshairSyncBus, attachBroadcastSync } from "@nmdevs/trace-kit-core";
 import {
   createBrowserBroadcastBridge,
   createCrosshairController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 
 const syncBus = createCrosshairSyncBus();
 const bridge = createBrowserBroadcastBridge("trace-kit-osa-channel");
@@ -60,7 +60,7 @@ Between any two markers `(M1, M2)`, `computeMarkerDelta` computes:
 import {
   createSpectrumEngineController,
   createMeasurementMarkerController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 
 const controller = createSpectrumEngineController({
   container,

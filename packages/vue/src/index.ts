@@ -1,5 +1,5 @@
 /**
- * `@trace-kit/vue`
+ * `@nmdevs/trace-kit-vue`
  * Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization.
  *
  * Exact runtime export surface (sorted):

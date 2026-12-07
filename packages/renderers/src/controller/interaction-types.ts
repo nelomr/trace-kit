@@ -1,4 +1,4 @@
-import type { ViewportDomainConstraints } from "@trace-kit/core";
+import type { ViewportDomainConstraints } from "@nmdevs/trace-kit-core";
 import type { SpectrumEngineController, ViewportDomain } from "./types.js";
 
 /** Default primary pointer drag mode inside the plot area. */

@@ -1,6 +1,6 @@
 # Mathematical Foundations
 
-`@trace-kit/core` implements pure ES2022, zero-DOM numerical algorithms engineered for deterministic accuracy and zero heap allocation on hot paths. Every kernel writes into caller-owned typed buffers or reusable result structures.
+`@nmdevs/trace-kit-core` implements pure ES2022, zero-DOM numerical algorithms engineered for deterministic accuracy and zero heap allocation on hot paths. Every kernel writes into caller-owned typed buffers or reusable result structures.
 
 ## Decimation Kernels & Gap Sentinels
 
@@ -24,7 +24,7 @@ import {
   allocateIndexBuffer,
   lttb,
   minMaxEnvelopeIndices,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 const outIndices = allocateIndexBuffer(2048);
 const written = minMaxEnvelopeIndices(payload.x, payload.y, payload.length, 1024, outIndices);
@@ -59,7 +59,7 @@ import {
   createAxisTransforms,
   projectAbsoluteX,
   projectY,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 const transforms = createAxisTransforms(
   {
@@ -106,7 +106,7 @@ Unit conversion helpers (`classifyXUnit`, `classifyYUnit`, `resolveDbFactor`, `c
 
 ## Scientific Color Scales & 256-Entry LUTs
 
-TraceKit's 2D spatial engines (Wafer Die Maps and Spectral Heatmaps) share a single zero-allocation colormap subsystem in `@trace-kit/core`:
+TraceKit's 2D spatial engines (Wafer Die Maps and Spectral Heatmaps) share a single zero-allocation colormap subsystem in `@nmdevs/trace-kit-core`:
 
 - **Presets (`COLOR_SCALE_PRESET_IDS`)**: Perceptually uniform sequential and diverging scales (`viridis`, `plasma`, `inferno`, `magma`, `cividis`, `turbo`, `coolwarm`, `rdbu`, `grayscale`, `thermal`), queryable via `isColorScalePresetId` and `getColorScalePresetStops`.
 - **256×1 RGBA8 LUT (`COLOR_SCALE_LUT_ENTRIES = 256`, `COLOR_SCALE_LUT_BYTES = 1024`)**: Allocated once with `createColorScaleLut()` and populated via `fillColorScaleLut(lut, stops)` or `fillCategoricalBinLut(lut, bins)`.

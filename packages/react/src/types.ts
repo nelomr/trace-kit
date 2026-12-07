@@ -6,8 +6,8 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   YAxisRegistration,
-} from "@trace-kit/core";
-import type { AxisLayout, FigureStyle } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { AxisLayout, FigureStyle } from "@nmdevs/trace-kit-renderers";
 import type {
   BoxSelectEvent,
   CrosshairController,
@@ -33,12 +33,12 @@ import type {
   WebGL2ContextLostEvent,
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import type { AriaRole, CSSProperties, ReactNode, RefObject } from "react";
 
 /**
  * Accessibility configuration for `<TraceSpectrumViewer />`.
- * Identical 1:1 parity contract with `@trace-kit/vue`.
+ * Identical 1:1 parity contract with `@nmdevs/trace-kit-vue`.
  */
 export interface SpectrumA11yOptions {
   /** Accessible label for `[data-trace-kit-viewer]`. Default: `"Spectrum chart"`. */
@@ -196,7 +196,7 @@ export interface SpectrumEngineHandle {
   /** Live active `RangeSelectionController` instance, or `null` when detached/not opted in. */
   readonly rangeSelection: RangeSelectionController | null;
 
-  // 11 no-op-guarded imperative methods matching `@trace-kit/vue` 1:1 (arrow-typed for safe destructuring)
+  // 11 no-op-guarded imperative methods matching `@nmdevs/trace-kit-vue` 1:1 (arrow-typed for safe destructuring)
   readonly render: () => void;
   readonly requestRender: () => void;
   readonly clear: () => void;

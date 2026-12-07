@@ -16,7 +16,7 @@ import {
   type SpectrumDataPayload,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { AxisInsets } from "./figure-layout.js";
 
 export interface TraceTransformGeometry {

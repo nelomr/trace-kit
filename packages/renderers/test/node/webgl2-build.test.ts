@@ -32,7 +32,7 @@ function reachable(entry: string): string[] {
   return [...seen];
 }
 
-// Run after `pnpm --filter @trace-kit/renderers build`; `pnpm run test` builds first.
+// Run after `pnpm --filter @nmdevs/trace-kit-renderers build`; `pnpm run test` builds first.
 describe("the ./webgl2 subpath", () => {
   it("is declared with nested per-condition types and default entries", () => {
     expect(pkg.exports["./webgl2"]).toEqual({
@@ -56,9 +56,9 @@ describe("the ./webgl2 subpath", () => {
   it("resolves under ESM and CJS without touching a DOM global", async () => {
     expect(typeof document).toBe("undefined");
     expect(typeof window).toBe("undefined");
-    const esm = (await import("@trace-kit/renderers/webgl2")) as Record<string, unknown>;
+    const esm = (await import("@nmdevs/trace-kit-renderers/webgl2")) as Record<string, unknown>;
     expect(typeof esm["WebGL2FigureRenderer"]).toBe("function");
-    const cjs = createRequire(import.meta.url)("@trace-kit/renderers/webgl2") as Record<string, unknown>;
+    const cjs = createRequire(import.meta.url)("@nmdevs/trace-kit-renderers/webgl2") as Record<string, unknown>;
     expect(typeof cjs["WebGL2FigureRenderer"]).toBe("function");
     expect(Object.keys(esm).sort()).toEqual(["WebGL2FigureRenderer"]);
   });

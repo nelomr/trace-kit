@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { countIsolatedSegments } from "../../src/path/isolated-markers.js";
 import { SCENARIO_FIXTURES, type ScenarioFixture } from "../../src/fixtures/scenarios.js";
-import { Y_SCALE_KIND_LINEAR, Y_SCALE_KIND_LOG } from "@trace-kit/core";
+import { Y_SCALE_KIND_LINEAR, Y_SCALE_KIND_LOG } from "@nmdevs/trace-kit-core";
 import { createHarness, type Harness } from "./support/webgl2-harness.js";
 
 function render(fixture: ScenarioFixture): Harness {

@@ -1,7 +1,7 @@
 /**
- * `@trace-kit/core/node` — isolated Node.js `node:worker_threads` adapter subpath.
+ * `@nmdevs/trace-kit-core/node` — isolated Node.js `node:worker_threads` adapter subpath.
  *
- * This is the only module in `@trace-kit/core` that imports `node:worker_threads`. It adapts
+ * This is the only module in `@nmdevs/trace-kit-core` that imports `node:worker_threads`. It adapts
  * Node `Worker` and `MessagePort` (`parentPort`) instances to the DOM-free `WorkerLike` and
  * `WorkerMessageEndpoint` contracts without top-level side effects.
  */

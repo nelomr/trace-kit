@@ -8,14 +8,14 @@ import {
   type SettlementSink,
   type SpectrumDataPayload,
   type TraceCollection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type {
   EngineChangeEvent,
   EngineSelectionMode,
   InteractionDragMode,
   ViewportDomain,
   ViewportMutationReason,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { act, createElement, useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useSpectrumEngine } from "../../src/use-spectrum-engine.js";

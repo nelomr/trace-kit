@@ -2,8 +2,8 @@ import {
   commitPayloadRevision,
   createSpectrumDataPayload,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-core";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   createSpectrumEngineController,

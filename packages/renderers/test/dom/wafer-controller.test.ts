@@ -8,7 +8,7 @@ import {
   projectWaferMmToCss,
   unprojectWaferCssToMm,
   type WaferMapPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachRecoveryHandle } from "../../src/webgl2/rehydrate.js";
 import {

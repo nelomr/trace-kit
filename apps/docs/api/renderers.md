@@ -1,8 +1,8 @@
-# `@trace-kit/renderers` API Reference
+# `@nmdevs/trace-kit-renderers` API Reference
 
-`@trace-kit/renderers` exposes **8 isolated subpaths** so applications pay bundle bytes only for the rendering backends and export utilities they import.
+`@nmdevs/trace-kit-renderers` exposes **8 isolated subpaths** so applications pay bundle bytes only for the rendering backends and export utilities they import.
 
-## `@trace-kit/renderers`
+## `@nmdevs/trace-kit-renderers`
 
 Headless Canvas2D renderer, `FigureRenderer` contract, path builder, and default figure styling.
 
@@ -20,7 +20,7 @@ Headless Canvas2D renderer, `FigureRenderer` contract, path builder, and default
 
 ---
 
-## `@trace-kit/renderers/webgl2`
+## `@nmdevs/trace-kit-renderers/webgl2`
 
 High-throughput dual-VBO GPU spectrum renderer with `WEBGL_lose_context` recovery.
 
@@ -32,7 +32,7 @@ High-throughput dual-VBO GPU spectrum renderer with `WEBGL_lose_context` recover
 
 ---
 
-## `@trace-kit/renderers/controller`
+## `@nmdevs/trace-kit-renderers/controller`
 
 Automatic dual-engine controller with `64k <-> 80k` hysteresis, viewport gesture handling, multi-chart crosshair sync, range brushing, and analytical measurement markers.
 
@@ -76,7 +76,7 @@ Automatic dual-engine controller with `64k <-> 80k` hysteresis, viewport gesture
 
 ---
 
-## `@trace-kit/renderers/wafer`
+## `@nmdevs/trace-kit-renderers/wafer`
 
 Dual-engine Canvas2D and instanced WebGL2 SEMI semiconductor wafer die map renderer and accessible controller.
 
@@ -92,7 +92,7 @@ Dual-engine Canvas2D and instanced WebGL2 SEMI semiconductor wafer die map rende
 
 ---
 
-## `@trace-kit/renderers/heatmap`
+## `@nmdevs/trace-kit-renderers/heatmap`
 
 Dual-engine Canvas2D and `R32F` / 4-state `RG8` WebGL2 2D spectral heatmap engine with 4-tap NaN-safe bilinear interpolation and `texSubImage2D` streaming.
 
@@ -108,7 +108,7 @@ Dual-engine Canvas2D and `R32F` / 4-state `RG8` WebGL2 2D spectral heatmap engin
 
 ---
 
-## `@trace-kit/renderers/svg`
+## `@nmdevs/trace-kit-renderers/svg`
 
 Isomorphic lossless SVG vector exporter (zero DOM dependencies).
 
@@ -122,7 +122,7 @@ Isomorphic lossless SVG vector exporter (zero DOM dependencies).
 
 ---
 
-## `@trace-kit/renderers/font`
+## `@nmdevs/trace-kit-renderers/font`
 
 Opt-in embedded WOFF2 font subset kept strictly isolated from the default renderer bundle.
 
@@ -136,7 +136,7 @@ Opt-in embedded WOFF2 font subset kept strictly isolated from the default render
 
 ---
 
-## `@trace-kit/renderers/fixtures`
+## `@nmdevs/trace-kit-renderers/fixtures`
 
 Deterministic optical and stress render scenarios used for visual parity and golden regression testing.
 

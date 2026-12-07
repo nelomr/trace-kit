@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/renderers",
+  "name": "@nmdevs/trace-kit-renderers",
   "version": "1.1.0",
   "description": "Headless Canvas2D/WebGL2 figure renderers for trace-kit",
   "type": "module",
@@ -130,7 +130,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*"
+    "@nmdevs/trace-kit-core": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

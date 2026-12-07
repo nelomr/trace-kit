@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createViewportTransform, projectX, projectY, Y_SCALE_KIND_LOG } from "@trace-kit/core";
+import { createViewportTransform, projectX, projectY, Y_SCALE_KIND_LOG } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { LOG10_2, splitFloat64ToHiLo } from "../../src/webgl2/precision.js";
 import { LINE_VERTEX_SHADER, MARKER_VERTEX_SHADER } from "../../src/webgl2/shaders.js";

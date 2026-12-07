@@ -75,7 +75,7 @@ every golden is maintenance debt, so the corpus grows only when a real consumer 
 The scenario fixture module(s) MUST be located and exported such that every consumer, including
 the Canvas2D visual suite, the SVG golden corpus, the WebGL2 pixel suite, the cross-engine check,
 the WebGL2 fake-GL tests and the playground views, can import them via the stable module path
-`@trace-kit/renderers/fixtures`, without importing from inside `packages/renderers`'s `test/`
+`@nmdevs/trace-kit-renderers/fixtures`, without importing from inside `packages/renderers`'s `test/`
 directory structure by relative path traversal (e.g. no `../../../renderers/test/fixtures/...`
 import required). The exports MUST include everything a parity comparison needs: payload or
 collection, domain, viewport, `dpr`, the Y-axis registrations, and a human-readable scenario
@@ -84,14 +84,14 @@ name/description.
 #### Scenario: Fixtures are reachable via a stable import path from the WebGL2 suites
 - **GIVEN**: the WebGL2 pixel suite, the cross-engine check and the fake-GL parity tests
 - **WHEN**: their imports are inspected
-- **THEN**: each imports fixtures from `@trace-kit/renderers/fixtures`, none through a deep
+- **THEN**: each imports fixtures from `@nmdevs/trace-kit-renderers/fixtures`, none through a deep
   relative traversal into another package's `test/` internals, and no export a WebGL2 comparison
   needs is missing
 
 #### Scenario: The playground imports the same path
 - **GIVEN**: `apps/playground/src/views/engine-parity/`
 - **WHEN**: its fixture imports are inspected
-- **THEN**: they use `@trace-kit/renderers/fixtures`
+- **THEN**: they use `@nmdevs/trace-kit-renderers/fixtures`
 
 ## ADDED Requirements
 

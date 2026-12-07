@@ -260,7 +260,7 @@ Per-settlement view re-mint counts MUST be strictly equal (zero tolerance) betwe
   `262_144`, matching with zero tolerance
 
 ### Requirement: Hot-Path Allocation Bans Extend to Pure Viewport Interaction Math and Windowed Invalidation
-`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST additionally cover:
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@nmdevs/trace-kit-core` MUST additionally cover:
 - `packages/core/src/viewport/interaction.ts`
 - `packages/core/src/transport/window-invalidation.ts`
 
@@ -285,7 +285,7 @@ Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entr
 - **THEN**: every real hot-path run records exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
 ### Requirement: Hot-Path Allocation Bans Extend to Core Sync Bus and Nearest-Sample Lookup Modules
-`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST continue covering:
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@nmdevs/trace-kit-core` MUST continue covering:
 - `packages/core/src/sync/sync-bus.ts` (including the additive `publishRange` and `clearRange` hot paths)
 - `packages/core/src/sync/nearest-sample.ts`
 
@@ -311,7 +311,7 @@ Under `--expose-gc --no-concurrent-recompilation`, a `PerformanceObserver({ entr
 - **THEN**: all four real hot paths record exactly `0` GC events, and the allocating control records `> 0` GC events proving the gate is live
 
 ### Requirement: Hot-Path Allocation and Transcendental-in-Loop Bans Extend to Core Analysis Modules
-`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@trace-kit/core` MUST additionally cover:
+`eslint.config.js`'s strict hot-path `no-restricted-syntax` block for `@nmdevs/trace-kit-core` MUST additionally cover:
 - `packages/core/src/analysis/**/*.ts` (`units.ts`, `interpolation.ts`, `markers.ts`, `delta.ts`, `peaks.ts`, `optical.ts`, `index.ts`)
 
 Forbidding inside loops (`ForStatement`, `WhileStatement`, `DoWhileStatement`) all object/array literals, template literals, `new`, per-call closures, spread elements, allocating typed-array/array methods (`.map`/`.filter`/`.slice`/`.subarray`/etc.), and transcendental `Math.*` calls (`sin`/`cos`/`exp`/`log`/`log10`/`pow`/etc.), as well as module-wide `for...of`, rest parameters, `arguments`, generators, and `async`/`await`. Any scalar `Math.log10` or `10 ** x` (e.g. in `computeMarkerDelta` or FWHM threshold setup) and `Math.sqrt` (in `extractOpticalFsr`) MUST execute strictly outside loops.

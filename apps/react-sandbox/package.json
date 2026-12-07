@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/react-sandbox",
+  "name": "@nmdevs/trace-kit-react-sandbox",
   "version": "0.0.7",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/renderers": "workspace:*",
-    "@trace-kit/react": "workspace:*",
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*",
+    "@nmdevs/trace-kit-react": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

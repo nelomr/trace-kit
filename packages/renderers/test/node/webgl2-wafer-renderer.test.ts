@@ -8,7 +8,7 @@ import {
   createWaferGeometry,
   createWaferViewportTransform,
   generateWaferGridPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { getRecoveryHandle } from "../../src/webgl2/rehydrate.js";
 import {

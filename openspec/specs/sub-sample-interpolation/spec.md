@@ -1,11 +1,11 @@
 # Capability: sub-sample-interpolation
 
-> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — pre-decimation $O(\log N)$ binary64 linear sub-sample interpolation, strict `clampToBounds: false` domain honesty, `NaN` gap-sentinel preservation, 3-point non-uniform Lagrange parabolic extremum vertex refinement, and zoom/decimation invariance in `@trace-kit/core`).
+> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — pre-decimation $O(\log N)$ binary64 linear sub-sample interpolation, strict `clampToBounds: false` domain honesty, `NaN` gap-sentinel preservation, 3-point non-uniform Lagrange parabolic extremum vertex refinement, and zoom/decimation invariance in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Pre-Decimation $O(\log N)$ Binary64 Sub-Sample Linear Interpolation
-`@trace-kit/core` MUST export `createInterpolatedSample(): InterpolatedSample` and `interpolateSampleAtX(payload: SpectrumDataPayload, targetX: number, out: InterpolatedSample, options?: InterpolateSampleOptions): InterpolatedSample` operating strictly on the authoritative pre-decimation `SpectrumDataPayload` (never on screen-space points, `ViewportTransform`, or decimated vertex buffers).
+`@nmdevs/trace-kit-core` MUST export `createInterpolatedSample(): InterpolatedSample` and `interpolateSampleAtX(payload: SpectrumDataPayload, targetX: number, out: InterpolatedSample, options?: InterpolateSampleOptions): InterpolatedSample` operating strictly on the authoritative pre-decimation `SpectrumDataPayload` (never on screen-space points, `ViewportTransform`, or decimated vertex buffers).
 
 1. Every binary-search probe MUST evaluate physical X in IEEE 754 binary64 as `payload.xOrigin + (payload.x[mid] as number)` using overflow-safe midpoint calculation `lo + Math.floor((hi - lo) / 2)` and MUST terminate in at most $\lceil \log_2(n + 1) \rceil$ probes over the searched half-open index span `[startIndex, endIndex)` (default `[0, payload.sampleCount)`, clamped cleanly to `[0, payload.sampleCount]`).
 2. `InterpolatedSample` MUST expose the caller-owned mutable fields `found: boolean`, `inBounds: boolean`, `isGap: boolean`, `interpolated: boolean`, `x: number`, `y: number`, `leftIndex: number`, `rightIndex: number`, and `fraction: number`, and `interpolateSampleAtX` MUST mutate and return `out` with `0` heap allocations on steady-state calls.
@@ -53,7 +53,7 @@
 - **THEN**: all three calls set `out.found === true`, `out.inBounds === true`, `out.isGap === true`, `out.interpolated === false`, and `Number.isNaN(out.y) === true`
 
 ### Requirement: 3-Point Non-Uniform Lagrange Parabolic Extremum Vertex Refinement
-`@trace-kit/core` MUST export `createRefinedExtremum(): RefinedExtremum` and `refineExtremumVertex(payload: SpectrumDataPayload, centerIndex: number, polarity: PeakPolarity, out: RefinedExtremum, options?: IndexRangeOptions): RefinedExtremum` to recover sub-sample peak and valley vertices on both uniform and non-uniform X grids without binary64 cancellation:
+`@nmdevs/trace-kit-core` MUST export `createRefinedExtremum(): RefinedExtremum` and `refineExtremumVertex(payload: SpectrumDataPayload, centerIndex: number, polarity: PeakPolarity, out: RefinedExtremum, options?: IndexRangeOptions): RefinedExtremum` to recover sub-sample peak and valley vertices on both uniform and non-uniform X grids without binary64 cancellation:
 1. `RefinedExtremum` MUST expose caller-owned mutable fields `valid: boolean`, `refined: boolean`, `centerIndex: number`, `x: number`, `y: number`, and `curvature: number`, mutated in place with `0` heap allocations.
 2. For an interior index `centerIndex` (`startIndex < centerIndex < endIndex - 1`) with finite `y0, y1, y2` and strictly increasing binary64 physical coordinates `x0 < x1 < x2`, the quadratic fit MUST be formulated in local offsets centered at `x1` (`d10 = x1 - x0`, `d21 = x2 - x1`, `d20 = x2 - x0`) so large `xOrigin` values (such as `1550 nm` or `1.93e14 Hz`) suffer zero catastrophic cancellation:
    $$s_1 = \frac{y_1 - y_0}{d_{10}}, \quad s_2 = \frac{y_2 - y_1}{d_{21}}, \quad a = \frac{s_2 - s_1}{d_{20}}, \quad b = \frac{s_1 d_{21} + s_2 d_{10}}{d_{20}}$$

@@ -5,7 +5,7 @@ import {
   AXIS_MASK_XY,
   AXIS_MASK_Y,
   createViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_KEYBOARD_FINE_PAN_FRACTION,

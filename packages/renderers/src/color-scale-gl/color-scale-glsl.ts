@@ -5,7 +5,7 @@
  * Directly reusable across Step 14 (`WebGL2WaferRenderer`) and Step 14.5 (`spectral-heatmap-engine`).
  */
 
-import type { ColorScalePreparedDomain, RgbaTuple } from "@trace-kit/core";
+import type { ColorScalePreparedDomain, RgbaTuple } from "@nmdevs/trace-kit-core";
 import type { Gl2LutContext } from "./gl-lut-context.js";
 
 export interface ColorScaleGlUniformLocations {

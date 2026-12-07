@@ -1,4 +1,4 @@
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 import {
   createElement,
   useEffect,

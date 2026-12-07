@@ -6,7 +6,7 @@ import {
   type SettlementSink,
   type SpectrumDataPayload,
   type TraceCollection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createApp,

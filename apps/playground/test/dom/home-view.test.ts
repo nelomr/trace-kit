@@ -61,8 +61,8 @@ describe("/home landing view", () => {
     const pkgRaw = readFileSync(path.join(dir, "../../package.json"), "utf8");
     const pkg = JSON.parse(pkgRaw) as PlaygroundPackageJson;
     const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
-    expect(allDeps["@trace-kit/vue"]).toBeUndefined();
-    expect(allDeps["@trace-kit/react"]).toBeUndefined();
+    expect(allDeps["@nmdevs/trace-kit-vue"]).toBeUndefined();
+    expect(allDeps["@nmdevs/trace-kit-react"]).toBeUndefined();
 
     void teardown();
     expect(container.childElementCount).toBe(0);

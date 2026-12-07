@@ -16,9 +16,12 @@ Trademark Notice:
   Contributor, except as reasonably necessary to describe the origin of the Work.
 
 Prior Releases Notice:
-  Versions up to and including v1.1.0 (@trace-kit/core <= 1.1.0,
+  Versions up to and including v1.1.0 (originally named @trace-kit/core <= 1.1.0,
   @trace-kit/renderers <= 1.1.0, @trace-kit/vue <= 1.0.1,
-  @trace-kit/react <= 1.0.1) were distributed under the MIT License and remain
-  irrevocably available under the MIT License for those specific versions.
-  All subsequent commits and releases after v1.1.0 are licensed under
-  the Mozilla Public License, Version 2.0 (MPL-2.0).
+  @trace-kit/react <= 1.0.1; subsequently published under the @nmdevs/trace-kit-*
+  scope) were distributed under the MIT License and remain irrevocably available
+  under the MIT License for those specific versions.
+  All subsequent commits and releases after v1.1.0 (published as
+  @nmdevs/trace-kit-core, @nmdevs/trace-kit-renderers, @nmdevs/trace-kit-vue,
+  and @nmdevs/trace-kit-react) are licensed under the Mozilla Public License,
+  Version 2.0 (MPL-2.0).

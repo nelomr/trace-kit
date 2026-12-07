@@ -12,7 +12,7 @@ import {
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
@@ -30,8 +30,8 @@ vi.mock("../../src/path/isolated-markers.js", async (importOriginal) => {
   return { ...actual, countIsolatedSegments: vi.fn(actual.countIsolatedSegments) };
 });
 
-vi.mock("@trace-kit/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/core")>();
+vi.mock("@nmdevs/trace-kit-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-core")>();
   return {
     ...actual,
     lttb: vi.fn(actual.lttb),
@@ -717,7 +717,7 @@ describe("Canvas2DRenderer.setData — decimation through the shared rule", () =
   });
 
   it("keeps plain LTTB for a feasible payload and draws exactly its index set", async () => {
-    const actual = await vi.importActual<typeof import("@trace-kit/core")>("@trace-kit/core");
+    const actual = await vi.importActual<typeof import("@nmdevs/trace-kit-core")>("@nmdevs/trace-kit-core");
     const count = 100_000;
     const values = Array.from({ length: count }, (_, i) => 0.5 + 0.4 * Math.sin(i * 0.01));
     const { renderer } = setup(values);
@@ -739,7 +739,7 @@ describe("Canvas2DRenderer.setData — decimation through the shared rule", () =
 
   it("decimates through decimateTraceIndices in both steps and imports no decimator directly", () => {
     const source = readFileSync(new URL("../../src/canvas2d/canvas2d-renderer.ts", import.meta.url), "utf8");
-    const coreImport = /import\s*\{([^}]*)\}\s*from\s*"@trace-kit\/core"/.exec(source);
+    const coreImport = /import\s*\{([^}]*)\}\s*from\s*"@nmdevs\/trace-kit-core"/.exec(source);
     expect(coreImport).not.toBeNull();
     expect(coreImport?.[1]).not.toMatch(/\blttb\b/);
     expect(coreImport?.[1]).not.toMatch(/\bminMaxEnvelopeIndices\b/);

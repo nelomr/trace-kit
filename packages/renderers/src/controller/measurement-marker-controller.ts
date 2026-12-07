@@ -43,7 +43,7 @@ import {
   type TraceCollection,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { TRACE_PALETTE } from "../style.js";
 import {
   classifyPointerRegion,

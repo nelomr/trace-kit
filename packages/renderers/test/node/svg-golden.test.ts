@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createViewportTransform, projectX, projectY } from "@trace-kit/core";
+import { createViewportTransform, projectX, projectY } from "@nmdevs/trace-kit-core";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";

@@ -7,7 +7,7 @@ import {
   type SpectrumDataPayload,
   type TraceStyle,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createFigureLayout,
   refreshFigureTicks,

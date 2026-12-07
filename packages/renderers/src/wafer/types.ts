@@ -1,5 +1,5 @@
 /**
- * Public TypeScript contracts and frozen defaults for `@trace-kit/renderers/wafer`.
+ * Public TypeScript contracts and frozen defaults for `@nmdevs/trace-kit-renderers/wafer`.
  *
  * Exposes exact 21 public types plus `DEFAULT_WAFER_STYLE` and `DEFAULT_WAFER_HYSTERESIS`.
  * Pure module: zero top-level side effects, zero DOM access at import time.
@@ -16,7 +16,7 @@ import type {
   WaferDieStatus,
   WaferMapPayload,
   WaferViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { Canvas2DSurface } from "../surface.js";
 import type { Gl2WaferContext } from "./webgl2-wafer-frame.js";
 

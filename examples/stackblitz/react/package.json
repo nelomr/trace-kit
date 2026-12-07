@@ -10,9 +10,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@trace-kit/core": "^1.1.0",
-    "@trace-kit/renderers": "^1.1.0",
-    "@trace-kit/react": "^1.0.1",
+    "@nmdevs/trace-kit-core": "^1.1.0",
+    "@nmdevs/trace-kit-renderers": "^1.1.0",
+    "@nmdevs/trace-kit-react": "^1.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

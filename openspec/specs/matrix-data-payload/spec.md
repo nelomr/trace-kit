@@ -1,11 +1,11 @@
 # Capability: matrix-data-payload
 
-> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@trace-kit/core`).
+> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Flat Row-Major `MatrixDataPayload` Structure and Boundary Validation
-`@trace-kit/core` MUST export `MATRIX_AXIS_UNIFORM = 0`, `MATRIX_AXIS_MONOTONIC = 1`, `createMatrixDataPayload(options: MatrixDataPayloadOptions): MatrixDataPayload`, `getMatrixXAt(payload, col): number`, and `getMatrixYAt(payload, row): number` from `packages/core/src/heatmap/payload.ts` (re-exported from `packages/core/src/index.ts`).
+`@nmdevs/trace-kit-core` MUST export `MATRIX_AXIS_UNIFORM = 0`, `MATRIX_AXIS_MONOTONIC = 1`, `createMatrixDataPayload(options: MatrixDataPayloadOptions): MatrixDataPayload`, `getMatrixXAt(payload, col): number`, and `getMatrixYAt(payload, row): number` from `packages/core/src/heatmap/payload.ts` (re-exported from `packages/core/src/index.ts`).
 
 `MatrixDataPayload` MUST be a flat, V8-monomorphic plain object (no classes, getters, or nested mutable object graphs) storing:
 - `rows: number`, `cols: number`, `rowStride: number`, `offset: number`, `values: MatrixValuesBacking` (`MatrixBuffer | Float64Array`), `valueOrigin: number` (binary64 scalar added to every sample: `valueOrigin + values[offset + r * rowStride + c]`),
@@ -37,7 +37,7 @@
 - **THEN**: each call throws `RangeError` before returning a payload
 
 ### Requirement: Monotonic Revision Commit and Incremental Waterfall Row Append
-`@trace-kit/core` MUST export `commitMatrixRevision(payload, dirtyRowStart?, dirtyRowCount?): number` and `appendMatrixRow(payload, rowValues, yValue?): number`.
+`@nmdevs/trace-kit-core` MUST export `commitMatrixRevision(payload, dirtyRowStart?, dirtyRowCount?): number` and `appendMatrixRow(payload, rowValues, yValue?): number`.
 - `commitMatrixRevision` MUST increment `payload.revision` monotonically by `1`, record the dirty row window (`dirtyRowStart`, `dirtyRowCount`, defaulting to `0` and `payload.rows` for a full dirty range), recompute `zMin`/`zMax` when scanning finite extents, and return the new `revision`.
 - `appendMatrixRow` MUST write `payload.cols` samples from `rowValues` into the current `payload.rowHead` row at `payload.offset + rowHead * payload.rowStride`, optionally update `yValues[rowHead]` when `yAxisKind === 1` and `yValue` is finite, advance `payload.rowHead = (rowHead + 1) % payload.rows`, record `dirtyRowStart` and `dirtyRowCount` (expanding or coalescing unconsumed dirty rows up to `payload.rows`), increment `payload.revision`, and return the new `revision` with zero heap allocations.
 
@@ -47,7 +47,7 @@
 - **THEN**: after call 1, row `0` holds the written samples, `rowHead === 1`, `dirtyRowStart === 0`, `dirtyRowCount === 1`, and `revision === 1`; after call 5, row `0` is overwritten with the 5th row, `rowHead === 1`, and `revision === 5`
 
 ### Requirement: Zero-Allocation Cross-Section Slice Extraction Into Raw Arrays and `SpectrumDataPayload`
-`@trace-kit/core` MUST export `extractMatrixRowSlice`, `extractMatrixColSlice`, `extractMatrixRowToPayload`, and `extractMatrixColToPayload` from `packages/core/src/heatmap/slice.ts`:
+`@nmdevs/trace-kit-core` MUST export `extractMatrixRowSlice`, `extractMatrixColSlice`, `extractMatrixRowToPayload`, and `extractMatrixColToPayload` from `packages/core/src/heatmap/slice.ts`:
 - `extractMatrixRowSlice(payload, row, outX: Float32Array, outY: Float32Array): number` MUST validate `row` is an integer in `[0, payload.rows - 1]` and `outX.length >= payload.cols && outY.length >= payload.cols`, write physical X coordinates into `outX` and `valueOrigin + values[offset + row * rowStride + c]` into `outY` for `0 <= c < cols`, and return `cols`.
 - `extractMatrixColSlice(payload, col, outX: Float32Array, outY: Float32Array): number` MUST validate `col` is an integer in `[0, payload.cols - 1]` and `outX.length >= payload.rows && outY.length >= payload.rows`, write physical Y coordinates into `outX` and `valueOrigin + values[offset + r * rowStride + col]` into `outY` for `0 <= r < rows`, and return `rows`.
 - `extractMatrixRowToPayload(payload, row, target: SpectrumDataPayload): number` and `extractMatrixColToPayload(payload, col, target: SpectrumDataPayload): number` MUST write directly into `target.x` (subtracting `target.xOrigin` in binary64 before narrowing to `Float32Array`) and `target.y`, call `commitPayloadRevision(target, count)`, and return `count` with zero heap allocations so a 1D `SpectrumEngineController` renders the extracted cross-section immediately.
@@ -58,7 +58,7 @@
 - **THEN**: it returns `4`, `target.length === 4`, `target.revision === 1`, `target.x[0..3]` equals `[0, 0.5, 1.0, 1.5]`, and `target.y[0..3]` equals row `1`'s `valueOrigin + rawValue` entries (preserving `NaN` cells verbatim)
 
 ### Requirement: Single-Pass Welford Matrix Statistics and Deterministic Block Downsampling
-`@trace-kit/core` MUST export `createMatrixStats(): MatrixStats`, `computeMatrixStats(payload, out: MatrixStats): MatrixStats`, and `downsampleMatrix(payload, targetRows, targetCols, outValues: Float32Array, mode?: MatrixDownsampleMode): number` (`MatrixDownsampleMode = "mean" | "max" | "min" | "nearest"`).
+`@nmdevs/trace-kit-core` MUST export `createMatrixStats(): MatrixStats`, `computeMatrixStats(payload, out: MatrixStats): MatrixStats`, and `downsampleMatrix(payload, targetRows, targetCols, outValues: Float32Array, mode?: MatrixDownsampleMode): number` (`MatrixDownsampleMode = "mean" | "max" | "min" | "nearest"`).
 - `computeMatrixStats` MUST perform a single pass over all `rows * cols` samples using Welford's online variance algorithm, ignoring non-finite samples for `min`, `max`, `mean`, and `stdDev`, counting `finiteCount` and `nanCount` (all non-finite samples), setting `min`/`max`/`mean`/`stdDev` to `NaN` when `finiteCount === 0`, and writing exclusively into `out` with zero heap allocations.
 - `downsampleMatrix` MUST deterministically reduce a `rows × cols` matrix into `targetRows × targetCols` contiguous entries in `outValues` (`outValues.length >= targetRows * targetCols`) according to `mode` (default `"mean"`):
   - `"mean"`: arithmetic mean of finite samples in each source block (`NaN` if block has zero finite samples),

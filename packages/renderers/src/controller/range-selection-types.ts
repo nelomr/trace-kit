@@ -1,4 +1,4 @@
-import type { CrosshairSyncBus, RangeSyncPhase } from "@trace-kit/core";
+import type { CrosshairSyncBus, RangeSyncPhase } from "@nmdevs/trace-kit-core";
 import type { SpectrumEngineController } from "./types.js";
 
 /** Explicit 5-state finite state machine for interactive range selection brushing. */

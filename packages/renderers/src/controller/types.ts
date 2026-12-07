@@ -6,7 +6,7 @@ import type {
   TraceCollection,
   ViewportTransform,
   YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { Canvas2DRendererOptions } from "../canvas2d/canvas2d-renderer.js";
 import type { FigureRenderer } from "../figure-renderer.js";
 import type { AxisLayout, FigureStyle } from "../style.js";

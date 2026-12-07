@@ -1,11 +1,11 @@
 # Capability: brush-state-machine
 
-> Changes: `range-selection-events` (initial, Roadmap Step 13.3 — explicit 5-state range-selection brush controller in `@trace-kit/renderers/controller` with typed cancel reasons, axis-aware drag threshold, 4-quadrant/log-Y projection via `computeBoxZoomDomain`, disjoint arbitration with `ViewportInteractionController`, unified abnormal-termination teardown, reflow-free coordinate caching, and layout-change repositioning).
+> Changes: `range-selection-events` (initial, Roadmap Step 13.3 — explicit 5-state range-selection brush controller in `@nmdevs/trace-kit-renderers/controller` with typed cancel reasons, axis-aware drag threshold, 4-quadrant/log-Y projection via `computeBoxZoomDomain`, disjoint arbitration with `ViewportInteractionController`, unified abnormal-termination teardown, reflow-free coordinate caching, and layout-change repositioning).
 
 ## Requirements
 
 ### Requirement: Explicit 5-State Brush State Machine With Typed `BrushCancelReason`
-`@trace-kit/renderers/controller` MUST export `createRangeSelectionController(options: RangeSelectionControllerOptions): RangeSelectionController` together with the TypeScript types `BrushState`, `BrushMode`, `BrushTrigger`, `BrushCancelReason`, `BrushStateChangeEvent`, `RangeSelectionEvent`, `RangeSelectionControllerOptions`, and `RangeSelectionController`.
+`@nmdevs/trace-kit-renderers/controller` MUST export `createRangeSelectionController(options: RangeSelectionControllerOptions): RangeSelectionController` together with the TypeScript types `BrushState`, `BrushMode`, `BrushTrigger`, `BrushCancelReason`, `BrushStateChangeEvent`, `RangeSelectionEvent`, `RangeSelectionControllerOptions`, and `RangeSelectionController`.
 
 `RangeSelectionController` MUST implement an explicit 5-state finite state machine over `BrushState = "idle" | "armed" | "brushing" | "selected" | "cancelled"` with typed `BrushCancelReason = "escape" | "pointer-cancel" | "lost-pointer-capture" | "sub-threshold" | "zero-extent" | "blur" | "disabled" | "programmatic" | "dispose"`:
 1. Initial state MUST be `"idle"` unless attached to a `CrosshairSyncBus` that already holds an active range (`bus.getRangeState().active === true`), in which case it MUST synchronize into `"selected"` (when `phase === "committed"`) or project the live remote preview without altering `sourceId` ownership.
@@ -30,7 +30,7 @@
    - In `"x"` mode, `"armed"` -> `"brushing"` MUST require `Math.abs(cssX - startCssX) >= minBrushSizeCss`; pure vertical movement with horizontal delta `< minBrushSizeCss` MUST NOT promote to `"brushing"`.
    - In `"xy"` mode, `"armed"` -> `"brushing"` MUST require `Math.max(Math.abs(cssX - startCssX), Math.abs(cssY - startCssY)) >= minBrushSizeCss`.
 2. **Coordinate math delegation**:
-   - Domain computation MUST delegate directly to `@trace-kit/core`'s `computeBoxZoomDomain(transform, startDevX, startDevY, curDevX, curDevY, mode === "xy" ? AXIS_MASK_XY : AXIS_MASK_X, undefined, scratchDomain)` writing into a preallocated `MutableViewportDomain` scratch slot.
+   - Domain computation MUST delegate directly to `@nmdevs/trace-kit-core`'s `computeBoxZoomDomain(transform, startDevX, startDevY, curDevX, curDevY, mode === "xy" ? AXIS_MASK_XY : AXIS_MASK_X, undefined, scratchDomain)` writing into a preallocated `MutableViewportDomain` scratch slot.
    - Dragging in all 4 quadrants (left-to-right, right-to-left, top-to-bottom, bottom-to-top) MUST always yield strictly normalized binary64 physical coordinates `xMin < xMax` (and `yMin < yMax` with `hasY === true` in `"xy"` mode), directly compatible with `resolveSampleWindow`, `exportCsv`, and `exportNpy`.
    - Drag endpoints extending outside the plot rectangle MUST clamp cleanly to the plot area bounds rather than producing out-of-plot coordinates.
    - On `Y_SCALE_KIND_LOG` charts in `"xy"` mode, Y coordinates MUST unproject logarithmically (`10 ** (...)`) producing strictly positive `0 < yMin < yMax`.

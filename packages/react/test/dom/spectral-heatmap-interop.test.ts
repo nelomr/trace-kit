@@ -12,14 +12,14 @@ import {
   projectY,
   type MatrixDataPayload,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createHeatmapController,
   type HeatmapController,
   type HeatmapRenderState,
   type HeatmapRenderer,
   type HeatmapSliceEvent,
-} from "@trace-kit/renderers/heatmap";
+} from "@nmdevs/trace-kit-renderers/heatmap";
 import { StrictMode, act, createElement, useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TraceSpectrumViewer } from "../../src/trace-spectrum-viewer.js";

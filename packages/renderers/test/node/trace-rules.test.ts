@@ -5,7 +5,7 @@ import {
   minMaxEnvelopeIndices,
   resolveDecimationParameter,
   type TraceStyle,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

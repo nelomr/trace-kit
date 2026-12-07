@@ -1,5 +1,5 @@
-import type { DecimationSelection, SpectrumDataPayload, TraceCollection } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+import type { DecimationSelection, SpectrumDataPayload, TraceCollection } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 import { shallowReadonly, toRaw, type ShallowRef } from "vue";
 
 /** Default viewport domain snapshot prior to controller attachment or during SSR. */

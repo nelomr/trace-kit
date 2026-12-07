@@ -5,14 +5,14 @@ import {
   createSpectrumDataPayload,
   detectPeaks,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createSpectrumEngineController,
   createViewportInteractionController,
   type EngineSelectionMode,
   type SpectrumEngineController,
   type ViewportInteractionController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from "vue";
 import { disposeDemoResources, type DemoCleanupHandle } from "../utils/webglCleanup.ts";
 

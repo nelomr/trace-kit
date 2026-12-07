@@ -9,8 +9,8 @@ import {
   type A11yTableSource,
   type SpectrumDataPayload,
   type TraceCollection,
-} from "@trace-kit/core";
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import {
   createElement,
   useEffect,
@@ -23,10 +23,10 @@ import {
 import { domainsEqual } from "./domain-sync.js";
 import type { SpectrumA11yOptions, SpectrumEngineSnapshot } from "./types.js";
 
-/** Default outer container accessible label matching `@trace-kit/vue` 1:1. */
+/** Default outer container accessible label matching `@nmdevs/trace-kit-vue` 1:1. */
 export const DEFAULT_A11Y_LABEL = "Spectrum chart";
 
-/** Default outer container role description matching `@trace-kit/vue` 1:1. */
+/** Default outer container role description matching `@nmdevs/trace-kit-vue` 1:1. */
 export const DEFAULT_A11Y_ROLE_DESCRIPTION = "interactive spectrum chart";
 
 const DEFAULT_A11Y_DEBOUNCE_MS = 300;

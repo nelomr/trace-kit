@@ -11,7 +11,7 @@ import {
   type MutableViewportDomain,
   type RangeSyncPhase,
   type RangeSyncState,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   DEFAULT_MIN_BOX_SIZE_CSS,
   classifyPointerRegion,

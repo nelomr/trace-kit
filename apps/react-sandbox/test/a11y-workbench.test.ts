@@ -3,10 +3,10 @@ import {
   createViewportTransform,
   type TraceCollection,
   type ViewportTransform,
-} from "@trace-kit/core";
-import type { FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
-import type { ResizeObserverLike, ViewportDomain } from "@trace-kit/renderers/controller";
-import type { SpectrumEnginePlatformOptions } from "@trace-kit/react";
+} from "@nmdevs/trace-kit-core";
+import type { FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
+import type { ResizeObserverLike, ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
+import type { SpectrumEnginePlatformOptions } from "@nmdevs/trace-kit-react";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";

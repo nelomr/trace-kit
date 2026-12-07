@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/playground",
+  "name": "@nmdevs/trace-kit-playground",
   "version": "0.0.18",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "test": "vitest run --config ../../vitest.config.ts --project playground"
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/renderers": "workspace:*",
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*",
     "tweakpane": "catalog:",
     "@tweakpane/core": "catalog:"
   },

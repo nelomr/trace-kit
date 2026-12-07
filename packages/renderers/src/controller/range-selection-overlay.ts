@@ -1,4 +1,4 @@
-import type { RangeSyncPhase } from "@trace-kit/core";
+import type { RangeSyncPhase } from "@nmdevs/trace-kit-core";
 import type {
   RangeSelectionOverlay,
   RangeSelectionOverlayOptions,

@@ -1,4 +1,4 @@
-import type { SpectrumDataPayload, TraceCollection, YAxisRegistration } from "@trace-kit/core";
+import type { SpectrumDataPayload, TraceCollection, YAxisRegistration } from "@nmdevs/trace-kit-core";
 import type { AxisLayout, FigureStyle } from "../style.js";
 
 export interface SvgSceneDomain {

@@ -11,7 +11,7 @@ const VITEPRESS_DIR = resolve(THIS_DIR, "../.vitepress");
 const THEME_DIR = join(VITEPRESS_DIR, "theme");
 
 const FORBIDDEN_STATIC_REACT_IMPORT =
-  /^\s*import\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?["'](react|react-dom|react-dom\/client|@trace-kit\/react)["']/m;
+  /^\s*import\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?["'](react|react-dom|react-dom\/client|@nmdevs\/trace-kit-react)["']/m;
 
 function collectFilesRecursive(dir: string): string[] {
   const results: string[] = [];
@@ -28,7 +28,7 @@ function collectFilesRecursive(dir: string): string[] {
 }
 
 describe("ReactDemoIsland (Node SSR & Static Import Audit)", () => {
-  it("contains zero static top-level imports of react, react-dom, or @trace-kit/react in SSR-evaluated files", () => {
+  it("contains zero static top-level imports of react, react-dom, or @nmdevs/trace-kit-react in SSR-evaluated files", () => {
     const filesToAudit = [join(VITEPRESS_DIR, "config.ts"), ...collectFilesRecursive(THEME_DIR)];
     const violations: string[] = [];
 

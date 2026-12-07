@@ -9,8 +9,8 @@ import {
   projectAbsoluteX,
   type SpectrumDataPayload,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-core";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import type { FigureRenderer } from "../../src/figure-renderer.js";

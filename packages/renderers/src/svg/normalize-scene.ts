@@ -5,7 +5,7 @@ import {
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { resolveTraceStyle, type ResolvedTraceStyle } from "../rules/trace-style.js";
 import {
   DEFAULT_AXIS_LAYOUT,

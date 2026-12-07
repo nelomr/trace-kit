@@ -1,11 +1,11 @@
 # Capability: wafer-map-data-model
 
-> Changes: `wafer-die-map` (initial, Roadmap Step 14 — pure ES2022 spatial geometry, flat SoA payload, $O(1)$ / $O(\log N)$ hit-testing, 1:1 mm isotropic viewport transform, and zero-allocation analytics capability in `@trace-kit/core` (`packages/core/src/wafer/`)).
+> Changes: `wafer-die-map` (initial, Roadmap Step 14 — pure ES2022 spatial geometry, flat SoA payload, $O(1)$ / $O(\log N)$ hit-testing, 1:1 mm isotropic viewport transform, and zero-allocation analytics capability in `@nmdevs/trace-kit-core` (`packages/core/src/wafer/`)).
 
 ## Requirements
 
 ### Requirement: SEMI Standard and Custom Wafer Geometry Validation (`WaferGeometry`)
-`@trace-kit/core` (`packages/core/src/wafer/geometry.ts`) MUST export `SEMI_WAFER_DIAMETERS_MM` (`readonly [100, 150, 200, 300]`) and `createWaferGeometry(options: WaferGeometryOptions): WaferGeometry`:
+`@nmdevs/trace-kit-core` (`packages/core/src/wafer/geometry.ts`) MUST export `SEMI_WAFER_DIAMETERS_MM` (`readonly [100, 150, 200, 300]`) and `createWaferGeometry(options: WaferGeometryOptions): WaferGeometry`:
 
 1. **Diameter & Edge Exclusion**: `diameterMm` MUST be finite and `> 0` (accepting standard `100`, `150`, `200`, `300` mm or any custom positive wafer diameter). `edgeExclusionMm` defaults to `0`, MUST be finite and `>= 0`, and `usableRadiusMm = diameterMm / 2 - edgeExclusionMm` MUST be `>= 0`.
 2. **Fiducial**: `fiducialKind` MUST be `"notch" | "flat" | "none"` (default `"notch"`); `orientation` MUST be `"bottom" | "top" | "left" | "right"` (default `"bottom"` per SEMI M1 / E142).
@@ -26,7 +26,7 @@
 ---
 
 ### Requirement: Flat Structure-of-Arrays `WaferMapPayload` With Binary64 `valueOrigin`, Dense `occupancyGrid`, and Revision Tracking
-`@trace-kit/core` (`packages/core/src/wafer/payload.ts`) MUST export die-status constants (`WAFER_DIE_STATUS_VALID = 0`, `WAFER_DIE_STATUS_FAIL = 1`, `WAFER_DIE_STATUS_EDGE_EXCLUDED = 2`, `WAFER_DIE_STATUS_MISSING = 3`, `WAFER_DIE_STATUS_REFERENCE = 4`) and payload builders `createWaferMapPayload`, `generateWaferGridPayload`, and `commitWaferMapRevision`:
+`@nmdevs/trace-kit-core` (`packages/core/src/wafer/payload.ts`) MUST export die-status constants (`WAFER_DIE_STATUS_VALID = 0`, `WAFER_DIE_STATUS_FAIL = 1`, `WAFER_DIE_STATUS_EDGE_EXCLUDED = 2`, `WAFER_DIE_STATUS_MISSING = 3`, `WAFER_DIE_STATUS_REFERENCE = 4`) and payload builders `createWaferMapPayload`, `generateWaferGridPayload`, and `commitWaferMapRevision`:
 
 1. **Flat SoA Storage (Zero Object-Per-Die Overhead)**: `WaferMapPayload` MUST store per-die columns strictly in preallocated typed arrays of length `>= capacity`:
    - `rows: Int32Array`, `cols: Int32Array`
@@ -52,7 +52,7 @@
 ---
 
 ### Requirement: $O(1)$ Uniform and $O(\log C + \log R)$ Non-Uniform Spatial Hit-Testing
-`@trace-kit/core` (`packages/core/src/wafer/hit-test.ts`) MUST export `WAFER_HIT_NONE = -1`, `hitTestWaferGrid(payload, row, col): number`, and `hitTestWaferMm(payload, xMm, yMm, includeScribe?): number`:
+`@nmdevs/trace-kit-core` (`packages/core/src/wafer/hit-test.ts`) MUST export `WAFER_HIT_NONE = -1`, `hitTestWaferGrid(payload, row, col): number`, and `hitTestWaferMm(payload, xMm, yMm, includeScribe?): number`:
 
 1. `hitTestWaferGrid(payload, row, col)` MUST run in $O(1)$ time with zero allocations: return `WAFER_HIT_NONE` (`-1`) if `row` or `col` is outside `[minRow, minRow + gridRows)` / `[minCol, minCol + gridCols)` or non-integer, otherwise return `payload.occupancyGrid[(row - minRow) * gridCols + (col - minCol)]`.
 2. `hitTestWaferMm(payload, xMm, yMm, includeScribe = false)` MUST return `WAFER_HIT_NONE` for non-finite coordinates.
@@ -73,7 +73,7 @@
 ---
 
 ### Requirement: 1:1 Millimeter Isotropic Wafer Viewport Transform (`WaferViewportTransform`)
-`@trace-kit/core` (`packages/core/src/wafer/viewport.ts`) MUST export `createWaferViewportTransform`, `projectWaferMmToCss`, `unprojectWaferCssToMm`, `createMutableWaferViewportState`, `zoomWaferViewportAtCss`, and `panWaferViewportByCss`:
+`@nmdevs/trace-kit-core` (`packages/core/src/wafer/viewport.ts`) MUST export `createWaferViewportTransform`, `projectWaferMmToCss`, `unprojectWaferCssToMm`, `createMutableWaferViewportState`, `zoomWaferViewportAtCss`, and `panWaferViewportByCss`:
 
 1. **Strict 1:1 Isotropic Aspect Ratio**: `pxPerMm` MUST be identical along both X and Y axes regardless of container aspect ratio (`cssWidth !== cssHeight`) or `devicePixelRatio`. At `zoom = 1` and `centerXMm = 0, centerYMm = 0`, the full wafer diameter (`geometry.diameterMm`) plus padding MUST fit inside `Math.min(cssWidth, cssHeight)`.
 2. **Exact Projection Round-Trip**: `projectWaferMmToCss(transform, xMm, yMm, outPoint)` and `unprojectWaferCssToMm(transform, cssX, cssY, outPoint)` MUST write into caller-owned `WaferPoint2D` (`{ x, y }`) with zero allocations and round-trip within `<= 1e-9` mm (respecting `y` upward-mm vs downward-CSS sign convention).
@@ -92,7 +92,7 @@
 ---
 
 ### Requirement: Zero-Allocation Wafer Yield, Welford Statistics, Histogram, Bin Summary, Radial Profile, and Wafer-to-Wafer Delta Analytics
-`@trace-kit/core` (`packages/core/src/wafer/analytics.ts`) MUST export caller-owned factory + zero-allocation compute pairs for all five spatial analytics kernels:
+`@nmdevs/trace-kit-core` (`packages/core/src/wafer/analytics.ts`) MUST export caller-owned factory + zero-allocation compute pairs for all five spatial analytics kernels:
 
 1. **Yield & Welford Single-Pass Stats** (`createWaferYieldSummary`, `computeWaferYieldSummary(payload, out)`):
    - Counts `total`, `valid`, `pass`, `fail`, `missing`, `edgeExcluded`, `reference`, and `tested` (`pass + fail`).

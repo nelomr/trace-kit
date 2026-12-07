@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitPayloadRevision, projectA11yTable } from "@trace-kit/core";
+import { commitPayloadRevision, projectA11yTable } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import {
   C_NM_THZ,

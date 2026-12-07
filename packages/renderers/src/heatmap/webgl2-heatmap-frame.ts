@@ -9,7 +9,7 @@ import {
   Y_SCALE_KIND_LOG,
   type ColorScalePreparedDomain,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   GL_TEXTURE0,
   GL_TEXTURE_2D,

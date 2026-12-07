@@ -1,6 +1,6 @@
 /** @vitest-environment node */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { scaleFontSize } from "../../src/layout/figure-layout.js";
 import { DEFAULT_FIGURE_STYLE } from "../../src/style.js";

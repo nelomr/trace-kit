@@ -114,7 +114,7 @@ caller-supplied, DOM-free `workerFactory: WorkerFactory` (`() => WorkerLike`) so
   `workerFactory: WorkerFactory`, and `SyncDecimationPortConfig` remains free of `workerFactory`
 
 ### Requirement: The Core Loads and Runs With No DOM Globals
-`@trace-kit/core` MUST load and the synchronous port MUST run an `acquire`/`submit`/`poll`/
+`@nmdevs/trace-kit-core` MUST load and the synchronous port MUST run an `acquire`/`submit`/`poll`/
 `release` cycle to completion in a plain Node environment where `window`, `document`,
 `HTMLCanvasElement`, `Worker`, and `SharedArrayBuffer` are all absent.
 

@@ -45,7 +45,7 @@ function writeFiles(rootDir: string, files: Readonly<Record<string, string>>): v
 
 function createValidExtractedPackage(
   rootDir: string,
-  pkgName = "@trace-kit/example",
+  pkgName = "@nmdevs/trace-kit-example",
 ): { pkgDir: string; manifest: Record<string, unknown> } {
   const pkgDir = path.join(rootDir, "package");
   const manifest: Record<string, unknown> = {
@@ -82,7 +82,7 @@ function createValidExtractedPackage(
     keywords: ["trace-kit"],
   };
 
-  const prefix = pkgName === "@trace-kit/react" ? '"use client";\n' : "";
+  const prefix = pkgName === "@nmdevs/trace-kit-react" ? '"use client";\n' : "";
   writeFiles(pkgDir, {
     "package.json": JSON.stringify(manifest, null, 2),
     LICENSE: "MIT License\n",
@@ -107,13 +107,13 @@ function packDirectoryAsTarball(parentDir: string, tgzName = "synthetic.tgz"): B
 
 describe("verify-package-exports gate: negative fixtures & anti-vacuity contract", () => {
   describe("1. Dynamic publishable package discovery (anti-vacuity)", () => {
-    it("discovers all 4 publishable @trace-kit/* packages in the real repo and excludes private apps", () => {
+    it("discovers all 4 publishable @nmdevs/trace-kit-* packages in the real repo and excludes private apps", () => {
       const discovered = discoverPublishablePackages(repoRoot);
       expect(discovered.map((pkg) => pkg.name)).toEqual([
-        "@trace-kit/core",
-        "@trace-kit/react",
-        "@trace-kit/renderers",
-        "@trace-kit/vue",
+        "@nmdevs/trace-kit-core",
+        "@nmdevs/trace-kit-react",
+        "@nmdevs/trace-kit-renderers",
+        "@nmdevs/trace-kit-vue",
       ]);
       for (const pkg of discovered) {
         expect(pkg.dir.startsWith("apps/")).toBe(false);
@@ -125,12 +125,12 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         writeFiles(tmpRoot, {
           "pnpm-workspace.yaml": "packages:\n  - 'packages/*'\n  - 'apps/*'\n",
           "apps/demo/package.json": JSON.stringify({
-            name: "@trace-kit/demo",
+            name: "@nmdevs/trace-kit-demo",
             private: true,
             version: "0.0.1",
           }),
           "packages/internal/package.json": JSON.stringify({
-            name: "@trace-kit/internal",
+            name: "@nmdevs/trace-kit-internal",
             private: true,
             version: "0.0.1",
           }),
@@ -178,7 +178,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
           },
         };
 
-        const violations = auditPackageManifest("@trace-kit/example", manifest, pkgDir);
+        const violations = auditPackageManifest("@nmdevs/trace-kit-example", manifest, pkgDir);
         expect(violations.length).toBeGreaterThan(0);
         expect(violations.some((v) => /nested/i.test(v) || /import.*types/i.test(v))).toBe(true);
       });
@@ -200,7 +200,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
           },
         };
 
-        const violations = auditPackageManifest("@trace-kit/example", manifest, pkgDir);
+        const violations = auditPackageManifest("@nmdevs/trace-kit-example", manifest, pkgDir);
         expect(violations.some((v) => /import/i.test(v) && /types.*default/i.test(v))).toBe(true);
         expect(violations.some((v) => /require/i.test(v) && /types.*default/i.test(v))).toBe(true);
       });
@@ -210,13 +210,13 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
       withTempDir("tk-exports-protocols-", (tmpRoot) => {
         const { pkgDir, manifest } = createValidExtractedPackage(tmpRoot);
         manifest["dependencies"] = {
-          "@trace-kit/core": "workspace:*",
+          "@nmdevs/trace-kit-core": "workspace:*",
         };
         manifest["optionalDependencies"] = {
           esbuild: "catalog:",
         };
 
-        const violations = auditPackageManifest("@trace-kit/example", manifest, pkgDir);
+        const violations = auditPackageManifest("@nmdevs/trace-kit-example", manifest, pkgDir);
         expect(violations.some((v) => v.includes("workspace:*"))).toBe(true);
         expect(violations.some((v) => v.includes("catalog:"))).toBe(true);
       });
@@ -227,7 +227,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         const { pkgDir, manifest } = createValidExtractedPackage(tmpRoot);
         manifest["engines"] = { node: ">=24" };
 
-        const violations = auditPackageManifest("@trace-kit/example", manifest, pkgDir);
+        const violations = auditPackageManifest("@nmdevs/trace-kit-example", manifest, pkgDir);
         expect(violations.some((v) => /engines\.node/i.test(v))).toBe(true);
       });
     });
@@ -247,7 +247,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         "package/tsup.config.ts",
       ];
 
-      const violations = auditTarballEntries("@trace-kit/core", leakedEntries);
+      const violations = auditTarballEntries("@nmdevs/trace-kit-core", leakedEntries);
       expect(violations.some((v) => v.includes("package/test/foo.test.ts"))).toBe(true);
       expect(violations.some((v) => v.includes("package/src/index.ts"))).toBe(true);
       expect(violations.some((v) => v.includes("package/bench/x.ts"))).toBe(true);
@@ -260,7 +260,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
   });
 
   describe("4. LICENSE & SIL OFL 1.1 LICENSE-Inter.txt audit", () => {
-    it("rejects @trace-kit/renderers tarball missing package/dist/font/LICENSE-Inter.txt", () => {
+    it("rejects @nmdevs/trace-kit-renderers tarball missing package/dist/font/LICENSE-Inter.txt", () => {
       const entriesMissingInterLicense = [
         "package/package.json",
         "package/LICENSE",
@@ -268,7 +268,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         "package/dist/font/index.js",
       ];
 
-      const violations = auditTarballEntries("@trace-kit/renderers", entriesMissingInterLicense);
+      const violations = auditTarballEntries("@nmdevs/trace-kit-renderers", entriesMissingInterLicense);
       expect(violations.some((v) => v.includes("LICENSE-Inter.txt"))).toBe(true);
     });
 
@@ -278,12 +278,12 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         "package/dist/index.js",
       ];
 
-      const violations = auditTarballEntries("@trace-kit/core", entriesMissingLicense);
+      const violations = auditTarballEntries("@nmdevs/trace-kit-core", entriesMissingLicense);
       expect(violations.some((v) => v.includes("package/LICENSE"))).toBe(true);
     });
   });
 
-  describe('5. @trace-kit/react byte-0 "use client" directive verification', () => {
+  describe('5. @nmdevs/trace-kit-react byte-0 "use client" directive verification', () => {
     it('accepts leading byte-0 "use client" directive in ESM and CJS', () => {
       expect(verifyUseClientDirective("dist/index.js", '"use client";\nexport {};\n')).toEqual([]);
       expect(
@@ -308,16 +308,16 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
       expect(afterUseStrict.length).toBeGreaterThan(0);
     });
 
-    it('fails auditPackageManifest when @trace-kit/react dist/index.js or dist/index.cjs lacks byte-0 "use client"', () => {
+    it('fails auditPackageManifest when @nmdevs/trace-kit-react dist/index.js or dist/index.cjs lacks byte-0 "use client"', () => {
       withTempDir("tk-exports-react-rsc-", (tmpRoot) => {
-        const { pkgDir, manifest } = createValidExtractedPackage(tmpRoot, "@trace-kit/react");
+        const { pkgDir, manifest } = createValidExtractedPackage(tmpRoot, "@nmdevs/trace-kit-react");
         writeFileSync(
           path.join(pkgDir, "dist/index.cjs"),
           '"use strict";\n"use client";\nexports.value = 1;\n',
           "utf8",
         );
 
-        const violations = auditPackageManifest("@trace-kit/react", manifest, pkgDir);
+        const violations = auditPackageManifest("@nmdevs/trace-kit-react", manifest, pkgDir);
         expect(violations.some((v) => v.includes("use client") && v.includes("index.cjs"))).toBe(
           true,
         );
@@ -343,7 +343,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         };
         writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify(manifest, null, 2), "utf8");
 
-        const result = await runPublintOnTarball(pkgDir, "@trace-kit/example");
+        const result = await runPublintOnTarball(pkgDir, "@nmdevs/trace-kit-example");
         expect(result.ok).toBe(false);
         expect(result.issueCount).toBeGreaterThan(0);
       });
@@ -366,7 +366,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         };
         writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify(manifest, null, 2), "utf8");
 
-        const result = await runPublintOnTarball(pkgDir, "@trace-kit/example");
+        const result = await runPublintOnTarball(pkgDir, "@nmdevs/trace-kit-example");
         expect(result.ok).toBe(false);
         expect(result.issueCount).toBeGreaterThan(0);
       });
@@ -387,7 +387,7 @@ describe("verify-package-exports gate: negative fixtures & anti-vacuity contract
         writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify(manifest, null, 2), "utf8");
 
         const tgzBuffer = packDirectoryAsTarball(tmpRoot);
-        const result = await runAttwOnTarball(tgzBuffer, "@trace-kit/example", 1);
+        const result = await runAttwOnTarball(tgzBuffer, "@nmdevs/trace-kit-example", 1);
 
         expect(result.ok).toBe(false);
         expect(result.problemCount).toBeGreaterThan(0);

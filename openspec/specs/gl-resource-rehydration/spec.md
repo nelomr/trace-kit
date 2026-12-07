@@ -17,8 +17,8 @@
 This seam MUST preserve every frozen public contract:
 - `packages/renderers/src/webgl2/rehydrate.ts` MUST NOT be re-exported from `packages/renderers/src/webgl2/index.ts`.
 - `FigureRenderer` (`packages/renderers/src/figure-renderer.ts`) and `WebGL2FigureRenderer.prototype` MUST remain strictly frozen at their exact 11 public members (`Object.getOwnPropertyNames(WebGL2FigureRenderer.prototype)` unchanged).
-- `@trace-kit/renderers/webgl2` MUST retain its exact single runtime export `["WebGL2FigureRenderer"]`.
-- Handle attachment and lookup MUST work identically across separate ESM and CJS `tsup` bundles (`splitting: false`), including when a caller imports `WebGL2FigureRenderer` from `@trace-kit/renderers/webgl2` and supplies it via `createWebGL2Renderer` to `createSpectrumEngineController` imported from `@trace-kit/renderers/controller`.
+- `@nmdevs/trace-kit-renderers/webgl2` MUST retain its exact single runtime export `["WebGL2FigureRenderer"]`.
+- Handle attachment and lookup MUST work identically across separate ESM and CJS `tsup` bundles (`splitting: false`), including when a caller imports `WebGL2FigureRenderer` from `@nmdevs/trace-kit-renderers/webgl2` and supplies it via `createWebGL2Renderer` to `createSpectrumEngineController` imported from `@nmdevs/trace-kit-renderers/controller`.
 - `rehydrate.ts` and all `src/webgl2/*.ts` modules MUST NOT contain `addEventListener`, `webglcontextlost`, `drawImage`, `fillText`, `texImage2D`, or banned `any` patterns.
 
 #### Scenario: Recovery handle is non-enumerable and keeps FigureRenderer and WebGL2FigureRenderer.prototype frozen at 11 members
@@ -27,8 +27,8 @@ This seam MUST preserve every frozen public contract:
 - **THEN**: `WebGL2FigureRenderer.prototype` exposes the exact 11 public members (excluding `constructor`), `Object.keys(renderer)` does not expose the recovery handle, and the descriptor for `Symbol.for("trace-kit.webgl2.recovery")` has `enumerable: false`, `writable: false`, `configurable: false`, with `isContextLost` and `rehydrate` functions
 
 #### Scenario: Symbol.for recovery handle resolves across separate built CJS and ESM bundles
-- **GIVEN**: built `@trace-kit/renderers/webgl2` and `@trace-kit/renderers/controller` artifacts under both CJS (`require`) and ESM (`import`) in Node
-- **WHEN**: a `WebGL2FigureRenderer` constructed from `@trace-kit/renderers/webgl2` is injected into `createSpectrumEngineController` from `@trace-kit/renderers/controller` via `createWebGL2Renderer` and a `webglcontextlost -> webglcontextrestored` cycle runs
+- **GIVEN**: built `@nmdevs/trace-kit-renderers/webgl2` and `@nmdevs/trace-kit-renderers/controller` artifacts under both CJS (`require`) and ESM (`import`) in Node
+- **WHEN**: a `WebGL2FigureRenderer` constructed from `@nmdevs/trace-kit-renderers/webgl2` is injected into `createSpectrumEngineController` from `@nmdevs/trace-kit-renderers/controller` via `createWebGL2Renderer` and a `webglcontextlost -> webglcontextrestored` cycle runs
 - **THEN**: the controller locates the recovery handle via `Symbol.for("trace-kit.webgl2.recovery")` and performs in-place rehydration on the exact same `plot` canvas and renderer instance in both ESM and CJS runs
 
 ### Requirement: `Gl2Context.isContextLost()` Safety Guards on `render()`, `clear()`, `dispose()`, and Construction Failure

@@ -28,4 +28,4 @@ The repository MUST provide a dedicated `vitest.coverage.config.ts` at the works
 #### Scenario: Coverage run excludes all benchmark files and scripts
 - **GIVEN**: `vitest.coverage.config.ts` and root `package.json`'s `"test:coverage"` script
 - **WHEN**: both are inspected for included test patterns and invoked commands
-- **THEN**: neither includes `bench/**`, `*.bench-browser.ts`, or `pnpm --filter @trace-kit/core bench`, and `vitest.config.ts` remains byte-identical at `12` projects
+- **THEN**: neither includes `bench/**`, `*.bench-browser.ts`, or `pnpm --filter @nmdevs/trace-kit-core bench`, and `vitest.config.ts` remains byte-identical at `12` projects

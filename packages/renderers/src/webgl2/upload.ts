@@ -12,7 +12,7 @@
  * decimated count, and one `bufferData` reallocates it and lets the driver orphan the old store,
  * where a capacity-sized store would pin `payload.capacity` bytes on the GPU for every trace.
  */
-import type { DecimationAlgorithm, DecimationSelection, SpectrumDataPayload } from "@trace-kit/core";
+import type { DecimationAlgorithm, DecimationSelection, SpectrumDataPayload } from "@nmdevs/trace-kit-core";
 import { collectIsolatedSampleIndices, countIsolatedSegments } from "../path/isolated-markers.js";
 import { decimateTraceIndices, resolveDecimationTarget } from "../rules/decimation.js";
 import { GL_ARRAY_BUFFER, GL_DYNAMIC_DRAW, type Gl2Context } from "./gl-context.js";

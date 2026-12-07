@@ -44,7 +44,7 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 </div>
 
 > [!TIP]
-> **Decoupled Scientific Graphics Platform**: TraceKit isolates pure ES2022 numerical kernels (`@trace-kit/core`), headless Canvas2D/WebGL2 engines (`@trace-kit/renderers` across 8 isolated subpaths), and zero-overhead reactive adapters (`@trace-kit/vue`, `@trace-kit/react`). Sustains **60 Hz** hardware sweeps across $10^5$–$10^6$ samples, **0 GC cycles** on hot paths, and **0 framework re-renders**.
+> **Decoupled Scientific Graphics Platform**: TraceKit isolates pure ES2022 numerical kernels (`@nmdevs/trace-kit-core`), headless Canvas2D/WebGL2 engines (`@nmdevs/trace-kit-renderers` across 8 isolated subpaths), and zero-overhead reactive adapters (`@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`). Sustains **60 Hz** hardware sweeps across $10^5$–$10^6$ samples, **0 GC cycles** on hot paths, and **0 framework re-renders**.
 
 <a id="key-highlights"></a>
 
@@ -88,9 +88,9 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 | Workbench | Stack | Highlights |
 |---|---|---|
 | **[Documentation Portal](https://nelomr.github.io/trace-kit/docs/)** | VitePress 2 + Vue 3 + React 19 islands | Complete 7-section engineering manual, 13-entrypoint API reference, synchronized `Vue 3 / React 19 / Vanilla TS` code switcher, and interactive WebGL2/Canvas2D live demos |
-| **[React 19 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@trace-kit/react` + React 19 | $\pi$-phase-shifted FBG `4.0 pm` notch at `1550.000100 nm`, ITU-T G.694.1 100 GHz C-band DWDM grid, 60 Hz Path A streaming, `dBm <-> mW (Log10)`, Split Compare with Dual Echo Guard, and live Accessibility & Keyboard Inspector |
-| **[Vue 3 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@trace-kit/vue` + Vue 3 | 1:1 optical physics parity, Canvas2D $\leftrightarrow$ WebGL2 atomic swap telemetry, optional Web Worker decimation, `WEBGL_lose_context` recovery, and lossless SVG / CSV / NumPy `.npy` export |
-| **[Vanilla Laboratory Workbench (12 Views)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Zero-framework suite: LTTB vs. Min-Max, dual-engine parity, SVG/CSV/`.npy` export, streaming buffers, viewport gestures, multi-chart crosshair & range sync, analytical measurement markers (FWHM / $Q$ / FSR), 50k-die wafer maps, 2D spectral heatmaps, and the **[Stress-Test Lab (`#/stress-test-lab`)](https://nelomr.github.io/trace-kit/#/stress-test-lab)** (up to `1,000,000` samples, 0-GC telemetry ring, second-rAF TTFP) |
+| **[React 19 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@nmdevs/trace-kit-react` + React 19 | $\pi$-phase-shifted FBG `4.0 pm` notch at `1550.000100 nm`, ITU-T G.694.1 100 GHz C-band DWDM grid, 60 Hz Path A streaming, `dBm <-> mW (Log10)`, Split Compare with Dual Echo Guard, and live Accessibility & Keyboard Inspector |
+| **[Vue 3 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@nmdevs/trace-kit-vue` + Vue 3 | 1:1 optical physics parity, Canvas2D $\leftrightarrow$ WebGL2 atomic swap telemetry, optional Web Worker decimation, `WEBGL_lose_context` recovery, and lossless SVG / CSV / NumPy `.npy` export |
+| **[Vanilla Laboratory Workbench (12 Views)](https://nelomr.github.io/trace-kit/)** | `@nmdevs/trace-kit-core` + `@nmdevs/trace-kit-renderers` | Zero-framework suite: LTTB vs. Min-Max, dual-engine parity, SVG/CSV/`.npy` export, streaming buffers, viewport gestures, multi-chart crosshair & range sync, analytical measurement markers (FWHM / $Q$ / FSR), 50k-die wafer maps, 2D spectral heatmaps, and the **[Stress-Test Lab (`#/stress-test-lab`)](https://nelomr.github.io/trace-kit/#/stress-test-lab)** (up to `1,000,000` samples, 0-GC telemetry ring, second-rAF TTFP) |
 
 ### StackBlitz Starter Templates (Zero COOP/COEP)
 
@@ -98,9 +98,9 @@ All three starter templates are self-contained Vite + TypeScript projects under 
 
 | Starter Template | Stack | Source Directory | Open in StackBlitz |
 |---|---|---|---|
-| **Vanilla TypeScript** | `@trace-kit/core` + `@trace-kit/renderers/controller` | [`examples/stackblitz/vanilla/`](./examples/stackblitz/vanilla/) | [Launch Vanilla Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
-| **Vue 3** | `@trace-kit/vue` + `markRaw` / `shallowRef` | [`examples/stackblitz/vue/`](./examples/stackblitz/vue/) | [Launch Vue 3 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
-| **React 19** | `@trace-kit/react` + `useRef` isolation | [`examples/stackblitz/react/`](./examples/stackblitz/react/) | [Launch React 19 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
+| **Vanilla TypeScript** | `@nmdevs/trace-kit-core` + `@nmdevs/trace-kit-renderers/controller` | [`examples/stackblitz/vanilla/`](./examples/stackblitz/vanilla/) | [Launch Vanilla Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
+| **Vue 3** | `@nmdevs/trace-kit-vue` + `markRaw` / `shallowRef` | [`examples/stackblitz/vue/`](./examples/stackblitz/vue/) | [Launch Vue 3 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
+| **React 19** | `@nmdevs/trace-kit-react` + `useRef` isolation | [`examples/stackblitz/react/`](./examples/stackblitz/react/) | [Launch React 19 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
 
 ---
 
@@ -144,14 +144,14 @@ trace-kit/
 
 ```mermaid
 flowchart TD
-    subgraph Core ["@trace-kit/core (Isomorphic ES2022, 0 DOM)"]
+    subgraph Core ["@nmdevs/trace-kit-core (Isomorphic ES2022, 0 DOM)"]
         Raw["Raw Sweeps / Wafer / 2D Matrix"] -->|"Transferable / SharedArrayBuffer"| Worker["WorkerDecimationPort"]
         Worker --> Payload["SpectrumDataPayload / TraceCollection"]
         Payload --> Analysis["Interpolation · Delta · O(N) Peaks · FWHM / Q / FSR"]
         SpatialRaw["SEMI Dies / Row-Major Matrix"] --> SpatialCore["WaferMapPayload · MatrixDataPayload · ColorScale LUTs"]
     end
 
-    subgraph Renderers ["@trace-kit/renderers (8 Isolated Subpaths)"]
+    subgraph Renderers ["@nmdevs/trace-kit-renderers (8 Isolated Subpaths)"]
         Payload --> EngineCtrl["SpectrumEngineController"]
         EngineCtrl -->|"Hysteresis (< 64k)"| Canvas2D["Canvas2DRenderer"]
         EngineCtrl -->|"Hysteresis (> 80k)"| WebGL2["WebGL2FigureRenderer"]
@@ -164,8 +164,8 @@ flowchart TD
     subgraph Adapters ["Framework & Host Layer"]
         Canvas2D --> Surface["Display Surface (aria-hidden='true')"]
         WebGL2 --> Surface
-        Vue["@trace-kit/vue"] -.->|"shallowRef / markRaw + <A11yRegion>"| EngineCtrl
-        React["@trace-kit/react"] -.->|"useRef / useSyncExternalStore + <A11yHost>"| EngineCtrl
+        Vue["@nmdevs/trace-kit-vue"] -.->|"shallowRef / markRaw + <A11yRegion>"| EngineCtrl
+        React["@nmdevs/trace-kit-react"] -.->|"useRef / useSyncExternalStore + <A11yHost>"| EngineCtrl
     end
 ```
 
@@ -179,17 +179,17 @@ All packages declare `"sideEffects": false`, ship dual ESM/CJS with strict `.d.t
 
 | Package | Target | Entrypoints | Status |
 |---|---|---|---|
-| [`@trace-kit/core`](./packages/core) | ES2022 (Browser + Node, 0 DOM) | `.`, `/worker`, `/node` | `Stable` |
-| [`@trace-kit/renderers`](./packages/renderers) | Browser Canvas2D / WebGL2 (+ `/svg`, `/font` isomorphic) | `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` | `Stable` |
-| [`@trace-kit/vue`](./packages/vue) | `vue: ^3.4.0` | `.` | `Stable` |
-| [`@trace-kit/react`](./packages/react) | `react: ^18.2.0 \|\| ^19.0.0` | `.` | `Stable` |
+| [`@nmdevs/trace-kit-core`](./packages/core) | ES2022 (Browser + Node, 0 DOM) | `.`, `/worker`, `/node` | `Stable` |
+| [`@nmdevs/trace-kit-renderers`](./packages/renderers) | Browser Canvas2D / WebGL2 (+ `/svg`, `/font` isomorphic) | `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` | `Stable` |
+| [`@nmdevs/trace-kit-vue`](./packages/vue) | `vue: ^3.4.0` | `.` | `Stable` |
+| [`@nmdevs/trace-kit-react`](./packages/react) | `react: ^18.2.0 \|\| ^19.0.0` | `.` | `Stable` |
 
 ```bash
-pnpm add @trace-kit/core @trace-kit/renderers
+pnpm add @nmdevs/trace-kit-core @nmdevs/trace-kit-renderers
 
 # Optional framework adapters
-pnpm add @trace-kit/vue
-pnpm add @trace-kit/react
+pnpm add @nmdevs/trace-kit-vue
+pnpm add @nmdevs/trace-kit-react
 ```
 
 ### Verified Tree-Shaking Slices (`pnpm run verify:treeshaking`)
@@ -217,14 +217,14 @@ Every CI run bundles **13 consumer slices** with `esbuild`, asserting **0 warnin
 
 ## Quickstart
 
-### 1. Vue 3 (`@trace-kit/vue`)
+### 1. Vue 3 (`@nmdevs/trace-kit-vue`)
 
 ```vue
 <script setup lang="ts">
 import { markRaw, shallowRef } from 'vue';
-import { TraceSpectrumViewer } from '@trace-kit/vue';
-import { createSpectrumDataPayload, commitPayloadRevision } from '@trace-kit/core';
-import type { ViewportDomain } from '@trace-kit/renderers/controller';
+import { TraceSpectrumViewer } from '@nmdevs/trace-kit-vue';
+import { createSpectrumDataPayload, commitPayloadRevision } from '@nmdevs/trace-kit-core';
+import type { ViewportDomain } from '@nmdevs/trace-kit-renderers/controller';
 
 const sampleCount = 100_000;
 const payload = markRaw(
@@ -272,13 +272,13 @@ function pushNewSweep(nextPowers: Float32Array) {
 </template>
 ```
 
-### 2. React 18 / 19 (`@trace-kit/react`)
+### 2. React 18 / 19 (`@nmdevs/trace-kit-react`)
 
 ```tsx
 import React, { useRef, useState } from 'react';
-import { TraceSpectrumViewer, type SpectrumEngineHandle } from '@trace-kit/react';
-import type { SpectrumDataPayload } from '@trace-kit/core';
-import type { ViewportDomain } from '@trace-kit/renderers/controller';
+import { TraceSpectrumViewer, type SpectrumEngineHandle } from '@nmdevs/trace-kit-react';
+import type { SpectrumDataPayload } from '@nmdevs/trace-kit-core';
+import type { ViewportDomain } from '@nmdevs/trace-kit-renderers/controller';
 
 export const SpectrumView: React.FC<{ data: SpectrumDataPayload }> = ({ data }) => {
   const viewerRef = useRef<SpectrumEngineHandle | null>(null);
@@ -307,14 +307,14 @@ export const SpectrumView: React.FC<{ data: SpectrumDataPayload }> = ({ data }) 
 > [!TIP]
 > For **60 Hz zero-re-render streaming (Path A)**, mutate `data.y` in place, call `commitPayloadRevision(data, count)`, and invoke `viewerRef.current?.requestRender()` without calling React `setState`.
 
-### 3. Analytical Measurement Markers (`@trace-kit/renderers/controller`)
+### 3. Analytical Measurement Markers (`@nmdevs/trace-kit-renderers/controller`)
 
 ```ts
-import { createSpectrumDataPayload, commitPayloadRevision } from '@trace-kit/core';
+import { createSpectrumDataPayload, commitPayloadRevision } from '@nmdevs/trace-kit-core';
 import {
   createSpectrumEngineController,
   createMeasurementMarkerController,
-} from '@trace-kit/renderers/controller';
+} from '@nmdevs/trace-kit-renderers/controller';
 
 const container = document.getElementById('chart-container') as HTMLDivElement;
 const controller = createSpectrumEngineController({ container, mode: 'auto', autoResize: true });
@@ -346,8 +346,8 @@ import {
   allocateMatrixBuffer,
   createMatrixDataPayload,
   commitMatrixRevision,
-} from '@trace-kit/core';
-import { createHeatmapController } from '@trace-kit/renderers/heatmap';
+} from '@nmdevs/trace-kit-core';
+import { createHeatmapController } from '@nmdevs/trace-kit-renderers/heatmap';
 
 const host = document.getElementById('heatmap-host') as HTMLDivElement;
 const rows = 256;
@@ -384,7 +384,7 @@ heatmap.setPayload(matrix);
 
 ## Accessibility & Keyboard Navigation
 
-`@trace-kit/vue`, `@trace-kit/react`, `@trace-kit/renderers/wafer`, and `@trace-kit/renderers/heatmap` ship with zero-CSS-dependency **WCAG 2.1 AA / EN 301 549** support enabled by default:
+`@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`, `@nmdevs/trace-kit-renderers/wafer`, and `@nmdevs/trace-kit-renderers/heatmap` ship with zero-CSS-dependency **WCAG 2.1 AA / EN 301 549** support enabled by default:
 
 - **Spectrum Viewers**: Outer `[data-trace-kit-viewer]` exposes `role="region"`, `aria-roledescription="interactive spectrum chart"`, and WCAG 2.4.3-gated `tabindex="0"`; canvas surfaces carry `aria-hidden="true"`. `projectA11yTable` projects the visible `f64` window into an `sr-only` `<table>` preserving narrow optical notches (`4.0 pm` over $120\text{k}$ samples), paired with a debounced `aria-live="polite"` announcer frozen during 60 Hz sweeps.
 - **Wafer & Heatmap Controllers**: Focus-scoped keyboard grid navigation (`Arrow*`, `Home`, `Enter`/`Space`, `+`/`-`/`0`, `Escape`) with polite `aria-live` cell/die readouts.
@@ -406,7 +406,7 @@ heatmap.setPayload(matrix);
 - **0-GC Hot-Path Gates**: Node.js `--expose-gc` + `PerformanceObserver({ entryTypes: ['gc'] })` test suites proving **0 GC events** across decimation, viewport transforms, analytical metrology, colormap LUTs, wafer analytics, and 2D matrix kernels.
 - **ESLint Hot-Path AST Rules**: Custom flat-config AST rules banning loop allocations, closures, `for...of`, and transcendental `Math.*` calls inside loops across core hot paths, `webgl2-wafer-frame.ts`, and `webgl2-heatmap-frame.ts`.
 - **Browser Visual & Recovery Probes**: Headless Chromium Playwright tests validating Canvas2D vs. WebGL2 structural parity, `256x1 RGBA8` LUT pixel fidelity (`±4` RGB), `R32F` & `RG8` parity, 4-tap NaN-safe bilinear interpolation, `texSubImage2D` partial-row updates, and real `WEBGL_lose_context` -> `restoreContext()` zero-mismatch recovery.
-- **Package Export, Bundle, Coverage & Template Gates**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` under `node16` + `bundler`, ESM/CJS/SSR across **13 entrypoints / 26 loads**), `pnpm run verify:treeshaking` (**13 consumer slices, 0 warnings**), `pnpm run test:coverage` (per-glob V8 coverage gate `>= 90%` on `@trace-kit/core` `decimation`, `analysis`, and `viewport`), and `pnpm run verify:templates` (offline anti-rot verification of all 3 zero-COOP/COEP StackBlitz starter templates).
+- **Package Export, Bundle, Coverage & Template Gates**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` under `node16` + `bundler`, ESM/CJS/SSR across **13 entrypoints / 26 loads**), `pnpm run verify:treeshaking` (**13 consumer slices, 0 warnings**), `pnpm run test:coverage` (per-glob V8 coverage gate `>= 90%` on `@nmdevs/trace-kit-core` `decimation`, `analysis`, and `viewport`), and `pnpm run verify:templates` (offline anti-rot verification of all 3 zero-COOP/COEP StackBlitz starter templates).
 
 ---
 
@@ -436,13 +436,13 @@ pnpm run test:coverage
 pnpm run verify:exports
 pnpm run verify:treeshaking
 pnpm run verify:templates
-pnpm --filter @trace-kit/renderers run test:visual
+pnpm --filter @nmdevs/trace-kit-renderers run test:visual
 
 # Launch interactive applications locally
-pnpm --filter @trace-kit/playground dev      # Vanilla Workbench (12 views, incl. /stress-test-lab)
-pnpm --filter @trace-kit/vue-sandbox dev     # Vue 3 OSA-1550 Sandbox
-pnpm --filter @trace-kit/react-sandbox dev   # React 19 OSA-1550 Sandbox
-pnpm --filter @trace-kit/docs dev            # VitePress 2 Documentation Portal
+pnpm --filter @nmdevs/trace-kit-playground dev      # Vanilla Workbench (12 views, incl. /stress-test-lab)
+pnpm --filter @nmdevs/trace-kit-vue-sandbox dev     # Vue 3 OSA-1550 Sandbox
+pnpm --filter @nmdevs/trace-kit-react-sandbox dev   # React 19 OSA-1550 Sandbox
+pnpm --filter @nmdevs/trace-kit-docs dev            # VitePress 2 Documentation Portal
 ```
 
 ---

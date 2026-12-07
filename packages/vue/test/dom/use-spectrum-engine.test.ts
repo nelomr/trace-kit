@@ -7,7 +7,7 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type {
   BoxSelectEvent,
   EngineChangeEvent,
@@ -20,7 +20,7 @@ import type {
   WebGL2ContextLostEvent,
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createApp, defineComponent, h, markRaw, nextTick, shallowRef } from "vue";
 import type { SpectrumEngineReadyEvent, UseSpectrumEngineReturn } from "../../src/types.js";

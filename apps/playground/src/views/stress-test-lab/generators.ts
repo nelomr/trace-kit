@@ -2,7 +2,7 @@ import {
   commitPayloadRevision,
   createSpectrumDataPayload,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 /** Maximum pre-allocated capacity of the Stress-Test Lab payload pool. */
 export const STRESS_LAB_MAX_SAMPLES = 1_000_000;

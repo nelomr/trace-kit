@@ -2,10 +2,10 @@
 
 TraceKit extends its zero-copy, dual-engine architecture to two dedicated 2D spatial visualization engines sharing a unified `256×1 RGBA8` WebGL2 colormap LUT (`color-scale-gl`) with `floatBitsToUint` NaN safety:
 
-- **Wafer Die Map Engine** (`@trace-kit/renderers/wafer`) for semiconductor yield, bin classification, and parametric wafer analytics.
-- **Spectral Heatmap Engine** (`@trace-kit/renderers/heatmap`) for 2D spectrograms, optical waterfall sweeps, and voltage-vs-wavelength response maps.
+- **Wafer Die Map Engine** (`@nmdevs/trace-kit-renderers/wafer`) for semiconductor yield, bin classification, and parametric wafer analytics.
+- **Spectral Heatmap Engine** (`@nmdevs/trace-kit-renderers/heatmap`) for 2D spectrograms, optical waterfall sweeps, and voltage-vs-wavelength response maps.
 
-## Semiconductor Wafer Die Maps (`@trace-kit/renderers/wafer`)
+## Semiconductor Wafer Die Maps (`@nmdevs/trace-kit-renderers/wafer`)
 
 ### Live Interactive Wafer Die Map
 
@@ -15,7 +15,7 @@ Hover or click dies, scroll to zoom, or focus the wafer container and navigate w
   <WaferLiveDemo :height="340" />
 </ClientOnly>
 
-### SEMI Geometry & Zero-Copy Payload (`@trace-kit/core`)
+### SEMI Geometry & Zero-Copy Payload (`@nmdevs/trace-kit-core`)
 
 - **`createWaferGeometry(options)`**: Models standard SEMI wafer diameters (`SEMI_WAFER_DIAMETERS_MM`: `100`, `150`, `200`, `300`, `450` mm), edge exclusion rings, notch/flat fiducials (`WaferFiducialKind`), and die step pitch/offset.
 - **`generateWaferGridPayload(geometry)`** / **`createWaferMapPayload(options)`**: Allocates SoA TypedArrays for die indices, parametric values, bin codes, and status flags (`WAFER_DIE_STATUS_VALID`, `WAFER_DIE_STATUS_FAIL`, `WAFER_DIE_STATUS_EDGE_EXCLUDED`, `WAFER_DIE_STATUS_MISSING`, `WAFER_DIE_STATUS_REFERENCE`), stamped via `commitWaferMapRevision`.
@@ -34,8 +34,8 @@ import {
   createWaferGeometry,
   generateWaferGridPayload,
   commitWaferMapRevision,
-} from "@trace-kit/core";
-import { createWaferMapController } from "@trace-kit/renderers/wafer";
+} from "@nmdevs/trace-kit-core";
+import { createWaferMapController } from "@nmdevs/trace-kit-renderers/wafer";
 
 const geometry = createWaferGeometry({
   diameterMm: 300,
@@ -58,7 +58,7 @@ const wafer = createWaferMapController({
 wafer.setPayload(waferPayload);
 ```
 
-## 2D Spectral Heatmap Engine (`@trace-kit/renderers/heatmap`)
+## 2D Spectral Heatmap Engine (`@nmdevs/trace-kit-renderers/heatmap`)
 
 ### Live Interactive Spectral Heatmap
 
@@ -68,7 +68,7 @@ Hover over cells to inspect coordinates, scroll to zoom, or click to extract syn
   <HeatmapLiveDemo :height="340" />
 </ClientOnly>
 
-### Row-Major Matrix Model & Slicing (`@trace-kit/core`)
+### Row-Major Matrix Model & Slicing (`@nmdevs/trace-kit-core`)
 
 - **`createMatrixDataPayload(options)`**: Wraps a `MatrixBuffer` (`allocateMatrixBuffer(rows * cols)`) with uniform (`MATRIX_AXIS_UNIFORM`) or monotonic (`MATRIX_AXIS_MONOTONIC`) X and Y axes (`getMatrixXAt`, `getMatrixYAt`) and `commitMatrixRevision`.
 - **Streaming Row Append**: `appendMatrixRow(payload, rowValues)` appends live waterfall sweeps into the ring/matrix without reallocating the backing buffer.
@@ -91,8 +91,8 @@ import {
   allocateMatrixBuffer,
   createMatrixDataPayload,
   commitMatrixRevision,
-} from "@trace-kit/core";
-import { createHeatmapController } from "@trace-kit/renderers/heatmap";
+} from "@nmdevs/trace-kit-core";
+import { createHeatmapController } from "@nmdevs/trace-kit-renderers/heatmap";
 
 const rows = 256;
 const cols = 512;

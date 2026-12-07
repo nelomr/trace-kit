@@ -28,8 +28,8 @@ import {
   type WorkerFactory,
   type WorkerLike,
   type WorkerMessageEventLike,
-} from "@trace-kit/core";
-import { Canvas2DRenderer, type AxisLayout, type FigureStyle } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import { Canvas2DRenderer, type AxisLayout, type FigureStyle } from "@nmdevs/trace-kit-renderers";
 import { withBindingScope } from "../../shell/binding-scope.js";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 

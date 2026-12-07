@@ -5,7 +5,7 @@ import type {
   WebGL2ContextLostEvent,
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import {
   createElement,
   forwardRef,

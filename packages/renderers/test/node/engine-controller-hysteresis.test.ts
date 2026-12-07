@@ -4,7 +4,7 @@ import {
   createSpectrumDataPayload,
   type SpectrumDataPayload,
   type TraceCollection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_HYSTERESIS_CONFIG,

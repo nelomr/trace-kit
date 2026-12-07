@@ -1,5 +1,5 @@
-import { exportCsv, exportNpy, type CsvTraceSource, type NpyArrayKind } from "@trace-kit/core";
-import type { ScenarioFixture } from "@trace-kit/renderers/fixtures";
+import { exportCsv, exportNpy, type CsvTraceSource, type NpyArrayKind } from "@nmdevs/trace-kit-core";
+import type { ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
 
 export interface RawDownloadOptions {
   /** Element the control row is appended to. */

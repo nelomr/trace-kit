@@ -55,7 +55,7 @@ jobs:
         # for real when a rerun of this exact job failed with "Executable doesn't exist at
         # .../chromium_headless_shell.../chrome-headless-shell" during the "Unit tests" step,
         # because Chromium had not been installed yet at that point in the file.
-        run: pnpm --filter @trace-kit/renderers exec playwright install --with-deps chromium
+        run: pnpm --filter @nmdevs/trace-kit-renderers exec playwright install --with-deps chromium
 
       - name: Restore Turborepo cache
         uses: actions/cache@v6
@@ -93,7 +93,7 @@ jobs:
         run: node scripts/verify-turbo-ran.mjs test:browser
 
       - name: Browser worker tests (Transfer non-isolated + Shared COOP/COEP)
-        run: pnpm --filter @trace-kit/core test:browser --reporter=json --outputFile=/tmp/browser-worker-results.json
+        run: pnpm --filter @nmdevs/trace-kit-core test:browser --reporter=json --outputFile=/tmp/browser-worker-results.json
 
       - name: Confirm browser worker suites actually ran (anti-vacuity)
         run: |
@@ -114,13 +114,13 @@ jobs:
           '
 
       - name: Verify playground production build (with module worker)
-        run: pnpm --filter @trace-kit/playground run build
+        run: pnpm --filter @nmdevs/trace-kit-playground run build
 
       - name: Verify test:visual task is non-vacuous
         run: node scripts/verify-turbo-ran.mjs test:visual
 
       - name: Visual regression tests
-        run: pnpm --filter @trace-kit/renderers test:visual --reporter=json --outputFile=/tmp/visual-results.json
+        run: pnpm --filter @nmdevs/trace-kit-renderers test:visual --reporter=json --outputFile=/tmp/visual-results.json
 
       - name: Confirm at least one visual case actually ran (anti-vacuity)
         run: |

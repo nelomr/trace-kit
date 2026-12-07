@@ -7,6 +7,13 @@ on:
       - completed
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      stage_only:
+        description: 'Skip changeset versioning and stage current package versions to npm via OIDC'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,7 +26,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     permissions:
       contents: write
       pull-requests: write
@@ -49,7 +56,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Version and Publish
+      - name: Version and Tag
+        id: version
+        if: ${{ inputs.stage_only != true }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -101,6 +110,56 @@ jobs:
             else
               echo "⚠️ GitHub Release $GLOBAL_TAG already exists, skipping."
             fi
+
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No changesets found, nothing to version or publish."
+            echo "No changesets found, nothing to version."
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Build and Verify Release Artifacts
+        if: ${{ steps.version.outputs.bumped == 'true' || inputs.stage_only == true }}
+        run: |
+          pnpm run build
+          pnpm run verify:exports
+          pnpm run verify:treeshaking
+
+      - name: Ensure npm CLI supports OIDC Trusted & Staged Publishing (>= 11.15.0)
+        if: ${{ steps.version.outputs.bumped == 'true' || inputs.stage_only == true }}
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Stage Packages to npm (OIDC Trusted Publishing, zero tokens)
+        if: ${{ steps.version.outputs.bumped == 'true' || inputs.stage_only == true }}
+        run: |
+          set -euo pipefail
+
+          PACK_DIR="$(mktemp -d)"
+          trap 'rm -rf "$PACK_DIR"' EXIT
+
+          PACKAGES=(
+            "@nmdevs/trace-kit-core:packages/core"
+            "@nmdevs/trace-kit-renderers:packages/renderers"
+            "@nmdevs/trace-kit-vue:packages/vue"
+            "@nmdevs/trace-kit-react:packages/react"
+          )
+
+          for entry in "${PACKAGES[@]}"; do
+            pkg="${entry%%:*}"
+            dir="${entry#*:}"
+            ver=$(node -p "require('./${dir}/package.json').version")
+
+            if npm view "${pkg}@${ver}" version >/dev/null 2>&1; then
+              echo "Skipping ${pkg}@${ver} — already live on npm."
+            else
+              echo "Packing workspace-resolved tarball for ${pkg}@${ver}..."
+              rm -f "$PACK_DIR"/*.tgz
+              pnpm --filter "${pkg}" pack --pack-destination "$PACK_DIR"
+              tarball="$(ls -1 "$PACK_DIR"/*.tgz | head -n 1)"
+
+              echo "Staging ${pkg}@${ver} via npm Trusted Publishing (OIDC)..."
+              npm stage publish "$tarball" --access public --provenance
+              echo "Staged ${pkg}@${ver} — awaiting 2FA approval on npmjs.com."
+            fi
+          done

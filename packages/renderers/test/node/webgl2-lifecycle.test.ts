@@ -10,7 +10,7 @@ import {
   Y_SCALE_KIND_LINEAR,
   type SpectrumDataPayload,
   type TraceStyle,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { TRACE_PALETTE } from "../../src/style.js";
 import { createHarness, type Harness } from "./support/webgl2-harness.js";

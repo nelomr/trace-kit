@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createCrosshairSyncBus } from "@trace-kit/core";
+import { createCrosshairSyncBus } from "@nmdevs/trace-kit-core";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -134,7 +134,7 @@ const EXPECTED_PUBLIC_TYPES = [
   "WheelZoomAxis",
 ];
 
-// Run after `pnpm --filter @trace-kit/renderers build`; `pnpm run test` builds first.
+// Run after `pnpm --filter @nmdevs/trace-kit-renderers build`; `pnpm run test` builds first.
 describe("the ./controller subpath", () => {
   it("is declared with nested per-condition types and default entries", () => {
     expect(pkg.exports["./controller"]).toEqual({
@@ -186,7 +186,7 @@ describe("the ./controller subpath", () => {
       expect(broadcastChannelReads).toBe(0);
       expect(Object.keys(freshEsm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
 
-      const esm = (await import("@trace-kit/renderers/controller")) as Record<string, unknown>;
+      const esm = (await import("@nmdevs/trace-kit-renderers/controller")) as Record<string, unknown>;
       expect(Object.keys(esm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
       expect(typeof esm["createSpectrumEngineController"]).toBe("function");
       expect(typeof esm["createViewportInteractionController"]).toBe("function");
@@ -202,7 +202,7 @@ describe("the ./controller subpath", () => {
       expect(typeof esm["DEFAULT_MEASUREMENT_MARKER_STYLE"]).toBe("object");
 
       const cjs = createRequire(import.meta.url)(
-        "@trace-kit/renderers/controller",
+        "@nmdevs/trace-kit-renderers/controller",
       ) as Record<string, unknown>;
       expect(broadcastChannelReads).toBe(0);
       expect(Object.keys(cjs).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);

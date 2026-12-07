@@ -6,7 +6,7 @@ import {
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { guardedProjectX, guardedProjectY, liftsPen } from "../../src/path/guarded-projection.js";
 import { GUARD_BAND_PX } from "../../src/rules/guard-band.js";

@@ -9,8 +9,8 @@ import {
   type A11yTableSource,
   type SpectrumDataPayload,
   type TraceCollection,
-} from "@trace-kit/core";
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import {
   defineComponent,
   h,

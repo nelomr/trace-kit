@@ -1,8 +1,8 @@
 /**
  * DOM-free structural worker contracts and typed wire-protocol discriminated unions.
  *
- * Deliberately avoids ambient DOM or WebWorker globals so `@trace-kit/core` compiles under
- * `"lib": ["ES2022"]` while keeping native browser workers and `@trace-kit/core/node` adapters
+ * Deliberately avoids ambient DOM or WebWorker globals so `@nmdevs/trace-kit-core` compiles under
+ * `"lib": ["ES2022"]` while keeping native browser workers and `@nmdevs/trace-kit-core/node` adapters
  * structurally assignable with zero casts.
  */
 import type { DecimationKind } from "./decimation-port.js";

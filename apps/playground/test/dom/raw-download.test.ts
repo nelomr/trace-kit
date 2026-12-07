@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { Pane } from "tweakpane";
-import { exportCsv, exportNpy } from "@trace-kit/core";
-import type { TraceDrawingContext } from "@trace-kit/renderers";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
+import { exportCsv, exportNpy } from "@nmdevs/trace-kit-core";
+import type { TraceDrawingContext } from "@nmdevs/trace-kit-renderers";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
 import { mountRawDownload, type RawDownload } from "../../src/views/svg-export/raw-download.js";
 import { mount } from "../../src/views/svg-export/mount.js";
 

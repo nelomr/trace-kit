@@ -60,7 +60,7 @@ export interface ReplacementViews {
 
 /**
  * Strictly internal hook options passed by `createWorkerDecimationPort`. Never re-exported from
- * `@trace-kit/core` and never merged into `BufferPoolConfig`.
+ * `@nmdevs/trace-kit-core` and never merged into `BufferPoolConfig`.
  */
 export interface BufferPoolInternalOptions {
   readonly backing?: BufferBacking;
@@ -106,7 +106,7 @@ export interface BufferPool {
   /** Internal helper: replaces a single slot's views in place (e.g. cross-epoch SAB migration). */
   replaceSlotViews(slot: number, views: SlotViews): void;
 
-  /** Test-only introspection: never part of the public `@trace-kit/core` export surface. */
+  /** Test-only introspection: never part of the public `@nmdevs/trace-kit-core` export surface. */
   __debugState(lease: number): SlotState;
   __debugGeneration(slot: number): number;
   /** Test-only introspection: the deadline sweep's scratch buffer, identity-stable across every

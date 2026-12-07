@@ -1,4 +1,4 @@
-# Side-Effects Audit — `@trace-kit/core`
+# Side-Effects Audit — `@nmdevs/trace-kit-core`
 
 `package.json` declares `"sideEffects": false`. That is a **correctness assertion**, not a
 formality: a false claim here produces silently broken consumer builds once a bundler
@@ -20,8 +20,8 @@ does. The audit cannot silently go stale in either direction.
 | File | Side-effect-free? | Notes |
 |---|---|---|
 | `src/index.ts` | Yes | Pure public re-export barrel — every binding is `export … from './…js'`. No code runs at module-evaluation time. |
-| `src/worker.ts` | Yes | Pure `@trace-kit/core/worker` subpath re-export barrel — exports worker handler functions, wire types, `DecimationKind`, and decimation kernels only. No code runs at module-evaluation time. |
-| `src/node/index.ts` | Yes | Isolated `@trace-kit/core/node` adapter exporting `adaptNodeWorker`, `createNodeWorkerFactory`, `createNodeParentPortEndpoint`, and `attachNodeDecimationWorker` only; no worker is spawned at import time. |
+| `src/worker.ts` | Yes | Pure `@nmdevs/trace-kit-core/worker` subpath re-export barrel — exports worker handler functions, wire types, `DecimationKind`, and decimation kernels only. No code runs at module-evaluation time. |
+| `src/node/index.ts` | Yes | Isolated `@nmdevs/trace-kit-core/node` adapter exporting `adaptNodeWorker`, `createNodeWorkerFactory`, `createNodeParentPortEndpoint`, and `attachNodeDecimationWorker` only; no worker is spawned at import time. |
 | `src/version.ts` | Yes | Declares and exports the `VERSION` constant only. No side effect at module scope. |
 | `src/buffers/brand.ts` | Yes | `declare const … : unique symbol` brand tags plus pure functions (assert/narrow/allocate). No code runs at module-evaluation time. |
 | `src/decimation/min-max.ts` | Yes | Exports the `minMaxEnvelope` function only. No code runs at module-evaluation time. |

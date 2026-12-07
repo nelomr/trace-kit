@@ -1,4 +1,4 @@
-import type { TraceStyle } from "@trace-kit/core";
+import type { TraceStyle } from "@nmdevs/trace-kit-core";
 import { TRACE_PALETTE, type FigureStyle } from "../style.js";
 
 export interface ResolvedTraceStyle {

@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/vue",
+  "name": "@nmdevs/trace-kit-vue",
   "version": "1.0.1",
   "description": "Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization",
   "type": "module",
@@ -57,8 +57,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/renderers": "workspace:*"
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.4.0"

@@ -6,8 +6,8 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   YAxisRegistration,
-} from "@trace-kit/core";
-import type { AxisLayout, FigureStyle } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { AxisLayout, FigureStyle } from "@nmdevs/trace-kit-renderers";
 import type {
   BoxSelectEvent,
   CrosshairController,
@@ -33,7 +33,7 @@ import type {
   WebGL2ContextLostEvent,
   WebGL2ContextRestoredEvent,
   WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import type { MaybeRefOrGetter, ShallowRef, VNodeChild } from "vue";
 
 /** Grouped injectable platform and test seams forwarded to `createSpectrumEngineController`. */

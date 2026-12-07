@@ -6,8 +6,8 @@
 
 ### Requirement: Pure Vanilla TypeScript `/spectral-heatmap` Photonic Characterization Workbench
 `apps/playground/src/views/spectral-heatmap/mount.ts` and `apps/playground/src/views/spectral-heatmap/register.ts` MUST implement a pure vanilla TypeScript workbench view (zero `vue` or `react` dependencies in `apps/playground/package.json`) combining:
-1. A 2D `createHeatmapController` (`@trace-kit/renderers/heatmap`) rendering photonic characterization datasets, AND
-2. A live 1D `createSpectrumEngineController` (`@trace-kit/renderers/controller`) displaying the extracted row/column cross-section (`extractMatrixRowToPayload` / `extractMatrixColToPayload`) synchronized along the X axis via a shared `CrosshairSyncBus`.
+1. A 2D `createHeatmapController` (`@nmdevs/trace-kit-renderers/heatmap`) rendering photonic characterization datasets, AND
+2. A live 1D `createSpectrumEngineController` (`@nmdevs/trace-kit-renderers/controller`) displaying the extracted row/column cross-section (`extractMatrixRowToPayload` / `extractMatrixColToPayload`) synchronized along the X axis via a shared `CrosshairSyncBus`.
 
 The view MUST provide three deterministic photonic presets selectable via `data-action="preset"`:
 - `"thermal-sweep"`: 2D wavelength (nm) vs. heater voltage (V) thermal tuning sweep showing resonant mode shift,

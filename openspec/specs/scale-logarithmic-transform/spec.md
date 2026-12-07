@@ -5,12 +5,12 @@
 > Source: `design.md` D1 (allocation contract), D2 (dispatch, field layout, coefficients), D3
 > (log inverse totality), D4 (`selectLogTicks`). Base-10 logarithmic Y projection, its total
 > finite inverse, the `yDomainMin <= 0` construction error, and `selectLogTicks`. Lives in
-> `@trace-kit/core` and MUST satisfy CLAUDE.md rule 5 (zero DOM reference).
+> `@nmdevs/trace-kit-core` and MUST satisfy CLAUDE.md rule 5 (zero DOM reference).
 
 ## ADDED Requirements
 
 ### Requirement: Y-Axis Scale Kind Is a Numeric, Reserved-Range Discriminant
-`@trace-kit/core` MUST export `Y_SCALE_KIND_LINEAR = 0` and `Y_SCALE_KIND_LOG = 1` as numeric
+`@nmdevs/trace-kit-core` MUST export `Y_SCALE_KIND_LINEAR = 0` and `Y_SCALE_KIND_LOG = 1` as numeric
 constants. `createViewportTransform` MUST throw `RangeError` when the supplied `yScaleKind` is
 not an integer in `[0, 1]`. Values `2` and above are reserved for future scale kinds and MUST NOT
 be accepted by this change.
@@ -223,7 +223,7 @@ outcome for data a log axis cannot represent.
 - **THEN**: the result is not finite
 
 ### Requirement: `selectLogTicks` Writes Into a Caller Buffer, Returns a Count, and Is Fully Transcendental-Free
-`@trace-kit/core` MUST export
+`@nmdevs/trace-kit-core` MUST export
 `selectLogTicks(domainMin, domainMax, targetCount, out, outputOffset)` with the identical
 caller-buffer/return-count contract as `selectTicks`: it writes decade and, where applicable,
 `2..9` mantissa minor tick values covering `[domainMin, domainMax]` into `out` starting at

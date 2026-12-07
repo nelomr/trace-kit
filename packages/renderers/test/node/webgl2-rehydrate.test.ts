@@ -12,7 +12,7 @@ import {
   type SettlementSink,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createSpectrumEngineController,
@@ -1267,12 +1267,12 @@ describe("SpectrumEngineController Node recovery integration", () => {
       readonly createSpectrumEngineController: typeof createSpectrumEngineController;
     }
 
-    const esmWebgl2: BuiltWebGL2Module = await import("@trace-kit/renderers/webgl2");
-    const esmController: BuiltControllerModule = await import("@trace-kit/renderers/controller");
+    const esmWebgl2: BuiltWebGL2Module = await import("@nmdevs/trace-kit-renderers/webgl2");
+    const esmController: BuiltControllerModule = await import("@nmdevs/trace-kit-renderers/controller");
 
     const req = createRequire(import.meta.url);
-    const cjsWebgl2 = req("@trace-kit/renderers/webgl2") as BuiltWebGL2Module;
-    const cjsController = req("@trace-kit/renderers/controller") as BuiltControllerModule;
+    const cjsWebgl2 = req("@nmdevs/trace-kit-renderers/webgl2") as BuiltWebGL2Module;
+    const cjsController = req("@nmdevs/trace-kit-renderers/controller") as BuiltControllerModule;
 
     for (const [label, glMod, ctrlMod] of [
       ["ESM", esmWebgl2, esmController],

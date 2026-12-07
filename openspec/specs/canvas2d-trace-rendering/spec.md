@@ -284,7 +284,7 @@ behavior.
 
 ### Requirement: The Renderer Resolves Per-Trace Style and Per-Trace `ViewportTransform` From the Collection
 Per-trace style resolution (color, line width, dash, `markIsolatedSamples`) MUST be implemented
-by a shared `resolveTraceStyle` rule, with the fixed default palette owned by `@trace-kit/renderers`
+by a shared `resolveTraceStyle` rule, with the fixed default palette owned by `@nmdevs/trace-kit-renderers`
 (never by core, per `trace-collection-payload`), importable by both backends. For each trace entry
 `Canvas2DRenderer` MUST resolve that entry's style via the shared rule and its `ViewportTransform`
 (via the precomputed `yAxisId`-to-index `Int32Array` owned by `trace-collection-payload`) before
@@ -311,7 +311,7 @@ when the domain was taken as offsets (the paths are call-for-call identical).
 - **GIVEN**: a trace entry constructed with no style override
 - **WHEN**: `render()` draws that trace
 - **THEN**: the stroke style comes from the fixed default palette, and no color is read from
-  `@trace-kit/core`
+  `@nmdevs/trace-kit-core`
 
 #### Scenario: lineWidth is derived per-trace from that trace's style and the injected dpr
 - **GIVEN**: two traces with `style.lineWidthCss` of `1` and `3`, and `dpr: 2`
@@ -400,7 +400,7 @@ MUST be refreshed only when that memo recomputes. The bypass rule and the memo k
 #### Scenario: The single-payload path uses the shared rule
 - **GIVEN**: the source of `canvas2d/canvas2d-renderer.ts`
 - **WHEN**: it is inspected
-- **THEN**: it imports neither `lttb` nor `minMaxEnvelopeIndices` from `@trace-kit/core`, and both
+- **THEN**: it imports neither `lttb` nor `minMaxEnvelopeIndices` from `@nmdevs/trace-kit-core`, and both
   the single-payload and the per-trace decimation steps call `decimateTraceIndices`
 
 #### Scenario: A feasible single payload is unchanged
@@ -519,7 +519,7 @@ a single payload.
 ### Requirement: The Shared Rules Module Is Backend-Neutral and Isomorphic
 The shared rules (`deriveDecimationTarget`, `resolveTraceStyle`, default palette, isolated-segment
 definition and marker side, and the guard-band constant `GUARD_BAND_PX = 65536`) MUST live outside
-`canvas2d/`, `svg/` and `webgl2/`, MUST import only from `@trace-kit/core` and sibling neutral
+`canvas2d/`, `svg/` and `webgl2/`, MUST import only from `@nmdevs/trace-kit-core` and sibling neutral
 modules, and MUST reference no browser global, so they run in Node. `GUARD_BAND_PX` MUST have
 exactly one definition, in `src/rules/`; the path walkers and the WebGL2 shader sources MUST take it
 from there.
@@ -631,9 +631,9 @@ and the Node `RecordingContext` MUST record these four calls with their argument
 
 #### Scenario: Existing goldens pass without regeneration
 - **GIVEN**: the committed Canvas2D, WebGL2 and SVG goldens, untouched by this change
-- **WHEN**: `pnpm --filter @trace-kit/renderers test:visual` runs without `--update` in the
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-renderers test:visual` runs without `--update` in the
   `mcr.microsoft.com/playwright:v1.63.0-noble` container, and `pnpm --filter
-  @trace-kit/renderers test` runs without `TRACEKIT_UPDATE_SVG_GOLDENS`
+  @nmdevs/trace-kit-renderers test` runs without `TRACEKIT_UPDATE_SVG_GOLDENS`
 - **THEN**: both exit `0`, and `git status --porcelain` lists no file under
   `packages/renderers/test/visual/__screenshots__/` or `packages/renderers/test/svg-goldens/`
 

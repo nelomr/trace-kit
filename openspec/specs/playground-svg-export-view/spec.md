@@ -67,7 +67,7 @@ renderer, remove its listeners, and release any object URL, leaving no retained 
 
 ### Requirement: The View Offers CSV and `.npy` Downloads of the Current Window
 The view MUST provide a minimal control set to download the current scenario's raw data through
-`@trace-kit/core`'s exporters: a CSV download of the whole collection, and an `.npy` download of one
+`@nmdevs/trace-kit-core`'s exporters: a CSV download of the whole collection, and an `.npy` download of one
 selected array (trace and X or Y). The window MUST be given by optional `xMin`/`xMax` inputs, in
 absolute physical X (the space `viewport-window-resolution` compares against), that default (empty)
 to the scenario's view domain (`fixture.domain`, which is itself absolute X and is the domain the

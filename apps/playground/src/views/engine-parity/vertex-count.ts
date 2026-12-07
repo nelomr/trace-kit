@@ -1,5 +1,5 @@
-import { resolveDecimationParameter, type DecimationSelection } from "@trace-kit/core";
-import type { ScenarioFixture } from "@trace-kit/renderers/fixtures";
+import { resolveDecimationParameter, type DecimationSelection } from "@nmdevs/trace-kit-core";
+import type { ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
 
 export type EngineKind = "canvas2d" | "webgl2";
 

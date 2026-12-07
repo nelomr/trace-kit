@@ -8,8 +8,8 @@ import {
   type DecimationSelection,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
-import type { FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
 import { asRoutePath } from "../../src/shell/view.js";
 import { resolveView } from "../../src/shell/registry.js";
 import { mount as mountHome } from "../../src/views/home/mount.js";

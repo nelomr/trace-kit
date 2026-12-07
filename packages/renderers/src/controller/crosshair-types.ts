@@ -1,4 +1,4 @@
-import type { CrosshairSyncBus } from "@trace-kit/core";
+import type { CrosshairSyncBus } from "@nmdevs/trace-kit-core";
 import type { SpectrumEngineController } from "./types.js";
 
 /** Synchronization mode controlling how remote bus updates map onto peer charts. */

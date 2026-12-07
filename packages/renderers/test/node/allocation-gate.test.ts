@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createViewportTransform, Y_SCALE_KIND_LOG } from "@trace-kit/core";
+import { createViewportTransform, Y_SCALE_KIND_LOG } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { buildTracePath } from "../../src/path/build-trace-path.js";
 import type { PolylineSink } from "../../src/path/polyline-sink.js";

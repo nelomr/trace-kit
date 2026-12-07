@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: DOM-Free Structural Worker Contracts
-`@trace-kit/core` MUST export minimal, DOM-free structural interfaces `WorkerLike`,
+`@nmdevs/trace-kit-core` MUST export minimal, DOM-free structural interfaces `WorkerLike`,
 `WorkerFactory = () => WorkerLike`, `WorkerMessageEndpoint`, and `WorkerMessageEventLike` without
 referencing ambient DOM or WebWorker global types (`Worker`, `DedicatedWorkerGlobalScope`,
 `MessageEvent`). `WorkerLike` MUST model only the `postMessage` overloads, event-listener
@@ -21,7 +21,7 @@ with zero casts. `WorkerMessageEndpoint` MUST model only the worker-side `postMe
   globals inside `packages/core/src/**`
 
 ### Requirement: Asynchronous Worker Port Factory
-`@trace-kit/core` MUST export `createWorkerDecimationPort(config: WorkerDecimationPortConfig)`
+`@nmdevs/trace-kit-core` MUST export `createWorkerDecimationPort(config: WorkerDecimationPortConfig)`
 returning a `DecimationPort` with `mode === PortMode.Asynchronous`. `WorkerDecimationPortConfig`
 MUST require `workerFactory: WorkerFactory` and accept the optional pool parameters (`poolPairs`,
 `transitCapacitySamples`, `leaseTimeoutMs`, `maxRemintEvents`, `stallDropThreshold`, and test-only
@@ -41,9 +41,9 @@ exclusively by invoking `config.workerFactory()`.
 - **THEN**: TypeScript reports a missing-property error for `workerFactory`
 
 ### Requirement: Pure, Effect-Free Worker Handler and Subpath Entry
-`@trace-kit/core` MUST export `handleDecimationMessage`, `createDecimationWorkerHandler`,
+`@nmdevs/trace-kit-core` MUST export `handleDecimationMessage`, `createDecimationWorkerHandler`,
 `attachDecimationWorker`, and `attachCurrentDecimationWorker` from both the root `.` entry and
-`@trace-kit/core/worker`. Importing either module MUST perform zero top-level side effects (no
+`@nmdevs/trace-kit-core/worker`. Importing either module MUST perform zero top-level side effects (no
 listener registration, no global mutation, no `self` reference at module scope).
 `attachDecimationWorker(endpoint)` MUST register the handler on `endpoint` and return a detach
 function that removes the registered listener cleanly. `attachCurrentDecimationWorker()` MUST

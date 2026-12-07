@@ -3,8 +3,8 @@ import {
   createSpectrumDataPayload,
   type DecimationSelection,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
-import type { AxisLayout, FigureRenderer, FigureStyle } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { AxisLayout, FigureRenderer, FigureStyle } from "@nmdevs/trace-kit-renderers";
 import {
   classifyHysteresisBand,
   createSpectrumEngineController,
@@ -12,12 +12,12 @@ import {
   type EngineSelectionMode,
   type SpectrumEngineControllerOptions,
   type WebGL2FallbackEvent,
-} from "@trace-kit/renderers/controller";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import {
   WebGL2FigureRenderer,
   type WebGL2FigureRendererOptions,
-} from "@trace-kit/renderers/webgl2";
+} from "@nmdevs/trace-kit-renderers/webgl2";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 
 const MAX_SAMPLES = 250_000;
@@ -55,7 +55,7 @@ export interface EngineControllerViewOptions {
   readonly createWebGL2Renderer?: SpectrumEngineControllerOptions["createWebGL2Renderer"];
   /** Disable ResizeObserver in headless DOM tests when false. Default: true. */
   readonly autoResize?: boolean;
-  /** Injectable font loader hook for tests. Default: `ensureDefaultFont` from `@trace-kit/renderers/font`. */
+  /** Injectable font loader hook for tests. Default: `ensureDefaultFont` from `@nmdevs/trace-kit-renderers/font`. */
   readonly ensureFont?: () => Promise<void>;
 }
 

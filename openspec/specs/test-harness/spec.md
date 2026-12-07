@@ -85,7 +85,7 @@ mode) is not fixed by this requirement.
   depend on a DOM-like environment's allocation behaviour
 
 ### Requirement: Node-Isomorphism Tripwire Test
-A single committed test MUST import `@trace-kit/core` in a plain Node test environment (no
+A single committed test MUST import `@nmdevs/trace-kit-core` in a plain Node test environment (no
 `jsdom`, no DOM globals configured) and assert that the module loads and evaluates without
 throwing. This test is the load-bearing tripwire for CLAUDE.md rule 5: the first time any core
 module references `document`, `window`, or `HTMLCanvasElement`, this test fails.
@@ -206,7 +206,7 @@ so browser-only worker specs execute only under `core-worker-transfer` and `core
   worker specs execute only under `core-worker-transfer` and `core-worker-shared`
 
 ### Requirement: Dedicated `vue` (Node) and `vue-dom` (Happy-DOM) Vitest Projects
-Root `vitest.config.ts`'s `test.projects` array MUST add two dedicated projects for `@trace-kit/vue`, each using an absolute config-relative `root` computed via `path.join(rootDir, "packages/vue")`:
+Root `vitest.config.ts`'s `test.projects` array MUST add two dedicated projects for `@nmdevs/trace-kit-vue`, each using an absolute config-relative `root` computed via `path.join(rootDir, "packages/vue")`:
 1. **`vue` (Node SSR & build-contract project)**: `environment: "node"`, `include: ["test/node/**/*.test.ts"]` — executes pure Node import-time DOM-free isomorphism checks, `vue/server-renderer` `renderToString` SSR markup assertions, ESM/CJS export resolution, `vue` externalization, zero SVG/font reachability, `/*#__PURE__*/` preservation, and bidirectional `packages/vue/SIDE-EFFECTS.md` coverage.
 2. **`vue-dom` (Happy-DOM component & composable project)**: `environment: "happy-dom"`, `include: ["test/dom/**/*.test.ts"]` — executes `useSpectrumEngine` and `<TraceSpectrumViewer>` tests using Vue 3's built-in `createApp`, `createSSRApp`, `h`, `nextTick`, and `effectScope` (with zero `@vue/test-utils` dependency), covering reactivity isolation, dual streaming seam, `v-model:domain` echo suppression, `ViewportInteractionController` coordination, `createSSRApp` client hydration, and 20-cycle mount/unmount leak checks.
 
@@ -223,12 +223,12 @@ Root `vitest.config.ts`'s `test.projects` array MUST add two dedicated projects 
 
 #### Scenario: vue project enforces DOM-free Node isolation while vue-dom provides Happy-DOM globals
 - **GIVEN**: a test under `packages/vue/test/node/` running in the `vue` project and a test under `packages/vue/test/dom/` running in the `vue-dom` project
-- **WHEN**: both projects execute via `pnpm --filter @trace-kit/vue test`
+- **WHEN**: both projects execute via `pnpm --filter @nmdevs/trace-kit-vue test`
 - **THEN**: inside `vue`, `typeof window === "undefined"` and `typeof document === "undefined"` hold; inside `vue-dom`, `document.createElement("div")` and `createApp(...)` succeed without throwing
 
 #### Scenario: packages/vue test script executes both projects cleanly through Turbo
 - **GIVEN**: `packages/vue/package.json`'s `test`, `typecheck`, `typecheck:test`, and `lint` scripts
-- **WHEN**: `pnpm --filter @trace-kit/vue test` and `pnpm --filter @trace-kit/vue typecheck` run
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-vue test` and `pnpm --filter @nmdevs/trace-kit-vue typecheck` run
 - **THEN**: both exit `0` and execute real test cases across both `vue` and `vue-dom` projects (zero vacuous passes)
 
 ### Requirement: All Eight Pre-Existing Vitest Projects Remain Byte-for-Byte Unchanged
@@ -239,12 +239,12 @@ Adding the `vue` and `vue-dom` entries to `vitest.config.ts` MUST NOT modify the
 - **WHEN**: `test.projects` is inspected against the eight pre-existing entries
 - **THEN**: `test.projects` contains `10` entries in total, and the first `8` entries (`core`, `playground`, `renderers`, `renderers-dom`, `visual`, `engine-bench`, `core-worker-transfer`, `core-worker-shared`) retain their exact pre-change configurations with zero modifications
 
-### Requirement: Vitest Node and DOM Projects for @trace-kit/react
-Root `vitest.config.ts` MUST register two projects for `@trace-kit/react`: `react` (`environment: "node"`, `include: ["test/node/**/*.test.ts"]`) and `react-dom` (`environment: "happy-dom"`, `include: ["test/dom/**/*.test.ts"]`), bringing the root project roster to 12 projects while preserving all 10 pre-existing projects.
+### Requirement: Vitest Node and DOM Projects for @nmdevs/trace-kit-react
+Root `vitest.config.ts` MUST register two projects for `@nmdevs/trace-kit-react`: `react` (`environment: "node"`, `include: ["test/node/**/*.test.ts"]`) and `react-dom` (`environment: "happy-dom"`, `include: ["test/dom/**/*.test.ts"]`), bringing the root project roster to 12 projects while preserving all 10 pre-existing projects.
 
 #### Scenario: Root Vitest executes react and react-dom projects cleanly
 - **GIVEN**: Root `vitest.config.ts` with `react` and `react-dom` projects registered
-- **WHEN**: `pnpm --filter @trace-kit/react test` executes
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-react test` executes
 - **THEN**: Both Node SSR/build tests (`react`) and DOM/StrictMode/reactivity tests (`react-dom`) execute and pass
 
 ### Requirement: Root `vitest.config.ts` Remains Untouched at Exact 12 Projects Alongside Dedicated Coverage Config
@@ -252,5 +252,5 @@ Adding V8 per-glob coverage (`vitest.coverage.config.ts`) and cross-renderer pro
 
 #### Scenario: Root `vitest.config.ts` preserves all 12 projects byte-for-byte while `vitest.coverage.config.ts` handles V8 coverage
 - **GIVEN**: root `vitest.config.ts` and `vitest.coverage.config.ts` after Step 16 lands
-- **WHEN**: `test.projects` in `vitest.config.ts` is inspected and `pnpm --filter @trace-kit/renderers test`, `pnpm --filter @trace-kit/playground test`, and `pnpm run test:coverage` execute
+- **WHEN**: `test.projects` in `vitest.config.ts` is inspected and `pnpm --filter @nmdevs/trace-kit-renderers test`, `pnpm --filter @nmdevs/trace-kit-playground test`, and `pnpm run test:coverage` execute
 - **THEN**: `vitest.config.ts` still declares exactly `12` projects with zero edits, `renderers` executes the cross-renderer projection equivalence and work-count tests, `playground` executes the `/stress-test-lab` tests, and `vitest.coverage.config.ts` executes V8 per-glob coverage independently

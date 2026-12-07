@@ -3,10 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Pane } from "tweakpane";
-import { Canvas2DRenderer, type TraceDrawingContext } from "@trace-kit/renderers";
-import { SCENARIO_FIXTURES } from "@trace-kit/renderers/fixtures";
-import { TRACEKIT_INTER_EMBEDDED_FONT } from "@trace-kit/renderers/font";
-import { exportToSvg } from "@trace-kit/renderers/svg";
+import { Canvas2DRenderer, type TraceDrawingContext } from "@nmdevs/trace-kit-renderers";
+import { SCENARIO_FIXTURES } from "@nmdevs/trace-kit-renderers/fixtures";
+import { TRACEKIT_INTER_EMBEDDED_FONT } from "@nmdevs/trace-kit-renderers/font";
+import { exportToSvg } from "@nmdevs/trace-kit-renderers/svg";
 import { asRoutePath } from "../../src/shell/view.js";
 import { registeredViews, resolveView } from "../../src/shell/registry.js";
 import { mount, sceneFromFixture } from "../../src/views/svg-export/mount.js";
@@ -14,8 +14,8 @@ import { mount, sceneFromFixture } from "../../src/views/svg-export/mount.js";
 // Tracks every renderer the view constructs and whether it was disposed, through the real class.
 const renderers = vi.hoisted((): Array<{ disposed: () => boolean }> => []);
 
-vi.mock("@trace-kit/renderers", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/renderers")>();
+vi.mock("@nmdevs/trace-kit-renderers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-renderers")>();
   class TrackingCanvas2DRenderer extends actual.Canvas2DRenderer {
     constructor(options: ConstructorParameters<typeof actual.Canvas2DRenderer>[0]) {
       super(options);

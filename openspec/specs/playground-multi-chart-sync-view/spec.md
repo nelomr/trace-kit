@@ -5,7 +5,7 @@
 ## Requirements
 
 ### Requirement: Four-Chart Synchronized Photonic Verification Layout in Pure Vanilla TypeScript
-`apps/playground/src/views/multi-chart-sync/mount.ts` MUST mount a 4-chart synchronized photonic dashboard sharing a single `CrosshairSyncBus` (from `@trace-kit/core`) and four `SpectrumEngineController` + `ViewportInteractionController` + `CrosshairController` + `RangeSelectionController` instances (from `@trace-kit/renderers/controller`) with **zero** dependencies on `vue` or `react` and preserving the playground's exact `8` routes:
+`apps/playground/src/views/multi-chart-sync/mount.ts` MUST mount a 4-chart synchronized photonic dashboard sharing a single `CrosshairSyncBus` (from `@nmdevs/trace-kit-core`) and four `SpectrumEngineController` + `ViewportInteractionController` + `CrosshairController` + `RangeSelectionController` instances (from `@nmdevs/trace-kit-renderers/controller`) with **zero** dependencies on `vue` or `react` and preserving the playground's exact `8` routes:
 1. **Chart 1 — Optical Transmission (dBm)**: `Canvas2D` engine, linear Y axis (`dBm`), dense photonic transmission spectrum (`xOrigin = 1550` nm).
 2. **Chart 2 — High-Density Linear Power (mW, Log10 Y)**: `WebGL2` engine (`>= 80_000` samples, with deterministic Canvas2D fallback when WebGL2 is unavailable), `Y_SCALE_KIND_LOG` Y axis (`mW`), proving log10 Y brushing and live Canvas2D↔WebGL2 swap survival for both selection (`zIndex: 15`) and crosshair (`zIndex: 20`) overlays.
 3. **Chart 3 — Multi-Trace Phase & Dispersion (with `NaN` Gaps)**: `TraceCollection` with multiple traces on heterogeneous grids and an explicit `NaN` dropout gap demonstrating gap-aware readout (`isGap: true`, hidden snap dot).
@@ -28,7 +28,7 @@ The `/multi-chart-sync` view MUST expose deterministic verification telemetry an
    - Range selection HUD fields identified by exact `data-field` attributes:
      - `[data-field="range-window"]`: active physical `[xMin, xMax]` (and `[yMin, yMax]` when `hasY`) or inactive indicator.
      - `[data-field="brush-state"]`: current `BrushState` (`idle`, `armed`, `brushing`, `selected`, `cancelled`) and phase.
-     - `[data-field="range-samples"]`: live pre-decimation sample count resolved from Chart 1's raw `SpectrumDataPayload` via `@trace-kit/core`'s `resolveSampleWindow(payload, range.xMin, range.xMax, span)`.
+     - `[data-field="range-samples"]`: live pre-decimation sample count resolved from Chart 1's raw `SpectrumDataPayload` via `@nmdevs/trace-kit-core`'s `resolveSampleWindow(payload, range.xMin, range.xMax, span)`.
      - `[data-field="csv-export-status"]`: deterministic summary of the last range CSV export (exported row count and byte length).
 2. **Deterministic work-count & batched latency metrics**:
    - Displays a live `hoverRepaints` counter verifying `0` canvas repaints during crosshair hover sweeps AND during range brushing.
@@ -37,7 +37,7 @@ The `/multi-chart-sync` view MUST expose deterministic verification telemetry an
    - `[data-action="drag-mode-select"]`: switches Drag Mode (`"pan"` / `"box-zoom"` / `"brush"`) across all four `ViewportInteractionController` and `RangeSelectionController` instances in lockstep (`trigger: "primary"` in `"brush"`, `"alt"` otherwise).
    - `[data-action="brush-mode-select"]`: switches Brush Mode (`"x"` / `"xy"`) across all four `RangeSelectionController` instances.
    - `[data-action="clear-selection"]`: clears the active range across all four charts via `bus.clearRange()` / `clear()`.
-   - `[data-action="export-range-csv"]`: exports the active committed range `[xMin, xMax]` from Chart 1's authoritative raw payload using `@trace-kit/core`'s `exportCsv` and updates `[data-field="csv-export-status"]`.
+   - `[data-action="export-range-csv"]`: exports the active committed range `[xMin, xMax]` from Chart 1's authoritative raw payload using `@nmdevs/trace-kit-core`'s `exportCsv` and updates `[data-field="csv-export-status"]`.
    - Existing sync mode (`"x"` vs `"xy"`), `snapToSample`, `hideDuringGesture`, engine swap (`"canvas2d"` <-> `"webgl2"`), and cross-tab `BroadcastChannel` toggle (`createBrowserBroadcastBridge(bus, "trace-kit-playground-sync")` syncing both crosshair and range envelopes and degrading gracefully when `BroadcastChannel` is unavailable).
 
 #### Scenario: Engine swap and sync-mode toggles update active controllers without breaking synchronization

@@ -1,7 +1,7 @@
-import { Canvas2DRenderer } from "@trace-kit/renderers";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
-import { ensureDefaultFont, TRACEKIT_INTER_EMBEDDED_FONT } from "@trace-kit/renderers/font";
-import { exportToSvg, type SvgExportOptions, type SvgScene } from "@trace-kit/renderers/svg";
+import { Canvas2DRenderer } from "@nmdevs/trace-kit-renderers";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
+import { ensureDefaultFont, TRACEKIT_INTER_EMBEDDED_FONT } from "@nmdevs/trace-kit-renderers/font";
+import { exportToSvg, type SvgExportOptions, type SvgScene } from "@nmdevs/trace-kit-renderers/svg";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 import { mountRawDownload } from "./raw-download.js";
 

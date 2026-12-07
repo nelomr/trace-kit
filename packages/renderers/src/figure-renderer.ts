@@ -8,7 +8,7 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 /** Discriminant in the shape of zrender's `getType()`. */
 export type FigureRendererKind = "canvas2d" | "webgl2";

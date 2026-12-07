@@ -82,9 +82,9 @@ function collectDistFiles(dir: string): string[] {
 
 const LINT_TIMEOUT_MS = 30_000;
 
-describe("@trace-kit/vue build surface, packaging, and static audits (node)", () => {
+describe("@nmdevs/trace-kit-vue build surface, packaging, and static audits (node)", () => {
   it("declares valid package.json exports, sideEffects: false, vue peer/dev deps, and catalog pin", () => {
-    expect(pkg.name).toBe("@trace-kit/vue");
+    expect(pkg.name).toBe("@nmdevs/trace-kit-vue");
     expect(pkg.type).toBe("module");
     expect(pkg.sideEffects).toBe(false);
     const rootExport = pkg.exports?.["."];
@@ -144,27 +144,27 @@ describe("@trace-kit/vue build surface, packaging, and static audits (node)", ()
     expect(typeof window).toBe("undefined");
     expect(typeof document).toBe("undefined");
 
-    const esm = (await import("@trace-kit/vue")) as Record<string, unknown>;
+    const esm = (await import("@nmdevs/trace-kit-vue")) as Record<string, unknown>;
     expect(Object.keys(esm).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
     expect(typeof esm["useSpectrumEngine"]).toBe("function");
     expect(typeof esm["snapshotDomain"]).toBe("function");
     expect(esm["TraceSpectrumViewer"]).toBeDefined();
 
-    const cjs = createRequire(import.meta.url)("@trace-kit/vue") as Record<string, unknown>;
+    const cjs = createRequire(import.meta.url)("@nmdevs/trace-kit-vue") as Record<string, unknown>;
     expect(Object.keys(cjs).sort()).toEqual(EXPECTED_RUNTIME_EXPORTS);
     expect(typeof cjs["useSpectrumEngine"]).toBe("function");
     expect(typeof cjs["snapshotDomain"]).toBe("function");
     expect(cjs["TraceSpectrumViewer"]).toBeDefined();
   });
 
-  it("externalizes vue and @trace-kit/renderers/controller without inlining runtime internals", () => {
+  it("externalizes vue and @nmdevs/trace-kit-renderers/controller without inlining runtime internals", () => {
     const esmSource = readFileSync(dist("index.js"), "utf8");
     const cjsSource = readFileSync(dist("index.cjs"), "utf8");
 
     expect(esmSource).toMatch(/from\s+["']vue["']/);
-    expect(esmSource).toMatch(/from\s+["']@trace-kit\/renderers\/controller["']/);
+    expect(esmSource).toMatch(/from\s+["']@nmdevs\/trace-kit-renderers\/controller["']/);
     expect(cjsSource).toMatch(/require\(["']vue["']\)/);
-    expect(cjsSource).toMatch(/require\(["']@trace-kit\/renderers\/controller["']\)/);
+    expect(cjsSource).toMatch(/require\(["']@nmdevs\/trace-kit-renderers\/controller["']\)/);
 
     for (const [label, source] of [
       ["dist/index.js", esmSource],
@@ -190,9 +190,9 @@ describe("@trace-kit/vue build surface, packaging, and static audits (node)", ()
       if (file.endsWith(".map")) continue;
       const source = readFileSync(file, "utf8");
       for (const banned of [
-        "@trace-kit/renderers/svg",
+        "@nmdevs/trace-kit-renderers/svg",
         "exportToSvg",
-        "@trace-kit/renderers/font",
+        "@nmdevs/trace-kit-renderers/font",
         "data:font/woff2;base64",
         "TRACEKIT_INTER_EMBEDDED_FONT",
       ]) {

@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: Engine Selection Modes and Strict Hysteresis Threshold Validation
-`@trace-kit/renderers/controller` MUST export the types `EngineKind` (`FigureRendererKind`), `EngineSelectionMode` (`"auto" | "canvas2d" | "webgl2"`), `HysteresisBand` (`"below-down" | "deadband" | "above-up"`), `HysteresisConfig` (`upThreshold?: number`, `downThreshold?: number`), `ResolvedHysteresisConfig`, `HysteresisEvaluationInput`, `HysteresisEvaluationResult`, and `EngineChangeReason` (`"init" | "hysteresis-up" | "hysteresis-down" | "mode-change" | "gesture-end" | "webgl2-fallback" | "webgl2-retry"`), together with the concrete runtime exports `DEFAULT_HYSTERESIS_CONFIG` (`{ readonly upThreshold: 80_000; readonly downThreshold: 64_000 }`), `resolveHysteresisConfig`, `classifyHysteresisBand`, `computePayloadSampleCount`, `computeTracesSampleCount`, and `evaluateHysteresisTarget`.
+`@nmdevs/trace-kit-renderers/controller` MUST export the types `EngineKind` (`FigureRendererKind`), `EngineSelectionMode` (`"auto" | "canvas2d" | "webgl2"`), `HysteresisBand` (`"below-down" | "deadband" | "above-up"`), `HysteresisConfig` (`upThreshold?: number`, `downThreshold?: number`), `ResolvedHysteresisConfig`, `HysteresisEvaluationInput`, `HysteresisEvaluationResult`, and `EngineChangeReason` (`"init" | "hysteresis-up" | "hysteresis-down" | "mode-change" | "gesture-end" | "webgl2-fallback" | "webgl2-retry"`), together with the concrete runtime exports `DEFAULT_HYSTERESIS_CONFIG` (`{ readonly upThreshold: 80_000; readonly downThreshold: 64_000 }`), `resolveHysteresisConfig`, `classifyHysteresisBand`, `computePayloadSampleCount`, `computeTracesSampleCount`, and `evaluateHysteresisTarget`.
 
 The default `mode` MUST be `"auto"`. As the configurable default hysteresis policy, `DEFAULT_HYSTERESIS_CONFIG.upThreshold` MUST be `80_000` samples and `DEFAULT_HYSTERESIS_CONFIG.downThreshold` MUST be `64_000` samples (a 20% deadband). Both thresholds MUST be finite positive integers satisfying strict separation `0 < downThreshold < upThreshold`; providing a non-integer, non-finite number (`NaN`, `Infinity`, `-Infinity`), `downThreshold <= 0`, `upThreshold <= 0`, or `downThreshold >= upThreshold` (including `downThreshold === upThreshold`) MUST throw a `RangeError` synchronously in `resolveHysteresisConfig` and `createSpectrumEngineController`.
 
@@ -78,7 +78,7 @@ Because callers and streaming materializers (`materializeBucketsToPayload`) may 
 
 #### Scenario: In-place payload revision advance crossing upThreshold switches engine on render
 - **GIVEN**: a controller in `"auto"` mode on `"canvas2d"` holding a `Retained` payload with initial `sampleCount === 40_000` and `revision === 1`
-- **WHEN**: the payload is mutated in place to `sampleCount === 90_000` with `revision === 2` (via `commitPayloadRevision` or `materializeBucketsToPayload` in `@trace-kit/core`) and `controller.render()` is called without calling `setData` again
+- **WHEN**: the payload is mutated in place to `sampleCount === 90_000` with `revision === 2` (via `commitPayloadRevision` or `materializeBucketsToPayload` in `@nmdevs/trace-kit-core`) and `controller.render()` is called without calling `setData` again
 - **THEN**: `controller.sampleCount` updates to `90_000` and the controller transitions from `"canvas2d"` to `"webgl2"` before drawing the frame
 
 #### Scenario: In-place collection entry revision advance crossing downThreshold switches engine on render

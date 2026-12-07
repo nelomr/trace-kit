@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: `WebGL2FigureRenderer` Implements `FigureRenderer` With the Canvas2D Member Set
-`@trace-kit/renderers/webgl2` MUST export a class `WebGL2FigureRenderer implements FigureRenderer`
+`@nmdevs/trace-kit-renderers/webgl2` MUST export a class `WebGL2FigureRenderer implements FigureRenderer`
 whose `kind` is `"webgl2"` and whose public members are exactly those of `FigureRenderer`
 (`kind`, `disposed`, `transform`, `setData`, `setTraces`, `setDomain`, `resize`, `render`, `clear`,
 `dispose`, `setDecimation`) plus its constructor. It MUST also export the interface
@@ -553,7 +553,7 @@ parsing) are exempt. The zero-allocation GC gate MUST cover repeated `render()` 
 - **THEN**: the gate reports zero allocation attributable to `render()`
 
 #### Scenario: Core loads under a plain Node environment with no DOM globals
-- **GIVEN**: `@trace-kit/core` under the root Vitest configuration, which pins the `node` environment
+- **GIVEN**: `@nmdevs/trace-kit-core` under the root Vitest configuration, which pins the `node` environment
   and configures no DOM globals
 - **WHEN**: the package is imported in that environment
 - **THEN**: it loads, and `VERSION` is a non-empty string (`packages/core/test/isomorphism.test.ts`)

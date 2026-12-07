@@ -23,7 +23,7 @@ function listJsFiles(dir: string, out: string[]): void {
   }
 }
 
-describe("bundle-isolation — @trace-kit/core, ./worker, and ./node subpaths", () => {
+describe("bundle-isolation — @nmdevs/trace-kit-core, ./worker, and ./node subpaths", () => {
   it("emits .js, .cjs, .d.ts, .d.cts, sourcemaps, and subpath .d.ts.map artifacts for ., ./worker, and ./node", () => {
     const expectedArtifacts = [
       "index.js",
@@ -65,8 +65,8 @@ describe("bundle-isolation — @trace-kit/core, ./worker, and ./node subpaths", 
     }
 
     // Root "."
-    const esmRoot: unknown = await import("@trace-kit/core");
-    const cjsRoot: unknown = require("@trace-kit/core");
+    const esmRoot: unknown = await import("@nmdevs/trace-kit-core");
+    const cjsRoot: unknown = require("@nmdevs/trace-kit-core");
     const rootFns = [
       "createWorkerDecimationPort",
       "handleDecimationMessage",
@@ -77,8 +77,8 @@ describe("bundle-isolation — @trace-kit/core, ./worker, and ./node subpaths", 
     assertExportsFunctions(cjsRoot, rootFns);
 
     // Subpath "./worker"
-    const esmWorker: unknown = await import("@trace-kit/core/worker");
-    const cjsWorker: unknown = require("@trace-kit/core/worker");
+    const esmWorker: unknown = await import("@nmdevs/trace-kit-core/worker");
+    const cjsWorker: unknown = require("@nmdevs/trace-kit-core/worker");
     const workerFns = [
       "handleDecimationMessage",
       "createDecimationWorkerHandler",
@@ -92,8 +92,8 @@ describe("bundle-isolation — @trace-kit/core, ./worker, and ./node subpaths", 
     assertExportsFunctions(cjsWorker, workerFns);
 
     // Subpath "./node"
-    const esmNode: unknown = await import("@trace-kit/core/node");
-    const cjsNode: unknown = require("@trace-kit/core/node");
+    const esmNode: unknown = await import("@nmdevs/trace-kit-core/node");
+    const cjsNode: unknown = require("@nmdevs/trace-kit-core/node");
     const nodeFns = [
       "adaptNodeWorker",
       "createNodeWorkerFactory",

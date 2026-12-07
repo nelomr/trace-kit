@@ -7,7 +7,7 @@ import {
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as axes from "../../src/canvas2d/axes.js";
 import { WebGL2FigureRenderer } from "../../src/webgl2/webgl2-figure-renderer.js";

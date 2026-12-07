@@ -21,7 +21,7 @@ import {
   type TraceCollection,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { drawBottomAxis, drawLeftAxis, drawXGridlines, drawYGridlines } from "../canvas2d/axes.js";
 import type { FigureRenderer, FigureRendererKind } from "../figure-renderer.js";
 import {

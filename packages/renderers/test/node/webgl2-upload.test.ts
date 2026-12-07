@@ -8,7 +8,7 @@ import {
   Y_SCALE_KIND_LOG,
   type DecimationSelection,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { collectIsolatedSampleIndices, countIsolatedSegments } from "../../src/path/isolated-markers.js";
 import { decimateTraceIndices, resolveDecimationTarget } from "../../src/rules/decimation.js";
@@ -20,8 +20,8 @@ import { RecordingGl2Context } from "./support/recording-gl2-context.js";
 // Counts calls to the core decimators while still running them, so a test can prove the default
 // path never reaches one and an explicit selection reaches exactly the one selected.
 const decimatorCalls = vi.hoisted(() => ({ lttb: 0, minMax: 0, minMaxEnvelope: 0 }));
-vi.mock("@trace-kit/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/core")>();
+vi.mock("@nmdevs/trace-kit-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-core")>();
   return {
     ...actual,
     lttb: (...args: Parameters<typeof actual.lttb>) => {

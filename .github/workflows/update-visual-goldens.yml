@@ -58,7 +58,7 @@ jobs:
             playwright-${{ runner.os }}-
 
       - name: Install Playwright Chromium
-        run: pnpm --filter @trace-kit/renderers exec playwright install --with-deps chromium
+        run: pnpm --filter @nmdevs/trace-kit-renderers exec playwright install --with-deps chromium
 
       - name: Build workspace packages
         run: pnpm exec turbo run build
@@ -82,7 +82,7 @@ jobs:
         # this is the entire point of a separate, human-triggered workflow: an ordinary `pnpm
         # run test` or `test:visual` invocation must never be able to silently overwrite a
         # committed golden.
-        run: pnpm --filter @trace-kit/renderers test:visual --update
+        run: pnpm --filter @nmdevs/trace-kit-renderers test:visual --update
 
       - name: Guard — the diff must touch only __screenshots__/
         run: |

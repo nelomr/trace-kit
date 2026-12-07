@@ -5,7 +5,7 @@
 > Playwright browser cache/install, visual test anti-vacuity guard, and deprecation-warning
 > prohibition), `package-exports-and-treeshaking-gates` (added blocking `verify:exports` and
 > `verify:treeshaking` CI steps and extended the `DEP0169`-only deprecation scan to cover both),
-> `docs-portal` (added `@trace-kit/docs` VitePress SSG production build and portal test suite to
+> `docs-portal` (added `@nmdevs/trace-kit-docs` VitePress SSG production build and portal test suite to
 > Turborepo CI tasks), `benchmark-ci-and-deployment` (added blocking `test:coverage` and
 > `verify:templates` CI steps and extended the `DEP0169`-only deprecation scan to cover
 > `verify:templates`).
@@ -51,7 +51,7 @@ of this run", reports `0 successful, 0 total`, and exits `0`; `pnpm run test` re
 #### Scenario: A broken docs portal fails the CI pipeline
 - **GIVEN**: a deliberately introduced TypeScript error, ESLint `any` violation, broken VitePress internal link, or failing unit test in `apps/docs/`
 - **WHEN**: `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm exec turbo run test --concurrency=2` run
-- **THEN**: the corresponding Turborepo command exits non-zero, naming `@trace-kit/docs`'s failure, and reverting the defect restores exit `0`
+- **THEN**: the corresponding Turborepo command exits non-zero, naming `@nmdevs/trace-kit-docs`'s failure, and reverting the defect restores exit `0`
 
 ### Requirement: Demonstrated Green Workflow With the Isomorphic Test
 The GitHub Actions workflow MUST be demonstrated green with the Node-isomorphism test (from
@@ -189,12 +189,12 @@ Running any of the repository's declared verification commands — `pnpm exec tu
 - **THEN**: `verify:exports` verifies all `4` packed tarballs and `11` entrypoints (`publint --strict`, `attw` `node16` profile, tarball hygiene, metadata, and ESM/CJS/`tsc`/SSR consumer smoke) and exits `0`; `verify:treeshaking` verifies all `11` `esbuild` slices with `0` warnings and all gzipped sizes within ceilings and exits `0`; and any non-zero exit from either step fails the CI `quality` job
 
 ### Requirement: VitePress SSG Production Build and Portal Test Suite Execute in CI
-`@trace-kit/docs` MUST participate in Turborepo's `build`, `typecheck`, `lint`, and `test` task graph so every CI run executes a real VitePress production SSG build (`apps/docs/.vitepress/dist/`), strict TypeScript typecheck, type-aware ESLint pass, and the `apps/docs` Vitest suite (hydration-safe switcher, SSR React island isolation, WebGL2 SPA cleanup, and API content architecture checks). Any SSR crash, broken internal link, type error, lint violation, or failing docs test MUST fail the CI `quality` job.
+`@nmdevs/trace-kit-docs` MUST participate in Turborepo's `build`, `typecheck`, `lint`, and `test` task graph so every CI run executes a real VitePress production SSG build (`apps/docs/.vitepress/dist/`), strict TypeScript typecheck, type-aware ESLint pass, and the `apps/docs` Vitest suite (hydration-safe switcher, SSR React island isolation, WebGL2 SPA cleanup, and API content architecture checks). Any SSR crash, broken internal link, type error, lint violation, or failing docs test MUST fail the CI `quality` job.
 
-#### Scenario: CI quality gate executes real build, typecheck, lint, and test tasks for @trace-kit/docs
+#### Scenario: CI quality gate executes real build, typecheck, lint, and test tasks for @nmdevs/trace-kit-docs
 - **GIVEN**: `apps/docs/package.json` registered in the workspace and `.github/workflows/ci.yml` running Turborepo tasks
 - **WHEN**: `node scripts/verify-turbo-ran.mjs build`, `typecheck`, `lint`, and `test` inspect the task graph and `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run test --concurrency=2`, and `pnpm exec turbo run build` execute
-- **THEN**: `@trace-kit/docs` appears as a runnable task in all four Turborepo graphs, executes non-zero tests, produces `apps/docs/.vitepress/dist/index.html`, and exits `0` with zero unexpected Node deprecation warnings outside `DEP0169`
+- **THEN**: `@nmdevs/trace-kit-docs` appears as a runnable task in all four Turborepo graphs, executes non-zero tests, produces `apps/docs/.vitepress/dist/index.html`, and exits `0` with zero unexpected Node deprecation warnings outside `DEP0169`
 
 ### Requirement: Blocking Per-Glob Coverage and StackBlitz Template Gates in CI With Zero Wall-Clock Assertions
 `.github/workflows/ci.yml` MUST execute both `pnpm run test:coverage` (in a dedicated non-timed step strictly isolated from performance benchmarks) and `pnpm run verify:templates` as required, blocking quality-gate steps (neither step MAY set `continue-on-error: true`). `.github/workflows/ci.yml` MUST NOT add any wall-clock millisecond or FPS assertion as a blocking gate (per `exploration.md` §1.5 and §7 decision 3).

@@ -1,4 +1,4 @@
-import { Y_SCALE_KIND_LOG, type ViewportTransform } from "@trace-kit/core";
+import { Y_SCALE_KIND_LOG, type ViewportTransform } from "@nmdevs/trace-kit-core";
 import { guardedProjectX, guardedProjectY, liftsPen } from "./guarded-projection.js";
 import type { PolylineSink } from "./polyline-sink.js";
 

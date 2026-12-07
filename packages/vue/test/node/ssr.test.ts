@@ -3,14 +3,14 @@ import {
   commitPayloadRevision,
   createCrosshairSyncBus,
   createSpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { createSSRApp, effectScope, h, shallowRef } from "vue";
 import { renderToString } from "vue/server-renderer";
 import type { TraceSpectrumViewerSlotProps, UseSpectrumEngineReturn } from "../../src/types.js";
 
 describe("vue-ssr-and-lifecycle: Node SSR isomorphism (node)", () => {
-  it("imports @trace-kit/vue cleanly in plain Node with zero DOM globals", async () => {
+  it("imports @nmdevs/trace-kit-vue cleanly in plain Node with zero DOM globals", async () => {
     expect(typeof window).toBe("undefined");
     expect(typeof document).toBe("undefined");
     expect(typeof ResizeObserver).toBe("undefined");

@@ -94,7 +94,7 @@ implement its own nice-number or logarithmic selection algorithm and MUST NOT ca
 #### Scenario: No reimplementation
 - **GIVEN**: the layout module's source
 - **WHEN**: it is inspected
-- **THEN**: it imports both selectors from `@trace-kit/core` and has no local tick loop
+- **THEN**: it imports both selectors from `@nmdevs/trace-kit-core` and has no local tick loop
 
 #### Scenario: X ticks and labels are absolute for a non-zero origin
 - **GIVEN**: a scene whose payload has `xOrigin: 1550`, with the X domain `[1550, 1551]`
@@ -137,7 +137,7 @@ tick value. Backends MUST draw gridlines at these positions only.
 - **THEN**: the position arrays are equal element by element
 
 ### Requirement: Tick Labels Are Formatted Once, Cached by `tickRevision`, and Are Locale-Independent
-Label strings MUST be formatted in the layout module (not in `@trace-kit/core`) into a
+Label strings MUST be formatted in the layout module (not in `@nmdevs/trace-kit-core`) into a
 preallocated `string[MAX_TICKS]` per axis and MUST be recomputed only when `tickRevision`
 changes (domain or axis-unit change). The formatting MUST be a pure function of the tick value and
 axis unit: no `toLocaleString`, no `Intl`, `.` as decimal separator, no host-locale dependence.

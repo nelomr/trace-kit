@@ -5,7 +5,7 @@ import {
   createViewportTransform,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, describe, expect, it } from "vitest";
 import type { FigureRenderer, FigureRendererKind } from "../../src/figure-renderer.js";
 import {

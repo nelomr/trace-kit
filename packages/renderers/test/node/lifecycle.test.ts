@@ -1,5 +1,5 @@
 /** @vitest-environment node */
-import { createSpectrumDataPayload, projectX } from "@trace-kit/core";
+import { createSpectrumDataPayload, projectX } from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import type { TraceDrawingContext } from "../../src/surface.js";

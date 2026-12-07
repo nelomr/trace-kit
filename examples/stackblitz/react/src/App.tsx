@@ -3,9 +3,9 @@ import {
   createSpectrumDataPayload,
   commitPayloadRevision,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
-import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@trace-kit/react";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
+import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@nmdevs/trace-kit-react";
 
 const SAMPLE_COUNT = 100_000;
 const X_ORIGIN_NM = 1540;

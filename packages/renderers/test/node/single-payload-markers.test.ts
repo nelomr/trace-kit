@@ -6,7 +6,7 @@ import {
   projectX,
   projectY,
   Y_SCALE_KIND_LOG,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { countIsolatedSegments } from "../../src/path/isolated-markers.js";

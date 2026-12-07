@@ -1,11 +1,11 @@
 # Capability: box-zoom-selection
 
-> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Explicit 5-state machine (`idle` / `pending` / `active` / `committed` / `cancelled`) aligned with Change `13.3` (`range-selection-events`), pure 4-quadrant plot-clamped box domain calculation (`@trace-kit/core`), single reusable sibling `<div data-trace-kit-overlay="box-zoom">` preserving `SpectrumEngineController` DOM z-order across 1-canvas $\leftrightarrow$ 3-canvas swaps and updated exclusively via CSS `transform: translate3d(...)` + `width`/`height` with zero canvas repaints during drag.
+> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Explicit 5-state machine (`idle` / `pending` / `active` / `committed` / `cancelled`) aligned with Change `13.3` (`range-selection-events`), pure 4-quadrant plot-clamped box domain calculation (`@nmdevs/trace-kit-core`), single reusable sibling `<div data-trace-kit-overlay="box-zoom">` preserving `SpectrumEngineController` DOM z-order across 1-canvas $\leftrightarrow$ 3-canvas swaps and updated exclusively via CSS `transform: translate3d(...)` + `width`/`height` with zero canvas repaints during drag.
 
 ## Requirements
 
 ### Requirement: Pure 4-Quadrant Plot-Clamped Box-Zoom Domain Calculation
-`@trace-kit/core` MUST export `computeBoxZoomDomain(transform, startDeviceX, startDeviceY, endDeviceX, endDeviceY, axisMask, constraints, out)` as a pure, DOM-free, zero-allocation function writing the resulting domain into `out: MutableViewportDomain` and returning `true` iff a valid box domain was produced:
+`@nmdevs/trace-kit-core` MUST export `computeBoxZoomDomain(transform, startDeviceX, startDeviceY, endDeviceX, endDeviceY, axisMask, constraints, out)` as a pure, DOM-free, zero-allocation function writing the resulting domain into `out: MutableViewportDomain` and returning `true` iff a valid box domain was produced:
 - Both corners `(startDeviceX, startDeviceY)` and `(endDeviceX, endDeviceY)` MUST be clamped into the plot rectangle `[plotLeft, plotLeft + plotWidth] x [plotTop, plotTop + plotHeight]`.
 - Coordinates MUST be sorted regardless of drag direction (all 4 quadrants: top-left to bottom-right, bottom-right to top-left, top-right to bottom-left, bottom-left to top-right):
   - `leftPx = Math.min(clampedStartX, clampedEndX)`, `rightPx = Math.max(clampedStartX, clampedEndX)`

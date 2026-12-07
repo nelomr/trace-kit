@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { markRaw, shallowRef } from "vue";
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
-import { TraceSpectrumViewer } from "@trace-kit/vue";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
+import { TraceSpectrumViewer } from "@nmdevs/trace-kit-vue";
 
 const SAMPLE_COUNT = 100_000;
 const X_ORIGIN_NM = 1540;

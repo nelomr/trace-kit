@@ -3,7 +3,7 @@ import {
   createViewportTransform,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createFigureLayout,
   extractFontSizeCss,

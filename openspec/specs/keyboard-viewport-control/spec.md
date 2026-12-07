@@ -9,7 +9,7 @@
 - `keyboard?: boolean` (default `true`): enables or disables focus-scoped keyboard viewport navigation.
 - `keyboardTarget?: EventTarget | null` (default `options.controller.container` when omitted): the DOM `EventTarget` on which the persistent focus-scoped `keydown` listener is registered. When `keyboardTarget` is explicitly `null`, no keyboard listener is attached.
 
-Adapters (`@trace-kit/vue`, `@trace-kit/react`) MUST pass the outer `[data-trace-kit-viewer]` element as `keyboardTarget` so keyboard events work while `[data-trace-kit-surface]` remains `aria-hidden="true"` and non-focusable. Headless/vanilla consumers omitting `keyboardTarget` MUST continue to receive keyboard control directly on `controller.container`.
+Adapters (`@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`) MUST pass the outer `[data-trace-kit-viewer]` element as `keyboardTarget` so keyboard events work while `[data-trace-kit-surface]` remains `aria-hidden="true"` and non-focusable. Headless/vanilla consumers omitting `keyboardTarget` MUST continue to receive keyboard control directly on `controller.container`.
 
 #### Scenario: Custom keyboardTarget receives keyboard navigation while pointer surface stays aria-hidden
 - **GIVEN**: an outer `viewerEl` (`tabIndex = 0`) wrapping an inner `surfaceEl` (`aria-hidden="true"`), with `createViewportInteractionController({ controller, keyboardTarget: viewerEl })` where `controller.container === surfaceEl`

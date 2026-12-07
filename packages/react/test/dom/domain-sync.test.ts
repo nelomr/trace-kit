@@ -1,4 +1,4 @@
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import { act, createElement, useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {

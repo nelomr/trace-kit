@@ -34,7 +34,7 @@ describe("GL restore vs. new data", () => {
     });
 
     // The retained buffers are always readable: byteLength is never 0, since nothing in
-    // `@trace-kit/core` can place a `Retained` buffer in a transfer list (brand-enforced).
+    // `@nmdevs/trace-kit-core` can place a `Retained` buffer in a transfer list (brand-enforced).
     expect(payload.x.byteLength).toBeGreaterThan(0);
     expect(payload.y.byteLength).toBeGreaterThan(0);
 

@@ -35,7 +35,7 @@ function reachable(entry: string): string[] {
   return [...seen];
 }
 
-// Run after `pnpm --filter @trace-kit/renderers build`; `pnpm run test` builds first.
+// Run after `pnpm --filter @nmdevs/trace-kit-renderers build`; `pnpm run test` builds first.
 describe("the ./svg subpath", () => {
   it("is declared with nested per-condition types and default entries", () => {
     expect(pkg.exports["./svg"]).toEqual({
@@ -49,7 +49,7 @@ describe("the ./svg subpath", () => {
       },
     });
     expect(pkg.sideEffects).toBe(false);
-    expect(Object.keys(pkg.dependencies)).toEqual(["@trace-kit/core"]);
+    expect(Object.keys(pkg.dependencies)).toEqual(["@nmdevs/trace-kit-core"]);
   });
 
   it("builds ESM, CJS, declarations and declaration maps", () => {
@@ -59,9 +59,9 @@ describe("the ./svg subpath", () => {
   });
 
   it("resolves under ESM and CJS and exposes exportToSvg", async () => {
-    const esm = (await import("@trace-kit/renderers/svg")) as Record<string, unknown>;
+    const esm = (await import("@nmdevs/trace-kit-renderers/svg")) as Record<string, unknown>;
     expect(typeof esm["exportToSvg"]).toBe("function");
-    const cjs = createRequire(import.meta.url)("@trace-kit/renderers/svg") as Record<string, unknown>;
+    const cjs = createRequire(import.meta.url)("@nmdevs/trace-kit-renderers/svg") as Record<string, unknown>;
     expect(typeof cjs["exportToSvg"]).toBe("function");
     expect(esm["SVG_COORDINATE_DECIMALS"]).toBe(2);
   });

@@ -17,7 +17,7 @@ import {
   type ColorScalePreparedDomain,
   type MatrixAxisValues,
   type MatrixDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   GL_CLAMP_TO_EDGE,
   GL_NEAREST,

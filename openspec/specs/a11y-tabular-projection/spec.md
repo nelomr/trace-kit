@@ -1,11 +1,11 @@
 # Capability: a11y-tabular-projection
 
-> Pure, zero-DOM, zero-side-effect tabular projection and screen-reader summary generation in `@trace-kit/core` (`packages/core/src/a11y/`), converting authoritative `SpectrumDataPayload` and `TraceCollection` buffers over a visible viewport window into bounded, narrow-feature-preserving, partial-gap-safe point-pair envelope rows and deterministic locale-independent strings.
+> Pure, zero-DOM, zero-side-effect tabular projection and screen-reader summary generation in `@nmdevs/trace-kit-core` (`packages/core/src/a11y/`), converting authoritative `SpectrumDataPayload` and `TraceCollection` buffers over a visible viewport window into bounded, narrow-feature-preserving, partial-gap-safe point-pair envelope rows and deterministic locale-independent strings.
 
 ## Requirements
 
 ### Requirement: Pure Zero-DOM, Zero-Side-Effect Core Module
-`@trace-kit/core` MUST export `projectA11yTable` and `formatA11yDomainSummary` (along with their public TypeScript interfaces) from a pure, zero-DOM module (`packages/core/src/a11y/`) that preserves `"sideEffects": false` and executes cleanly in plain Node environments where `window`, `document`, and `HTMLElement` are `undefined`. Calling `projectA11yTable` or `formatA11yDomainSummary` MUST NOT mutate the input `SpectrumDataPayload`, `TraceCollection`, or domain object, and MUST NOT alter any hot-path rendering or decimation buffer ownership invariant.
+`@nmdevs/trace-kit-core` MUST export `projectA11yTable` and `formatA11yDomainSummary` (along with their public TypeScript interfaces) from a pure, zero-DOM module (`packages/core/src/a11y/`) that preserves `"sideEffects": false` and executes cleanly in plain Node environments where `window`, `document`, and `HTMLElement` are `undefined`. Calling `projectA11yTable` or `formatA11yDomainSummary` MUST NOT mutate the input `SpectrumDataPayload`, `TraceCollection`, or domain object, and MUST NOT alter any hot-path rendering or decimation buffer ownership invariant.
 
 #### Scenario: Importing and executing a11y projection in plain Node requires zero DOM globals
 - **GIVEN**: a Vitest test in the `core` (`environment: "node"`) project where `typeof window === "undefined"` and `typeof document === "undefined"`

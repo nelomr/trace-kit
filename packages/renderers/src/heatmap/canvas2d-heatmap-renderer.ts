@@ -34,7 +34,7 @@ import {
   type MatrixDataPayload,
   type RgbaTuple,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { ColorScaleGlSentinels } from "../color-scale-gl/index.js";
 import type { Canvas2DSurface } from "../surface.js";
 import {

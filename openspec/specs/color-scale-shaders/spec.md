@@ -1,6 +1,6 @@
 # Capability: color-scale-shaders
 
-> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@trace-kit/renderers/heatmap` reusing `packages/renderers/src/color-scale-gl/*`).
+> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@nmdevs/trace-kit-renderers/heatmap` reusing `packages/renderers/src/color-scale-gl/*`).
 
 ## Requirements
 
@@ -29,8 +29,8 @@ The heatmap fragment shader (`webgl2-heatmap-shaders.ts`) MUST support:
 - **THEN**: valid-side fragments exclude the `NaN` tap (`weight = 0`) and blend only valid neighbors rather than outputting `u_csNanColor` or dark artifacts, while the center of cell `(0, 1)` outputs `u_csNanColor`
 
 ### Requirement: 3-Canvas `WebGL2HeatmapRenderer` Stack and `Canvas2DHeatmapRenderer` Rendering Parity
-`@trace-kit/renderers/heatmap` MUST export `WebGL2HeatmapRenderer` and `Canvas2DHeatmapRenderer` implementing `HeatmapRenderer`:
-- `WebGL2HeatmapRenderer` MUST render across a 3-canvas stack (`underlay` 2D: background, plot border, X/Y ticks via `@trace-kit/core`'s `selectTicks`, tick labels, axis titles, vertical color-bar legend; `plot` WebGL2: single 4-vertex `TRIANGLE_STRIP` scissored to the exact plot rectangle with UV domain mapping so pan/zoom performs `0` data-texture re-uploads; `overlay` 2D: hover crosshair, selected row/col slice guides, active cell highlight, remote `CrosshairSyncBus` cursor, focus indicator).
+`@nmdevs/trace-kit-renderers/heatmap` MUST export `WebGL2HeatmapRenderer` and `Canvas2DHeatmapRenderer` implementing `HeatmapRenderer`:
+- `WebGL2HeatmapRenderer` MUST render across a 3-canvas stack (`underlay` 2D: background, plot border, X/Y ticks via `@nmdevs/trace-kit-core`'s `selectTicks`, tick labels, axis titles, vertical color-bar legend; `plot` WebGL2: single 4-vertex `TRIANGLE_STRIP` scissored to the exact plot rectangle with UV domain mapping so pan/zoom performs `0` data-texture re-uploads; `overlay` 2D: hover crosshair, selected row/col slice guides, active cell highlight, remote `CrosshairSyncBus` cursor, focus indicator).
 - `Canvas2DHeatmapRenderer` MUST render the identical layout onto a single `Canvas2DSurface`, baking the matrix into a reusable offscreen `ImageData` canvas via `normalizeColorScaleValue` + `sampleColorScaleLutRgba` (re-baking only when `payload.revision` or color-scale config changes) and blitting the visible UV sub-rectangle via `drawImage` with `imageSmoothingEnabled = (interpolation === "bilinear")` so pan/zoom is $O(1)$.
 - Both renderers MUST produce matching pixel colors (within `±4` RGB channel units on interior cell centers) for identical `MatrixDataPayload` and `HeatmapColorScaleConfig`.
 

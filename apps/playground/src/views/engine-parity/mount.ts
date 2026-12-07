@@ -1,8 +1,8 @@
-import type { DecimationSelection } from "@trace-kit/core";
-import { Canvas2DRenderer, type FigureRenderer } from "@trace-kit/renderers";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
-import { WebGL2FigureRenderer, type WebGL2FigureSurfaces } from "@trace-kit/renderers/webgl2";
+import type { DecimationSelection } from "@nmdevs/trace-kit-core";
+import { Canvas2DRenderer, type FigureRenderer } from "@nmdevs/trace-kit-renderers";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
+import { WebGL2FigureRenderer, type WebGL2FigureSurfaces } from "@nmdevs/trace-kit-renderers/webgl2";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 import { vertexCount } from "./vertex-count.js";
 

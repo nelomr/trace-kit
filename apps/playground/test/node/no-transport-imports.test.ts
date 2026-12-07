@@ -46,12 +46,12 @@ describe("playground worker & transport import scope boundaries", () => {
     expect(streamingWorkers.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("permits @trace-kit/core/worker imports strictly inside views/streaming-transport/", () => {
+  it("permits @nmdevs/trace-kit-core/worker imports strictly inside views/streaming-transport/", () => {
     const outsideOffenders: string[] = [];
     const streamingImports: string[] = [];
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      if (/from\s+["']@trace-kit\/core\/worker["']/.test(source)) {
+      if (/from\s+["']@nmdevs\/trace-kit-core\/worker["']/.test(source)) {
         if (isInsideStreamingView(file)) {
           streamingImports.push(file);
         } else {
@@ -63,11 +63,11 @@ describe("playground worker & transport import scope boundaries", () => {
     expect(streamingImports.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("never imports @trace-kit/core/node inside browser playground sources", () => {
+  it("never imports @nmdevs/trace-kit-core/node inside browser playground sources", () => {
     const offenders: string[] = [];
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      if (/from\s+["']@trace-kit\/core\/node["']/.test(source)) {
+      if (/from\s+["']@nmdevs\/trace-kit-core\/node["']/.test(source)) {
         offenders.push(file);
       }
     }

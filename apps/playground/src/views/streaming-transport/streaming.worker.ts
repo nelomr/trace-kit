@@ -1,3 +1,3 @@
-import { attachCurrentDecimationWorker } from "@trace-kit/core/worker";
+import { attachCurrentDecimationWorker } from "@nmdevs/trace-kit-core/worker";
 
 attachCurrentDecimationWorker();

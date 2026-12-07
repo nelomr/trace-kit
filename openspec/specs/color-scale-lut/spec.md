@@ -1,11 +1,11 @@
 # Capability: color-scale-lut
 
-> Changes: `wafer-die-map` (initial, Roadmap Step 14 — pure ES2022 scientific color-scale LUT math in `@trace-kit/core` (`packages/core/src/colormap/`) and the shared internal WebGL2 `256×1` `RGBA8` LUT texture + GLSL ES 3.00 sampling seam in `@trace-kit/renderers` (`packages/renderers/src/color-scale-gl/`). Designed as the authoritative shared color-scale contract directly reused by Step 14.5 (`spectral-heatmap-engine`)).
+> Changes: `wafer-die-map` (initial, Roadmap Step 14 — pure ES2022 scientific color-scale LUT math in `@nmdevs/trace-kit-core` (`packages/core/src/colormap/`) and the shared internal WebGL2 `256×1` `RGBA8` LUT texture + GLSL ES 3.00 sampling seam in `@nmdevs/trace-kit-renderers` (`packages/renderers/src/color-scale-gl/`). Designed as the authoritative shared color-scale contract directly reused by Step 14.5 (`spectral-heatmap-engine`)).
 
 ## Requirements
 
 ### Requirement: Pure ES2022 Scientific Color-Scale Presets With `ColorScale*` Naming and Zero Top-Level Typed-Array Allocations
-`@trace-kit/core` (`packages/core/src/colormap/presets.ts`, re-exported from `@trace-kit/core` root `.`) MUST provide `8` perceptually uniform and diverging scientific color-scale presets identified by `COLOR_SCALE_PRESET_IDS`:
+`@nmdevs/trace-kit-core` (`packages/core/src/colormap/presets.ts`, re-exported from `@nmdevs/trace-kit-core` root `.`) MUST provide `8` perceptually uniform and diverging scientific color-scale presets identified by `COLOR_SCALE_PRESET_IDS`:
 `"viridis"`, `"plasma"`, `"inferno"`, `"magma"`, `"cividis"`, `"turbo"`, `"rdbu"`, and `"coolwarm"`.
 
 1. All preset stop definitions MUST be stored as compact plain literal numeric RGB stop tables (or `/*#__PURE__*/ Object.freeze(...)` over plain literals) with **zero top-level `new Uint8Array(...)` / `new Float32Array(...)` allocations** and **zero mutable module-level caches**, ensuring 100% dead-code elimination when unused.
@@ -13,7 +13,7 @@
 3. `isColorScalePresetId(value)` MUST narrow strictly to the `8` built-in preset IDs, and `getColorScalePresetStops(presetId)` MUST return a deterministic, strictly ascending stop sequence spanning `[0, 1]` with sRGB channels in `[0, 255]`.
 
 #### Scenario: All 8 scientific presets are pure, deterministic, and free of `*PALETTE` exports
-- **GIVEN**: the built `@trace-kit/core` root module in a pure ES2022 Node environment with zero DOM/GL globals
+- **GIVEN**: the built `@nmdevs/trace-kit-core` root module in a pure ES2022 Node environment with zero DOM/GL globals
 - **WHEN**: `COLOR_SCALE_PRESET_IDS`, `isColorScalePresetId`, `getColorScalePresetStops`, and all `DEFAULT_*_RGBA` constants are inspected
 - **THEN**: `COLOR_SCALE_PRESET_IDS` equals `["viridis", "plasma", "inferno", "magma", "cividis", "turbo", "rdbu", "coolwarm"]`, every preset's stops start at `0` and end at `1` with valid `[0, 255]` RGB values, none of `TRACE_PALETTE` / `DEFAULT_PALETTE` / `COLOR_PALETTE` / `PALETTE` is exported, and no `new TypedArray` executes at module evaluation time
 
@@ -25,7 +25,7 @@
 ---
 
 ### Requirement: Caller-Owned `256×4` `Uint8Array` Continuous and Categorical LUT Builders
-`@trace-kit/core` (`packages/core/src/colormap/lut.ts`) MUST provide deterministic `256`-entry straight-alpha `RGBA8` LUT builders:
+`@nmdevs/trace-kit-core` (`packages/core/src/colormap/lut.ts`) MUST provide deterministic `256`-entry straight-alpha `RGBA8` LUT builders:
 - `createColorScaleLut()`: allocates and returns a `Uint8Array(1024)` (`COLOR_SCALE_LUT_BYTES`).
 - `fillColorScaleLut(spec, out)`: populates a caller-owned `Uint8Array` of length `>= 1024` from either a `ColorScalePresetId` or custom `readonly ColorScaleStop[]` (`>= 2` finite stops sorted monotonically in `[0, 1]`, optional `reverse?: boolean`), linearly interpolating RGBA channels across all `256` entries (`i = 0..255`, `t = i / 255`), rounding and clamping each byte to `[0, 255]`, and returning `out`.
 - `fillCategoricalBinLut(entries, fallbackRgba, out)`: populates a caller-owned `Uint8Array(1024)` for up to `256` integer bin codes (`0..255`), filling every unmapped bin index with `fallbackRgba` and writing each declared `CategoricalBinColor` entry `{ bin, rgba }` into slot `bin * 4` without mutating unrelated slots.
@@ -44,7 +44,7 @@
 ---
 
 ### Requirement: Deterministic Linear, Logarithmic, Symmetric-Diverging, and Categorical Normalization With Sentinel & Overflow Policies
-`@trace-kit/core` (`packages/core/src/colormap/normalize.ts`) MUST expose pure, loop-free scalar normalization and LUT sampling matching the WebGL2 GLSL shader bit-for-bit within floating-point tolerance:
+`@nmdevs/trace-kit-core` (`packages/core/src/colormap/normalize.ts`) MUST expose pure, loop-free scalar normalization and LUT sampling matching the WebGL2 GLSL shader bit-for-bit within floating-point tolerance:
 - Mode constants: `COLOR_SCALE_NORM_LINEAR = 0`, `COLOR_SCALE_NORM_LOG = 1`, `COLOR_SCALE_NORM_SYMMETRIC = 2`, `COLOR_SCALE_NORM_CATEGORICAL = 3`.
 - Overflow policy constants: `COLOR_SCALE_OVERFLOW_CLAMP = 0`, `COLOR_SCALE_OVERFLOW_CLIP = 1`.
 - Status constants: `COLOR_SCALE_STATUS_VALID = 0`, `COLOR_SCALE_STATUS_NAN = 1`, `COLOR_SCALE_STATUS_UNDERFLOW = 2`, `COLOR_SCALE_STATUS_OVERFLOW = 3`, `COLOR_SCALE_STATUS_EXCLUDED = 4`.

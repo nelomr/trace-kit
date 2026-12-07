@@ -1,6 +1,6 @@
 # Capability: decimation-invalidation
 
-> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Frame-budget-debounced domain-change invalidation scheduler in `@trace-kit/renderers/controller` coordinated with `SpectrumEngineController.setGestureActive(false)` hysteresis flushing, paired with pure DOM-free `@trace-kit/core` invalidation adapters for Change 8's `RawSampleRing` + `BucketAccumulator` (Tier 1/2/3) and `resolveSampleWindow` + `DecimationPort` with 1-slot scalar latest-wins superseding and stale-settlement rejection.
+> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Frame-budget-debounced domain-change invalidation scheduler in `@nmdevs/trace-kit-renderers/controller` coordinated with `SpectrumEngineController.setGestureActive(false)` hysteresis flushing, paired with pure DOM-free `@nmdevs/trace-kit-core` invalidation adapters for Change 8's `RawSampleRing` + `BucketAccumulator` (Tier 1/2/3) and `resolveSampleWindow` + `DecimationPort` with 1-slot scalar latest-wins superseding and stale-settlement rejection.
 
 ## Requirements
 
@@ -31,8 +31,8 @@
 - **WHEN**: the user performs a drag pan (during which `controller.gestureActive === true`) and releases on `pointerup`
 - **THEN**: `onInvalidate({ phase: "settled", reason: "pan-end" })` executes first, bumping the payload to `90,000` samples, then `controller.setGestureActive(false)` runs and transitions `controller.activeKind` to `"webgl2"` (`3` canvases) cleanly on gesture end without swapping mid-drag
 
-### Requirement: Pure DOM-Free Streaming Ring/Accumulator Invalidation Adapter (`@trace-kit/core`)
-`@trace-kit/core` MUST export `createStreamingInvalidationAdapter(options: StreamingInvalidationAdapterOptions): StreamingInvalidationAdapter` (under `packages/core/src/transport/window-invalidation.ts`, re-exported from `@trace-kit/core`) that bridges `(phase, xMin, xMax)` directly into Change 8's `RawSampleRing` + `BucketAccumulator` + `Tier3ProjectionTarget` + `Retained` `SpectrumDataPayload` with zero DOM references and zero steady-state allocations:
+### Requirement: Pure DOM-Free Streaming Ring/Accumulator Invalidation Adapter (`@nmdevs/trace-kit-core`)
+`@nmdevs/trace-kit-core` MUST export `createStreamingInvalidationAdapter(options: StreamingInvalidationAdapterOptions): StreamingInvalidationAdapter` (under `packages/core/src/transport/window-invalidation.ts`, re-exported from `@nmdevs/trace-kit-core`) that bridges `(phase, xMin, xMax)` directly into Change 8's `RawSampleRing` + `BucketAccumulator` + `Tier3ProjectionTarget` + `Retained` `SpectrumDataPayload` with zero DOM references and zero steady-state allocations:
 - Converts absolute physical bounds `(xMin, xMax)` into ring-offset space `(xMin - effectiveOrigin, xMax - effectiveOrigin)` where `effectiveOrigin = options.ringXOrigin ?? options.payload.xOrigin`.
 - When `phase === "gesture"`:
   - Invokes `projectTier3(accumulator, offsetMin, offsetMax, tier3Target)` and `materializeTier3ToPayload(...)` into `options.payload`.
@@ -46,8 +46,8 @@
 - **WHEN**: `adapter.invalidate("gesture", 1550.2, 1550.6)` is called `5` times, followed by `adapter.invalidate("settled", 1550.2, 1550.6)`
 - **THEN**: during all `5` `"gesture"` calls `adapter.lastTier === 3` and `accumulator.revision` remains `1` while `payload.revision` increments with bounded Tier-3 preview vertices; on the `"settled"` call `adapter.lastTier` is `1` or `2`, `accumulator.revision` becomes `2`, and `payload` reflects full-resolution buckets for `[1550.2, 1550.6]`
 
-### Requirement: Pure DOM-Free Windowed `DecimationPort` Invalidation Adapter with Latest-Wins Superseding (`@trace-kit/core`)
-`@trace-kit/core` MUST export `createWindowDecimationAdapter(options: WindowDecimationAdapterOptions): WindowDecimationAdapter` (under `packages/core/src/transport/window-invalidation.ts`, re-exported from `@trace-kit/core`) that bridges settled domain changes into `resolveSampleWindow` + `DecimationPort` with zero DOM references, zero queue growth, and deterministic stale-settlement rejection:
+### Requirement: Pure DOM-Free Windowed `DecimationPort` Invalidation Adapter with Latest-Wins Superseding (`@nmdevs/trace-kit-core`)
+`@nmdevs/trace-kit-core` MUST export `createWindowDecimationAdapter(options: WindowDecimationAdapterOptions): WindowDecimationAdapter` (under `packages/core/src/transport/window-invalidation.ts`, re-exported from `@nmdevs/trace-kit-core`) that bridges settled domain changes into `resolveSampleWindow` + `DecimationPort` with zero DOM references, zero queue growth, and deterministic stale-settlement rejection:
 - `request(xMin, xMax, seq)` MUST record `latestRequestedSeq = seq`.
   - If a lease is currently in flight OR `port.acquire()` returns `SATURATED`, `request(...)` MUST NOT allocate a queue; it MUST overwrite a single preallocated scalar pending slot (`pendingXMin`, `pendingXMax`, `pendingSeq`, `hasPending = true`) — **latest-wins superseding** — and return `false`.
   - Otherwise, it MUST resolve the visible source index slice `[span.start, span.end)` via `resolveSampleWindow(sourcePayload, xMin, xMax, preallocatedSpan, { includeNeighbours })` (default `includeNeighbours: true`), copy up to `Math.min(spanLen, port.transitCapacitySamples)` samples into `port.viewX(lease)` and `port.viewY(lease)` using an allocation-free indexed loop, configure `port.setKind`, `port.setSampleCount`, `port.setBucketCount`, and `port.setDomain(lease, xMin - sourcePayload.xOrigin, xMax - sourcePayload.xOrigin)`, and call `port.submit(lease)` (recording `activeSeq = seq`).
@@ -68,7 +68,7 @@
 - **THEN**: `L1` (seq `1 < 3`) is discarded (`droppedStaleCount === 1`, `onAccepted` NOT called, `L1` released), the pending slot automatically submits seq `3` (`[40, 60]`, never submitting superseded seq `2`), and when seq `3` settles `adapter.poll(onAccepted)` delivers seq `3` to `onAccepted`
 
 ### Requirement: Renderer Lock-Down Hygiene for Invalidation Modules
-No file under `packages/renderers/src/controller/` MUST reference any of the 5 banned worker tokens (`/\bWorker\b/`, `/\bpostMessage\b/`, `/\btransferControlToOffscreen\b/`, `/\bstructuredClone\b/`, `/\bself\b/` — including comments) or call `createSpectrumDataPayload` or `commitPayloadRevision`. All payload buffer construction and revision commits MUST remain strictly inside `@trace-kit/core`.
+No file under `packages/renderers/src/controller/` MUST reference any of the 5 banned worker tokens (`/\bWorker\b/`, `/\bpostMessage\b/`, `/\btransferControlToOffscreen\b/`, `/\bstructuredClone\b/`, `/\bself\b/` — including comments) or call `createSpectrumDataPayload` or `commitPayloadRevision`. All payload buffer construction and revision commits MUST remain strictly inside `@nmdevs/trace-kit-core`.
 
 #### Scenario: Existing renderer lock-down audits pass with all new controller files present
 - **GIVEN**: all new interaction and invalidation files committed under `packages/renderers/src/controller/`

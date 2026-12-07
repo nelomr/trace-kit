@@ -125,16 +125,16 @@ importers:
 
   apps/docs:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@trace-kit/react':
+      '@nmdevs/trace-kit-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../../packages/renderers
-      '@trace-kit/vue':
+      '@nmdevs/trace-kit-vue':
         specifier: workspace:*
         version: link:../../packages/vue
       react:
@@ -180,10 +180,10 @@ importers:
 
   apps/playground:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../../packages/renderers
       '@tweakpane/core':
@@ -217,13 +217,13 @@ importers:
 
   apps/react-sandbox:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@trace-kit/react':
+      '@nmdevs/trace-kit-react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../../packages/renderers
       react:
@@ -263,13 +263,13 @@ importers:
 
   apps/vue-sandbox:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../../packages/renderers
-      '@trace-kit/vue':
+      '@nmdevs/trace-kit-vue':
         specifier: workspace:*
         version: link:../../packages/vue
       vue:
@@ -330,10 +330,10 @@ importers:
 
   packages/react:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../core
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../renderers
     devDependencies:
@@ -373,7 +373,7 @@ importers:
 
   packages/renderers:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -410,10 +410,10 @@ importers:
 
   packages/vue:
     dependencies:
-      '@trace-kit/core':
+      '@nmdevs/trace-kit-core':
         specifier: workspace:*
         version: link:../core
-      '@trace-kit/renderers':
+      '@nmdevs/trace-kit-renderers':
         specifier: workspace:*
         version: link:../renderers
     devDependencies:

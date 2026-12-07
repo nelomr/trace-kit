@@ -5,12 +5,12 @@ import {
   createMatrixDataPayload,
   type ColorScalePresetId,
   type MatrixDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createHeatmapController,
   type HeatmapController,
   type HeatmapInterpolationMode,
-} from "@trace-kit/renderers/heatmap";
+} from "@nmdevs/trace-kit-renderers/heatmap";
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from "vue";
 import { disposeDemoResources, type DemoCleanupHandle } from "../utils/webglCleanup.ts";
 

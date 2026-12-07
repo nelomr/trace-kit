@@ -12,8 +12,8 @@ import {
   type WorkerFactory,
   type WorkerLike,
   type WorkerMessageEventLike,
-} from "@trace-kit/core";
-import type { TraceDrawingContext } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { TraceDrawingContext } from "@nmdevs/trace-kit-renderers";
 import { asRoutePath } from "../../src/shell/view.js";
 import { resolveView } from "../../src/shell/registry.js";
 import { mount as mountHome } from "../../src/views/home/mount.js";

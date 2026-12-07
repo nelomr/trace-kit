@@ -1,5 +1,5 @@
-import { commitPayloadRevision } from "@trace-kit/core";
-import type { ViewportDomain, ViewportMutationReason } from "@trace-kit/renderers/controller";
+import { commitPayloadRevision } from "@nmdevs/trace-kit-core";
+import type { ViewportDomain, ViewportMutationReason } from "@nmdevs/trace-kit-renderers/controller";
 import { act, createElement, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { TraceSpectrumViewer } from "../../src/trace-spectrum-viewer.js";

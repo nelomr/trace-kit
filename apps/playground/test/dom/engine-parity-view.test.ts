@@ -3,16 +3,16 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Pane } from "tweakpane";
-import type { DecimationSelection, ViewportTransform } from "@trace-kit/core";
-import type { Canvas2DSurface, FigureRenderer } from "@trace-kit/renderers";
-import { SCENARIO_FIXTURES, type ScenarioFixture } from "@trace-kit/renderers/fixtures";
+import type { DecimationSelection, ViewportTransform } from "@nmdevs/trace-kit-core";
+import type { Canvas2DSurface, FigureRenderer } from "@nmdevs/trace-kit-renderers";
+import { SCENARIO_FIXTURES, type ScenarioFixture } from "@nmdevs/trace-kit-renderers/fixtures";
 import { asRoutePath } from "../../src/shell/view.js";
 import { resolveView } from "../../src/shell/registry.js";
 import { mountEngineParity, type EngineFactories } from "../../src/views/engine-parity/mount.js";
 import { vertexCount } from "../../src/views/engine-parity/vertex-count.js";
 
 const fontCalls = vi.hoisted(() => ({ order: [] as string[] }));
-vi.mock("@trace-kit/renderers/font", () => ({
+vi.mock("@nmdevs/trace-kit-renderers/font", () => ({
   ensureDefaultFont: (): Promise<boolean> => {
     fontCalls.order.push("font");
     return Promise.resolve(true);

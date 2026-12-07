@@ -23,18 +23,18 @@ import {
   type CrosshairSyncState,
   type MatrixDataPayload,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   Canvas2DRenderer,
   type Canvas2DRendererOptions,
   type FigureRenderer,
-} from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-renderers";
 import {
   createSpectrumEngineController,
   type SpectrumEngineController,
   type SpectrumEngineControllerOptions,
-} from "@trace-kit/renderers/controller";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import {
   Canvas2DHeatmapRenderer,
   WebGL2HeatmapRenderer,
@@ -51,11 +51,11 @@ import {
   type HeatmapSliceEvent,
   type HeatmapTexturePrecision,
   type WebGL2HeatmapRendererOptions,
-} from "@trace-kit/renderers/heatmap";
+} from "@nmdevs/trace-kit-renderers/heatmap";
 import {
   WebGL2FigureRenderer,
   type WebGL2FigureRendererOptions,
-} from "@trace-kit/renderers/webgl2";
+} from "@nmdevs/trace-kit-renderers/webgl2";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 
 const HEATMAP_STAGE_WIDTH_PX = 560;

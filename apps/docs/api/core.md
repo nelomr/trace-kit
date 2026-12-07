@@ -1,8 +1,8 @@
-# `@trace-kit/core` API Reference
+# `@nmdevs/trace-kit-core` API Reference
 
-`@trace-kit/core` is a 100% isomorphic ES2022 package with zero DOM dependencies. It exposes three entrypoints: `@trace-kit/core`, `@trace-kit/core/worker`, and `@trace-kit/core/node`.
+`@nmdevs/trace-kit-core` is a 100% isomorphic ES2022 package with zero DOM dependencies. It exposes three entrypoints: `@nmdevs/trace-kit-core`, `@nmdevs/trace-kit-core/worker`, and `@nmdevs/trace-kit-core/node`.
 
-## `@trace-kit/core`
+## `@nmdevs/trace-kit-core`
 
 ### Runtime Exports
 
@@ -218,7 +218,7 @@
 
 ---
 
-## `@trace-kit/core/worker`
+## `@nmdevs/trace-kit-core/worker`
 
 Pure, side-effect-free worker runtime entry point excluding viewport, export, wafer, heatmap, and Node-only code.
 
@@ -237,7 +237,7 @@ Pure, side-effect-free worker runtime entry point excluding viewport, export, wa
 
 ---
 
-## `@trace-kit/core/node`
+## `@nmdevs/trace-kit-core/node`
 
 Isolated Node.js `node:worker_threads` adapter subpath.
 

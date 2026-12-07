@@ -8,8 +8,8 @@ import {
   generateWaferGridPayload,
   type ColorScalePresetId,
   type WaferMapPayload,
-} from "@trace-kit/core";
-import { createWaferMapController, type WaferMapController } from "@trace-kit/renderers/wafer";
+} from "@nmdevs/trace-kit-core";
+import { createWaferMapController, type WaferMapController } from "@nmdevs/trace-kit-renderers/wafer";
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from "vue";
 import { disposeDemoResources, type DemoCleanupHandle } from "../utils/webglCleanup.ts";
 

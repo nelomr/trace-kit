@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: `SpectrumEngineController` Surface, Dimension Validation, and Frozen `FigureRenderer` Preservation
-`@trace-kit/renderers/controller` MUST export `createSpectrumEngineController(options: SpectrumEngineControllerOptions): SpectrumEngineController` along with the TypeScript types `SpectrumEngineController`, `SpectrumEngineControllerOptions`, `ViewportDomain`, `EngineChangeEvent`, `EngineChangeReason`, `WebGL2FallbackEvent`, `WebGL2ContextLostEvent`, `WebGL2ContextRestoredEvent`, `ResizeObserverLike`, `ResizeObserverEntryLike`, `ResizeObserverCallbackLike`, and `LayoutChangeListener`. `FigureRenderer` (`packages/renderers/src/figure-renderer.ts`) MUST remain strictly unchanged at its frozen 11 members (`kind`, `disposed`, `transform`, `setData`, `setTraces`, `setDomain`, `resize`, `render`, `clear`, `setDecimation`, `dispose`).
+`@nmdevs/trace-kit-renderers/controller` MUST export `createSpectrumEngineController(options: SpectrumEngineControllerOptions): SpectrumEngineController` along with the TypeScript types `SpectrumEngineController`, `SpectrumEngineControllerOptions`, `ViewportDomain`, `EngineChangeEvent`, `EngineChangeReason`, `WebGL2FallbackEvent`, `WebGL2ContextLostEvent`, `WebGL2ContextRestoredEvent`, `ResizeObserverLike`, `ResizeObserverEntryLike`, `ResizeObserverCallbackLike`, and `LayoutChangeListener`. `FigureRenderer` (`packages/renderers/src/figure-renderer.ts`) MUST remain strictly unchanged at its frozen 11 members (`kind`, `disposed`, `transform`, `setData`, `setTraces`, `setDomain`, `resize`, `render`, `clear`, `setDecimation`, `dispose`).
 
 `SpectrumEngineControllerOptions` MUST additionally accept optional lifecycle callbacks:
 - `readonly onContextLost?: (event: WebGL2ContextLostEvent) => void`
@@ -39,7 +39,7 @@ where:
 `initialWidth`, `initialHeight`, and `initialDpr` (when provided in `SpectrumEngineControllerOptions`) and `controller.resize(width, height, dpr)` MUST validate that every value is finite (`Number.isFinite`) and strictly positive (`> 0`); providing any non-finite or `<= 0` value MUST throw a `RangeError` synchronously without mutating dimensions or allocating DOM elements or renderers.
 
 #### Scenario: FigureRenderer remains at 11 members while SpectrumEngineController exposes readonly data/traces/yAxes and subscribeLayoutChange
-- **GIVEN**: the compiled `@trace-kit/renderers` and `@trace-kit/renderers/controller` declarations and a live `SpectrumEngineController` configured with `yAxes`
+- **GIVEN**: the compiled `@nmdevs/trace-kit-renderers` and `@nmdevs/trace-kit-renderers/controller` declarations and a live `SpectrumEngineController` configured with `yAxes`
 - **WHEN**: `FigureRenderer` and `SpectrumEngineController` are inspected after `setData(payload)`, `setTraces(collection)`, and `clear()`
 - **THEN**: `FigureRenderer` has the exact 11 members tested by `figure-renderer-shape.test.ts`; after `setData(payload)`, `controller.data === payload` and `controller.traces === null`; after `setTraces(collection)`, `controller.traces === collection` and `controller.data === null`; `controller.yAxes` returns the configured registrations; and after `clear()`, `controller.data === null` and `controller.traces === null`
 

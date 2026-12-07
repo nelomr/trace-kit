@@ -1,5 +1,5 @@
 /**
- * Pure, DOM-free accessibility projection and live-summary contracts for `@trace-kit/core`.
+ * Pure, DOM-free accessibility projection and live-summary contracts for `@nmdevs/trace-kit-core`.
  */
 import type { SpectrumDataPayload } from "../payload/spectrum-data-payload.js";
 import type { TraceCollection } from "../payload/trace-collection.js";

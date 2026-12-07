@@ -22,7 +22,7 @@ if (!message) {
 const bumpType = ['patch', 'minor', 'major'].includes(args[1]?.toLowerCase())
   ? args[1].toLowerCase()
   : 'patch';
-const targetPkg = args[2] || '@trace-kit/core';
+const targetPkg = args[2] || '@nmdevs/trace-kit-core';
 
 if (!fs.existsSync(changesetDir)) {
   fs.mkdirSync(changesetDir, { recursive: true });

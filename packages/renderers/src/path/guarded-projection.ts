@@ -3,7 +3,7 @@ import {
   projectY,
   Y_SCALE_KIND_LOG,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { GUARD_BAND_PX } from "../rules/guard-band.js";
 
 /**

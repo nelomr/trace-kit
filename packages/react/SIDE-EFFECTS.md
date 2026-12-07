@@ -1,4 +1,4 @@
-# Side-Effects Audit — `@trace-kit/react`
+# Side-Effects Audit — `@nmdevs/trace-kit-react`
 
 `package.json` declares `"sideEffects": false`. Every source module under `src/` MUST remain free of module-evaluation side effects so bundlers can tree-shake unused exports safely.
 

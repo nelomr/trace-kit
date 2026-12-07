@@ -1,5 +1,5 @@
 /**
- * Pure internal barrel for `@trace-kit/core` 2D spectral heatmap primitives.
+ * Pure internal barrel for `@nmdevs/trace-kit-core` 2D spectral heatmap primitives.
  */
 export type {
   MatrixAxisKind,

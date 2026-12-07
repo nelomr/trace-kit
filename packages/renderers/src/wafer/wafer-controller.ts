@@ -24,7 +24,7 @@ import {
   type WaferMapPayload,
   type WaferPoint2D,
   type WaferViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { getRecoveryHandle } from "../webgl2/rehydrate.js";
 import { Canvas2DWaferRenderer } from "./canvas2d-wafer-renderer.js";
 import {

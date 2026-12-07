@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: Hook Signature and Exact Imperative Handle Surface
-`@trace-kit/react` MUST export `useSpectrumEngine(containerRef, options?)` accepting optional crosshair and range-selection options (`syncBus`, `crosshair`, `rangeSelection`, `syncId`, `onCrosshairChange`, `onRangeChange`) and returning stable ref handles (`controllerRef`, `interactionRef`, `crosshairRef`, `rangeSelectionRef`) plus live getters (`controller`, `interaction`, `crosshair`, `rangeSelection`), current reactive metadata (`isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`), external-store subscription accessors (`subscribe`, `getSnapshot`, `getServerSnapshot`), and 11 no-op-guarded imperative methods (`render`, `requestRender`, `clear`, `setDomain`, `resize`, `retryWebGL2`, `resetDomain`, `zoomByFactor`, `panByFraction`, `cancelGesture`, `dispose`).
+`@nmdevs/trace-kit-react` MUST export `useSpectrumEngine(containerRef, options?)` accepting optional crosshair and range-selection options (`syncBus`, `crosshair`, `rangeSelection`, `syncId`, `onCrosshairChange`, `onRangeChange`) and returning stable ref handles (`controllerRef`, `interactionRef`, `crosshairRef`, `rangeSelectionRef`) plus live getters (`controller`, `interaction`, `crosshair`, `rangeSelection`), current reactive metadata (`isReady`, `activeKind`, `mode`, `domain`, `sampleCount`, `contextLost`, `webgl2Fallback`, `gestureState`), external-store subscription accessors (`subscribe`, `getSnapshot`, `getServerSnapshot`), and 11 no-op-guarded imperative methods (`render`, `requestRender`, `clear`, `setDomain`, `resize`, `retryWebGL2`, `resetDomain`, `zoomByFactor`, `panByFraction`, `cancelGesture`, `dispose`).
 
 `SpectrumEngineSnapshot` (delivered via `useSyncExternalStore`) MUST NOT contain high-frequency crosshair coordinates, readout arrays, or live brush range coordinates so pointer hovers, brush drags, and remote bus broadcasts NEVER trigger store notifications or React re-renders.
 
@@ -29,7 +29,7 @@ On mount and option updates, `useSpectrumEngine` MUST apply `data`/`traces` stri
 - **THEN**: `setData` runs strictly before `setDomain`, `requestRender()` is invoked at most once, the controller instance identity is preserved, and subsequent events invoke the newest callback closure
 
 ### Requirement: Opt-In `CrosshairController` Integration, Zero-Re-Render `useRef` Isolation, Zero `useState`, and StrictMode-Safe Teardown Order
-`useSpectrumEngine` in `@trace-kit/react` MUST integrate `createCrosshairController` with 1:1 parity to `@trace-kit/vue`:
+`useSpectrumEngine` in `@nmdevs/trace-kit-react` MUST integrate `createCrosshairController` with 1:1 parity to `@nmdevs/trace-kit-vue`:
 1. **Opt-in activation**:
    - When `crosshair` is omitted/`undefined` and `syncBus` is omitted/`null`/`undefined`, `useSpectrumEngine` MUST instantiate **zero** `CrosshairController` (`crosshairRef.current === null`) and insert **zero** `[data-trace-kit-overlay="crosshair"]` DOM nodes.
    - When `syncBus` is non-nullish and `crosshair !== false`, OR when `crosshair` is `true` or a `TraceCrosshairOptions` object, `useSpectrumEngine` MUST attach `createCrosshairController`, store it exclusively in `crosshairRef = useRef<CrosshairController | null>(null)` (**zero `useState`** across all `packages/react/src/**/*.ts`), wire `onCrosshairChange` through the latest-callback ref (so inline callback prop changes NEVER tear down `CrosshairController` or `SpectrumEngineController`), and expose `{ controller, interaction, crosshair }` in `onReady`.
@@ -51,7 +51,7 @@ On mount and option updates, `useSpectrumEngine` MUST apply `data`/`traces` stri
 - **THEN**: after StrictMode remount, `busA.listenerCount === 1` and `container.querySelectorAll('[data-trace-kit-overlay="crosshair"]').length === 1`; after swapping to `busB`, `busA.listenerCount === 0`, `busB.listenerCount === 1`, and `controllerRef.current` identity is unchanged; and on final unmount, teardown runs `crosshair -> interaction -> controller` leaving `busB.listenerCount === 0`
 
 ### Requirement: Opt-In `RangeSelectionController` Integration, `useRef` Isolation, Zero `useState`, and StrictMode-Safe 4-Stage Teardown Order
-`useSpectrumEngine` in `@trace-kit/react` MUST integrate `createRangeSelectionController` with 1:1 parity to `@trace-kit/vue`:
+`useSpectrumEngine` in `@nmdevs/trace-kit-react` MUST integrate `createRangeSelectionController` with 1:1 parity to `@nmdevs/trace-kit-vue`:
 1. **Opt-in activation (never auto-enabled from `syncBus` alone)**:
    - Range selection MUST be active iff `rangeSelection !== false && (Boolean(rangeSelection) || dragMode === "brush")`.
    - When `rangeSelection` is omitted/`undefined`/`false` and `dragMode !== "brush"` (even when `syncBus` is provided), `useSpectrumEngine` MUST instantiate **zero** `RangeSelectionController` (`rangeSelectionRef.current === null`) and insert **zero** `<div data-trace-kit-overlay="selection">` DOM nodes.

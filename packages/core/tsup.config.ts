@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup";
 
 // Dual ESM + CJS multi-entry build so consumers on either module system can `import` or `require`
-// `@trace-kit/core`, `@trace-kit/core/worker`, or `@trace-kit/core/node` without pulling Node
+// `@nmdevs/trace-kit-core`, `@nmdevs/trace-kit-core/worker`, or `@nmdevs/trace-kit-core/node` without pulling Node
 // builtins into browser bundles or unrelated viewport/export code into worker bundles.
 //
 // `node:worker_threads` is externalized and imported exclusively by `src/node/index.ts`.

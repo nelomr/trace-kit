@@ -87,7 +87,7 @@ describe("catalog discipline (negative fixtures)", () => {
   it("permits consumer semver peer ranges in peerDependencies for catalog-governed packages", () => {
     const fixtureWorkspaceYaml = `packages:\n  - 'packages/*'\ncatalog:\n  'vue': '3.5.46'\n`;
     const fixturePackageJson: Record<string, unknown> = {
-      name: "@trace-kit/vue-fixture",
+      name: "@nmdevs/trace-kit-vue-fixture",
       peerDependencies: {
         vue: "^3.4.0",
       },

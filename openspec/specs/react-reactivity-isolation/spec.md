@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: Unmanaged Ref Isolation for Imperative Handles and Payloads
-`@trace-kit/react` MUST store `SpectrumEngineController`, `ViewportInteractionController`, `SpectrumDataPayload`, and `TraceCollection` references exclusively in React refs (`useRef`) and MUST NEVER place them into React `useState` or trigger deep object cloning/serialization on ingress.
+`@nmdevs/trace-kit-react` MUST store `SpectrumEngineController`, `ViewportInteractionController`, `SpectrumDataPayload`, and `TraceCollection` references exclusively in React refs (`useRef`) and MUST NEVER place them into React `useState` or trigger deep object cloning/serialization on ingress.
 
 #### Scenario: Path A 60 Hz in-place streaming causes zero React re-renders
 - **GIVEN**: A mounted `TraceSpectrumViewer` (or `useSpectrumEngine` consumer) attached to a `SpectrumDataPayload`

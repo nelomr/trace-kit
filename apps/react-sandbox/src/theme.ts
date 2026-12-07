@@ -1,4 +1,4 @@
-import { TRACEKIT_INTER_FAMILY, type FigureStyle } from "@trace-kit/renderers";
+import { TRACEKIT_INTER_FAMILY, type FigureStyle } from "@nmdevs/trace-kit-renderers";
 
 export type ThemePreference = "system" | "dark" | "light";
 export type ResolvedScheme = "dark" | "light";

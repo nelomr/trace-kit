@@ -5,16 +5,16 @@
 ## Requirements
 
 ### Requirement: Private VitePress Portal Workspace Application
-The repository MUST include a private workspace application at `apps/docs` named `@trace-kit/docs` (`"private": true`, `"type": "module"`) powered by VitePress pinned at exact `"2.0.0-alpha.21"` in `apps/docs/package.json` `devDependencies` (aligned with the workspace's Vite 8 and Vue 3.5 toolchain). The application MUST declare `"dev"`, `"build"`, `"preview"`, `"typecheck"`, `"lint"`, and `"test"` scripts, and MUST use a local `apps/docs/vitest.config.ts` so root `vitest.config.ts` remains untouched.
+The repository MUST include a private workspace application at `apps/docs` named `@nmdevs/trace-kit-docs` (`"private": true`, `"type": "module"`) powered by VitePress pinned at exact `"2.0.0-alpha.21"` in `apps/docs/package.json` `devDependencies` (aligned with the workspace's Vite 8 and Vue 3.5 toolchain). The application MUST declare `"dev"`, `"build"`, `"preview"`, `"typecheck"`, `"lint"`, and `"test"` scripts, and MUST use a local `apps/docs/vitest.config.ts` so root `vitest.config.ts` remains untouched.
 
 #### Scenario: apps/docs package metadata and scripts conform to workspace app conventions
 - **GIVEN**: `apps/docs/package.json` and `apps/docs/vitest.config.ts`
 - **WHEN**: a static test inspects `apps/docs/package.json`
-- **THEN**: `name` is `"@trace-kit/docs"`, `private` is `true`, `type` is `"module"`, `devDependencies.vitepress` is `"2.0.0-alpha.21"`, all catalog-governed dependencies use `"catalog:"`, and `scripts` defines `"dev"`, `"build"`, `"preview"`, `"typecheck"`, `"lint"`, and `"test"`
+- **THEN**: `name` is `"@nmdevs/trace-kit-docs"`, `private` is `true`, `type` is `"module"`, `devDependencies.vitepress` is `"2.0.0-alpha.21"`, all catalog-governed dependencies use `"catalog:"`, and `scripts` defines `"dev"`, `"build"`, `"preview"`, `"typecheck"`, `"lint"`, and `"test"`
 
 #### Scenario: Production VitePress SSG build succeeds cleanly with zero broken links
 - **GIVEN**: `apps/docs` configured with `base` defaulting to `"/trace-kit/docs/"` (overridable via `DOCS_BASE`) and VitePress dead-link checking enabled (`ignoreDeadLinks: false`)
-- **WHEN**: `pnpm --filter @trace-kit/docs build` executes
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-docs build` executes
 - **THEN**: the command exits `0`, emits static HTML and client asset bundles into `apps/docs/.vitepress/dist/`, reports zero SSR hydration/import errors, and reports zero broken internal links
 
 ### Requirement: Technical Visual Identity, Theme Support, and License Accuracy

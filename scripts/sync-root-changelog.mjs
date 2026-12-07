@@ -30,10 +30,10 @@ const DEFAULT_ICON = '📦';
 // the default icon, derived from pnpm-workspace.yaml's packages: globs rather than a
 // hardcoded array, so: the governed set of *which* packages are checked is always derived.
 const DISPLAY_OVERRIDES = {
-  '@trace-kit/core': { name: 'Core Engine', icon: '⚡' },
-  '@trace-kit/renderers': { name: 'Renderers', icon: '🎨' },
-  '@trace-kit/vue': { name: 'Vue Components', icon: '🖖' },
-  '@trace-kit/react': { name: 'React Components', icon: '⚛️' },
+  '@nmdevs/trace-kit-core': { name: 'Core Engine', icon: '⚡' },
+  '@nmdevs/trace-kit-renderers': { name: 'Renderers', icon: '🎨' },
+  '@nmdevs/trace-kit-vue': { name: 'Vue Components', icon: '🖖' },
+  '@nmdevs/trace-kit-react': { name: 'React Components', icon: '⚛️' },
 };
 
 function deriveDisplayName(pkgName) {

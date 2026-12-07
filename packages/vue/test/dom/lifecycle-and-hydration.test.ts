@@ -2,7 +2,7 @@
 import type {
   SpectrumEngineController,
   ViewportInteractionController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,

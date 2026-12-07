@@ -8,7 +8,7 @@
  * `upload.ts` and `frame.ts` calls into it only on a key change or a first use, never in steady
  * state.
  */
-import type { DecimationAlgorithm } from "@trace-kit/core";
+import type { DecimationAlgorithm } from "@nmdevs/trace-kit-core";
 import {
   GL_ARRAY_BUFFER,
   GL_FLOAT,

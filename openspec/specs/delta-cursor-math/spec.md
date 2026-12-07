@@ -1,11 +1,11 @@
 # Capability: delta-cursor-math
 
-> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — physical X/Y unit classification, exact SI constants, cancellation-free $\lambda \leftrightarrow \nu$ spectral conversion, and unit-/scale-aware pairwise delta cursor math in `@trace-kit/core`).
+> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — physical X/Y unit classification, exact SI constants, cancellation-free $\lambda \leftrightarrow \nu$ spectral conversion, and unit-/scale-aware pairwise delta cursor math in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Physical X/Y Unit Classification and Exact SI Constants
-`@trace-kit/core` MUST export `SPEED_OF_LIGHT_M_S = 299_792_458` (exact SI value in $\text{m/s}$), `EXACT_HALF_POWER_DB = 3.010299956639812` ($10 \log_{10}(2)$ in binary64), `classifyXUnit(xUnit: string): XUnitClassification`, `classifyYUnit(yUnit: string, yScaleKind?: number): YQuantityKind`, `resolveDbFactor(yUnit: string, override?: number): number`, `createSpectralDeltaResult(): SpectralDeltaResult`, and `convertSpectralDelta(x1: number, x2: number, xUnit: string, out: SpectralDeltaResult): SpectralDeltaResult`.
+`@nmdevs/trace-kit-core` MUST export `SPEED_OF_LIGHT_M_S = 299_792_458` (exact SI value in $\text{m/s}$), `EXACT_HALF_POWER_DB = 3.010299956639812` ($10 \log_{10}(2)$ in binary64), `classifyXUnit(xUnit: string): XUnitClassification`, `classifyYUnit(yUnit: string, yScaleKind?: number): YQuantityKind`, `resolveDbFactor(yUnit: string, override?: number): number`, `createSpectralDeltaResult(): SpectralDeltaResult`, and `convertSpectralDelta(x1: number, x2: number, xUnit: string, out: SpectralDeltaResult): SpectralDeltaResult`.
 
 1. `classifyXUnit` MUST perform case-insensitive trimmed recognition and return a frozen singleton `XUnitClassification` (`{ readonly kind: XUnitKind; readonly scaleToSi: number }`, `0` heap allocations per call):
    - Wavelength (`kind: "wavelength"`): `"m"` (`1`), `"mm"` (`1e-3`), `"um"` / `"µm"` (`1e-6`), `"nm"` (`1e-9`), `"pm"` (`1e-12`), `"fm"` (`1e-15`).
@@ -45,7 +45,7 @@
 - **THEN**: the THz pair returns `out.valid === true`, `out.deltaFrequencyHz` within `1e-3` of `1e11`, and `out.deltaWavelengthM` matching $\frac{c_0(\nu_1 - \nu_2)}{\nu_1 \nu_2} < 0$; the `x1 = 0` pair returns `out.valid === false` with `NaN` deltas
 
 ### Requirement: Unit- and Scale-Aware Pairwise `computeMarkerDelta`
-`@trace-kit/core` MUST export `createMarkerDeltaResult(): MarkerDeltaResult` and `computeMarkerDelta(x1: number, y1: number, x2: number, y2: number, out: MarkerDeltaResult, options?: MarkerDeltaOptions): MarkerDeltaResult`, mutating and returning `out` with `0` heap allocations and scalar-only transcendental math (strictly outside loops):
+`@nmdevs/trace-kit-core` MUST export `createMarkerDeltaResult(): MarkerDeltaResult` and `computeMarkerDelta(x1: number, y1: number, x2: number, y2: number, out: MarkerDeltaResult, options?: MarkerDeltaOptions): MarkerDeltaResult`, mutating and returning `out` with `0` heap allocations and scalar-only transcendental math (strictly outside loops):
 
 1. `MarkerDeltaResult` MUST expose `valid`, `hasXDelta`, `hasYDelta`, `dx`, `absDx`, `dy`, `absDy`, `slope`, `deltaDb`, `linearRatio`, `deltaFrequencyHz`, `deltaWavelengthM`, `yQuantity`, and `dbFactor`.
 2. **X delta**: When `Number.isFinite(x1) && Number.isFinite(x2)`, `hasXDelta = true`, `dx = x2 - x1`, `absDx = Math.abs(dx)`, and spectral deltas are populated via `convertSpectralDelta(x1, x2, options?.xUnit ?? "", ...)`. Otherwise `hasXDelta = false` and `dx`, `absDx`, `deltaFrequencyHz`, `deltaWavelengthM` are `NaN`.

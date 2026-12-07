@@ -1,11 +1,11 @@
 # Capability: drag-pan-domain-mutation
 
-> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Snapshot-from-`pointerdown` drift-free drag-pan math (`@trace-kit/core`), rAF-coalesced drag execution with zero per-`pointermove` allocations and zero per-`pointermove` renders, linear and logarithmic-Y decade translation, span-preserving bounds clamping, `homeDomain` reset semantics, and the allocation-free imperative programmatic API serving Change `11.5` (`keyboard-viewport-control`).
+> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Snapshot-from-`pointerdown` drift-free drag-pan math (`@nmdevs/trace-kit-core`), rAF-coalesced drag execution with zero per-`pointermove` allocations and zero per-`pointermove` renders, linear and logarithmic-Y decade translation, span-preserving bounds clamping, `homeDomain` reset semantics, and the allocation-free imperative programmatic API serving Change `11.5` (`keyboard-viewport-control`).
 
 ## Requirements
 
 ### Requirement: Snapshot-at-`pointerdown` Drift-Free Drag-Pan Math
-`@trace-kit/core` MUST export `createPanGestureSnapshot()`, `capturePanGestureSnapshot(transform, startDeviceX, startDeviceY, out)`, and `computePanDomain(snapshot, currentDeviceX, currentDeviceY, axisMask, constraints, out)` as pure, DOM-free, zero-allocation functions.
+`@nmdevs/trace-kit-core` MUST export `createPanGestureSnapshot()`, `capturePanGestureSnapshot(transform, startDeviceX, startDeviceY, out)`, and `computePanDomain(snapshot, currentDeviceX, currentDeviceY, axisMask, constraints, out)` as pure, DOM-free, zero-allocation functions.
 
 `capturePanGestureSnapshot` MUST record `startDeviceX`, `startDeviceY`, `startXMin`, `startXMax`, `startYMin`, `startYMax`, `startPlotWidth`, `startPlotHeight`, `startYScaleKind`, `startYLogMin`, and `startYLogMax` into a preallocated `PanGestureSnapshot` once at gesture start. `computePanDomain` MUST compute every update directly from total displacement $\Delta p_x = \text{currentDeviceX} - \text{startDeviceX}$ and $\Delta p_y = \text{currentDeviceY} - \text{startDeviceY}$ (NEVER by integrating incremental frame-to-frame deltas):
 - **Linear X**: when `AXIS_MASK_X` is set and `startPlotWidth > 0` and `startXMax > startXMin`:
@@ -84,7 +84,7 @@ During an active drag pan (primary drag inside `"plot"` when `dragMode === "pan"
 - **THEN**: `controller.domain` becomes `[1540, 1560] x [-80, 0]`
 
 ### Requirement: Imperative Programmatic Viewport API (Change `11.5` Seam)
-`ViewportInteractionController` MUST expose readonly inspection state and allocation-free imperative methods sharing the exact same `@trace-kit/core` float64/log clamp math and settled invalidation pipeline:
+`ViewportInteractionController` MUST expose readonly inspection state and allocation-free imperative methods sharing the exact same `@nmdevs/trace-kit-core` float64/log clamp math and settled invalidation pipeline:
 - Readonly properties: `state: InteractionGestureState`, `dragMode: InteractionDragMode`, `enabled: boolean`, `disposed: boolean`, `homeDomain: ViewportDomain`.
 - `zoomByFactor(factorX: number, factorY: number, normX?: number, normY?: number): boolean` — zooms around normalized plot coordinates `(normX ?? 0.5, normY ?? 0.5)` (`normX in [0, 1]` left-to-right, `normY in [0, 1]` bottom-to-top) using `computeZoomDomain`, applying both linear and log-Y rules and `constraints`. Commits domain, fires `phase: "settled"` invalidation with `reason: "programmatic"`, schedules `controller.requestRender()`, and returns `true` iff the domain changed.
 - `panByFraction(fractionX: number, fractionY: number): boolean` — translates the current domain by `fractionX * xSpan` on X and `fractionY * ySpan` on linear Y (or `fractionY * logDecadeSpan` on log Y), clamped with span-preserving `constraints.bounds`. Commits domain, fires `phase: "settled"` invalidation with `reason: "programmatic"`, schedules `controller.requestRender()`, and returns `true` iff the domain changed.

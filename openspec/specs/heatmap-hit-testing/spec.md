@@ -1,11 +1,11 @@
 # Capability: heatmap-hit-testing
 
-> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@trace-kit/core`).
+> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Zero-Allocation Physical-Coordinate Matrix Hit-Testing (`O(1)` Uniform, `O(log R + log C)` Monotonic)
-`@trace-kit/core` MUST export `MATRIX_HIT_NONE = -1`, `createMatrixHitResult(): MatrixHitResult`, and `hitTestMatrixPoint(payload: MatrixDataPayload, xPhys: number, yPhys: number, out: MatrixHitResult): boolean` from `packages/core/src/heatmap/hit-test.ts` (re-exported from `packages/core/src/index.ts`).
+`@nmdevs/trace-kit-core` MUST export `MATRIX_HIT_NONE = -1`, `createMatrixHitResult(): MatrixHitResult`, and `hitTestMatrixPoint(payload: MatrixDataPayload, xPhys: number, yPhys: number, out: MatrixHitResult): boolean` from `packages/core/src/heatmap/hit-test.ts` (re-exported from `packages/core/src/index.ts`).
 
 `MatrixHitResult` MUST be a flat mutable plain object `{ found: boolean, row: number, col: number, flatIndex: number, xPhys: number, yPhys: number, value: number }`.
 - When `(xPhys, yPhys)` is non-finite, `payload.rows === 0`, `payload.cols === 0`, or `(xPhys, yPhys)` lies outside the outer half-cell boundaries of either axis, `hitTestMatrixPoint` MUST write `{ found: false, row: MATRIX_HIT_NONE, col: MATRIX_HIT_NONE, flatIndex: MATRIX_HIT_NONE, xPhys: NaN, yPhys: NaN, value: NaN }` into `out` and return `false`.
@@ -24,7 +24,7 @@
 - **THEN**: `(0.4, 65)` resolves `(row: 0, col: 0)` and `(6.0, 12)` resolves `(row: 1, col: 2)` with exact cell-center coordinates
 
 ### Requirement: Zero-Allocation CSS-Pixel Hit-Testing via `ViewportTransform`
-`@trace-kit/core` MUST export `hitTestMatrixCss(payload: MatrixDataPayload, transform: ViewportTransform, cssX: number, cssY: number, out: MatrixHitResult): boolean` from `packages/core/src/heatmap/hit-test.ts`.
+`@nmdevs/trace-kit-core` MUST export `hitTestMatrixCss(payload: MatrixDataPayload, transform: ViewportTransform, cssX: number, cssY: number, out: MatrixHitResult): boolean` from `packages/core/src/heatmap/hit-test.ts`.
 - `hitTestMatrixCss` MUST reject `(cssX, cssY)` outside the transform's plot rectangle (`[plotLeft, plotLeft + plotWidth] × [plotTop, plotTop + plotHeight]`) by clearing `out` to `MATRIX_HIT_NONE` and returning `false`.
 - Inside the plot rectangle, it MUST unproject `(cssX, cssY)` via `unprojectX(transform, cssX)` and `unprojectY(transform, cssY)` (supporting both linear and logarithmic viewport axes) and delegate to `hitTestMatrixPoint(payload, xPhys, yPhys, out)` with zero heap allocations.
 

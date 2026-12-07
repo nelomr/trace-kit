@@ -9,7 +9,7 @@ import {
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,8 +24,8 @@ import {
   recordingSurface,
 } from "./support/recording-context.js";
 
-vi.mock("@trace-kit/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/core")>();
+vi.mock("@nmdevs/trace-kit-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-core")>();
   return { ...actual, projectX: vi.fn(actual.projectX) };
 });
 

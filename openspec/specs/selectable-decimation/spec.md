@@ -8,7 +8,7 @@
 ## ADDED Requirements
 
 ### Requirement: `DecimationSelection` Makes an Invalid Algorithm/Parameter Pairing Unrepresentable
-`@trace-kit/core` MUST export `DecimationSelection` from `packages/core/src/decimation/selection.ts`
+`@nmdevs/trace-kit-core` MUST export `DecimationSelection` from `packages/core/src/decimation/selection.ts`
 as the union of `LttbSelection` (`{ algorithm: "lttb", threshold?: number, bucketCount?: never }`)
 and `MinMaxSelection` (`{ algorithm: "min-max", bucketCount?: number, threshold?: never }`). A
 value carrying `algorithm: "lttb"` together with a `bucketCount` MUST NOT type-check, and a value

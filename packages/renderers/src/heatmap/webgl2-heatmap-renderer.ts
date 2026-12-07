@@ -8,7 +8,7 @@
 import {
   COLOR_SCALE_NORM_LOG,
   type ColorScalePreparedDomain,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createColorScaleLutTexture,
   getColorScaleUniformLocations,

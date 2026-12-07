@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/vue-sandbox",
+  "name": "@nmdevs/trace-kit-vue-sandbox",
   "version": "0.0.7",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/renderers": "workspace:*",
-    "@trace-kit/vue": "workspace:*",
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*",
+    "@nmdevs/trace-kit-vue": "workspace:*",
     "vue": "catalog:"
   },
   "devDependencies": {

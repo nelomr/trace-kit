@@ -5,12 +5,12 @@
 ## Requirements
 
 ### Requirement: Strict SSR Isolation for React Demo Islands
-Every React 19 interactive demo embedded inside `apps/docs` MUST be hosted through a dedicated Vue client-only island wrapper (`ReactDemoIsland`) wrapped in VitePress `<ClientOnly>`. No module evaluated during VitePress SSR (`.vitepress/config.ts`, `.vitepress/theme/index.ts`, `ReactDemoIsland.vue`, or any markdown `<script setup>`) MUST statically import `react`, `react-dom`, `react-dom/client`, or `@trace-kit/react` at module scope.
+Every React 19 interactive demo embedded inside `apps/docs` MUST be hosted through a dedicated Vue client-only island wrapper (`ReactDemoIsland`) wrapped in VitePress `<ClientOnly>`. No module evaluated during VitePress SSR (`.vitepress/config.ts`, `.vitepress/theme/index.ts`, `ReactDemoIsland.vue`, or any markdown `<script setup>`) MUST statically import `react`, `react-dom`, `react-dom/client`, or `@nmdevs/trace-kit-react` at module scope.
 
 #### Scenario: Static import audit verifies zero SSR-scope React imports
 - **GIVEN**: all `.ts` and `.vue` files in `apps/docs/.vitepress/theme/` and `apps/docs/.vitepress/components/` (excluding `apps/docs/.vitepress/islands/react/**`)
 - **WHEN**: an automated Vitest static-analysis test scans their top-level import declarations
-- **THEN**: zero static imports of `react`, `react-dom`, `react-dom/client`, or `@trace-kit/react` exist outside the lazy-loaded `islands/react/` boundary
+- **THEN**: zero static imports of `react`, `react-dom`, `react-dom/client`, or `@nmdevs/trace-kit-react` exist outside the lazy-loaded `islands/react/` boundary
 
 #### Scenario: ReactDemoIsland renders safely under Node SSR without importing React
 - **GIVEN**: `ReactDemoIsland` rendered via `vue/server-renderer` (`renderToString`) in a Node environment

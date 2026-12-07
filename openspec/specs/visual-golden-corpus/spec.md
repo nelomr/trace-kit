@@ -142,7 +142,7 @@ single-Linux-corpus, no-LFS, explicit-update rules as every other golden in this
   with an explicit message on any other platform
 
 ### Requirement: The Library Ships a Self-Hosted Font as the Default Label Font
-`@trace-kit/renderers`' default `FigureStyle.font` MUST resolve to a font shipped with the
+`@nmdevs/trace-kit-renderers`' default `FigureStyle.font` MUST resolve to a font shipped with the
 library (embedded or bundled as a library asset), not to a generic CSS font-family keyword such
 as `sans-serif` that the host operating system substitutes. This MUST hold both for the visual
 suite's rendering and for the library's default behavior for any consumer who does not override
@@ -153,7 +153,7 @@ with a looser threshold (**P5**, **P6**).
 
 #### Scenario: The default style's font is not a generic CSS family keyword
 - **GIVEN**: `DEFAULT_FIGURE_STYLE.font` (or its equivalent successor) as exported by
-  `@trace-kit/renderers`
+  `@nmdevs/trace-kit-renderers`
 - **WHEN**: its value is inspected
 - **THEN**: it does not equal or contain a bare generic CSS font-family keyword
   (`sans-serif`, `serif`, `monospace`, `system-ui`, or equivalent) as the resolved family; it
@@ -264,4 +264,4 @@ builders, keeping their golden names. The parity loop MUST iterate only the pari
 - **GIVEN**: `canvas2d.visual.test.ts`
 - **WHEN**: it is inspected
 - **THEN**: it constructs no payload itself and imports every scenario from
-  `@trace-kit/renderers/fixtures`
+  `@nmdevs/trace-kit-renderers/fixtures`

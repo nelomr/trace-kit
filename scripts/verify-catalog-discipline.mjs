@@ -11,10 +11,10 @@
 // Rule 1 (catalog-only): for every package.json matched by the workspace globs, every
 // dependency/devDependency/optionalDependency entry whose name is a governed catalog key
 // must have the specifier exactly `catalog:`. `peerDependencies` is intentionally exempt so
-// publishable framework adapters (e.g., `@trace-kit/vue`, `@trace-kit/react`) can declare
+// publishable framework adapters (e.g., `@nmdevs/trace-kit-vue`, `@nmdevs/trace-kit-react`) can declare
 // consumer-facing semver compatibility ranges (`"^3.4.0"`, `"^18.3.0 || ^19.0.0"`). Anything
 // else in governed fields — a literal range, `catalog:named`, `workspace:*` — fails, naming
-// the package, the field and the offending specifier. Internal `@trace-kit/*`
+// the package, the field and the offending specifier. Internal `@nmdevs/trace-kit-*`
 // cross-dependencies use `workspace:*` and are never governed, since they are not catalog
 // entries.
 //
@@ -113,7 +113,7 @@ export function findWorkspacePackageDirs(workspaceYamlText) {
 }
 
 // `peerDependencies` is intentionally exempt: publishable framework adapters
-// (e.g., `@trace-kit/vue` declaring `"vue": "^3.4.0"`, `@trace-kit/react` declaring
+// (e.g., `@nmdevs/trace-kit-vue` declaring `"vue": "^3.4.0"`, `@nmdevs/trace-kit-react` declaring
 // `"react": "^18.3.0 || ^19.0.0"`) express consumer compatibility semver ranges,
 // not exact workspace install pins. Workspace test/build pins remain strictly
 // governed through `dependencies`, `devDependencies`, and `optionalDependencies`.

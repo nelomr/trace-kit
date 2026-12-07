@@ -102,10 +102,10 @@ export default defineConfig({
         text: "API Reference",
         items: [
           { text: "Packages & 13 Entrypoints", link: "/api/" },
-          { text: "@trace-kit/core", link: "/api/core" },
-          { text: "@trace-kit/renderers", link: "/api/renderers" },
+          { text: "@nmdevs/trace-kit-core", link: "/api/core" },
+          { text: "@nmdevs/trace-kit-renderers", link: "/api/renderers" },
           {
-            text: "@trace-kit/vue & @trace-kit/react",
+            text: "@nmdevs/trace-kit-vue & @nmdevs/trace-kit-react",
             link: "/api/frameworks",
           },
         ],

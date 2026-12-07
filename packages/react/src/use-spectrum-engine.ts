@@ -3,7 +3,7 @@ import type {
   DecimationSelection,
   SpectrumDataPayload,
   TraceCollection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   DEFAULT_MIN_BOX_SIZE_CSS,
   createCrosshairController,
@@ -23,7 +23,7 @@ import {
   type ViewportInteractionController,
   type ViewportInteractionControllerOptions,
   type ViewportMutationReason,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import {
   useCallback,
   useEffect,
@@ -209,7 +209,7 @@ interface SyncTracker {
 }
 
 /**
- * React 18/19 hook bridging `@trace-kit/renderers/controller` (`SpectrumEngineController`
+ * React 18/19 hook bridging `@nmdevs/trace-kit-renderers/controller` (`SpectrumEngineController`
  * and `ViewportInteractionController`) with strict `useRef` unmanaged-canvas isolation,
  * selective `useSyncExternalStore` notifications (zero React re-renders during 60 Hz Path A
  * streaming), dual echo suppression for controlled `domain`, latest-callback ref stability,

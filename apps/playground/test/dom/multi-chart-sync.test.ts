@@ -11,8 +11,8 @@ import {
   type TraceCollection,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
 import { asRoutePath } from "../../src/shell/view.js";
 import { registeredViews, resolveView } from "../../src/shell/registry.js";
 import { mount as mountHome } from "../../src/views/home/mount.js";
@@ -255,8 +255,8 @@ describe("/multi-chart-sync route registration", () => {
     const allDeps = { ...pkg.dependencies, ...pkg.devDependencies };
     expect(allDeps["vue"]).toBeUndefined();
     expect(allDeps["react"]).toBeUndefined();
-    expect(allDeps["@trace-kit/vue"]).toBeUndefined();
-    expect(allDeps["@trace-kit/react"]).toBeUndefined();
+    expect(allDeps["@nmdevs/trace-kit-vue"]).toBeUndefined();
+    expect(allDeps["@nmdevs/trace-kit-react"]).toBeUndefined();
   });
 });
 

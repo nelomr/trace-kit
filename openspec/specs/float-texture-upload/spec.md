@@ -1,6 +1,6 @@
 # Capability: float-texture-upload
 
-> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@trace-kit/renderers/heatmap`).
+> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@nmdevs/trace-kit-renderers/heatmap`).
 
 ## Requirements
 
@@ -25,7 +25,7 @@
 `WebGL2HeatmapRenderer` MUST support `texturePrecision: "auto" | "f32" | "u8"` and expose its resolved `activeTexturePrecision: "r32f" | "rg8"`.
 - In `"auto"` mode, if `R32F` texture allocation fails (non-zero `gl.getError()` or capability rejection), the renderer MUST automatically fall back to `RG8` (`internalformat = gl.RG8`, `format = gl.RG`, `type = gl.UNSIGNED_BYTE`, `GL_NEAREST`, `GL_CLAMP_TO_EDGE`, `GL_UNPACK_ALIGNMENT = 1`).
 - In `"u8"` mode, the renderer MUST deterministically select `RG8` without attempting `R32F`.
-- In `RG8` mode, the CPU encoder MUST pack each cell into a reusable `Uint8Array(rows * cols * 2)` using `@trace-kit/core`'s `normalizeColorScaleValue`:
+- In `RG8` mode, the CPU encoder MUST pack each cell into a reusable `Uint8Array(rows * cols * 2)` using `@nmdevs/trace-kit-core`'s `normalizeColorScaleValue`:
   - `R` channel (`0..255`): exact 256-level LUT index (`0..255`),
   - `G` channel: exact 4-state status code (`0` = valid, `1` = NaN, `2` = underflow, `3` = overflow).
 - Because `RG8` bakes domain normalization into texels, changing color-scale domain/norm/overflow in `RG8` mode MUST re-pack and re-upload the `RG8` data texture cleanly, while changing only the `preset` LUT requires only a `256×1` LUT update.
@@ -50,7 +50,7 @@ When `payload.revision !== uploadedRevision`, the allocated texture dimensions m
 - **THEN**: the renderer issues `0` `texImage2D` calls and exactly `2` `texSubImage2D` calls (1 row at `yoffset = 15`, 1 row at `yoffset = 0`)
 
 ### Requirement: `GL_MAX_TEXTURE_SIZE` Automatic Downsampling Guard
-At WebGL2 initialization (and after context restoration), `WebGL2HeatmapRenderer` MUST query `gl.getParameter(GL_MAX_TEXTURE_SIZE)`. Whenever `payload.cols > maxTexSize || payload.rows > maxTexSize`, the uploader MUST compute clamped target dimensions `<= maxTexSize`, downsample the matrix into a reusable staging `Float32Array` via `@trace-kit/core`'s `downsampleMatrix`, and upload the downsampled texture so WebGL2 never receives an oversized dimension or emits `GL_INVALID_VALUE`.
+At WebGL2 initialization (and after context restoration), `WebGL2HeatmapRenderer` MUST query `gl.getParameter(GL_MAX_TEXTURE_SIZE)`. Whenever `payload.cols > maxTexSize || payload.rows > maxTexSize`, the uploader MUST compute clamped target dimensions `<= maxTexSize`, downsample the matrix into a reusable staging `Float32Array` via `@nmdevs/trace-kit-core`'s `downsampleMatrix`, and upload the downsampled texture so WebGL2 never receives an oversized dimension or emits `GL_INVALID_VALUE`.
 
 #### Scenario: Oversized matrix exceeding `GL_MAX_TEXTURE_SIZE` is automatically downsampled before `texImage2D`
 - **GIVEN**: a fake WebGL2 context reporting `GL_MAX_TEXTURE_SIZE = 64` and a `128×16` `MatrixDataPayload`

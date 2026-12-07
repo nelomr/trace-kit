@@ -1,11 +1,11 @@
 # Capability: heatmap-controller
 
-> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@trace-kit/renderers/heatmap`).
+> Changes: `spectral-heatmap-engine` (Step 14.5). New capability (`@nmdevs/trace-kit-renderers/heatmap`).
 
 ## Requirements
 
 ### Requirement: Framework-Agnostic `createHeatmapController` With Dual-Engine Hysteresis and Fallback Latch
-`@trace-kit/renderers/heatmap` MUST export `createHeatmapController(options: HeatmapControllerOptions): HeatmapController`, `DEFAULT_HEATMAP_STYLE: HeatmapStyle`, and `DEFAULT_HEATMAP_HYSTERESIS: HeatmapHysteresisConfig` (`{ upThreshold: 65_536, downThreshold: 49_152 }`).
+`@nmdevs/trace-kit-renderers/heatmap` MUST export `createHeatmapController(options: HeatmapControllerOptions): HeatmapController`, `DEFAULT_HEATMAP_STYLE: HeatmapStyle`, and `DEFAULT_HEATMAP_HYSTERESIS: HeatmapHysteresisConfig` (`{ upThreshold: 65_536, downThreshold: 49_152 }`).
 - In `mode: "auto"`, engine selection MUST apply cell-count (`rows * cols`) hysteresis: promoting from `"canvas2d"` to `"webgl2"` at `rows * cols >= hysteresis.upThreshold` and demoting back to `"canvas2d"` at `rows * cols < hysteresis.downThreshold`.
 - Explicit `mode: "canvas2d"` or `mode: "webgl2"` MUST lock the requested engine (subject to fallback).
 - If WebGL2 context acquisition or initialization fails, the controller MUST latch `webgl2Fallback = true`, fall back cleanly to `"canvas2d"`, emit `onWebGL2Fallback` (with `"heatmap-webgl2-fallback"` reason metadata), and allow recovery via `controller.retryWebGL2(): boolean`.
@@ -18,7 +18,7 @@
 - **THEN**: `activeKind` transitions `"canvas2d" -> "webgl2" -> "webgl2"` (held in hysteresis band) `-> "canvas2d"`; and when `getContext("webgl2")` returns `null`, `webgl2Fallback` latches `true`, `onWebGL2Fallback` fires once, and `activeKind` remains `"canvas2d"` until `retryWebGL2()` succeeds
 
 ### Requirement: Independent X/Y Pan/Zoom, Box-Zoom, Hover, and Cross-Section Slice Selection
-`HeatmapController` MUST support independent X and Y axis navigation built on `@trace-kit/core`'s `computeZoomDomain`, `computePanDomain`, and `computeBoxZoomDomain`:
+`HeatmapController` MUST support independent X and Y axis navigation built on `@nmdevs/trace-kit-core`'s `computeZoomDomain`, `computePanDomain`, and `computeBoxZoomDomain`:
 - Wheel zoom anchored at pointer CSS coordinates (supporting Shift-lock X-only and Alt-lock Y-only zoom),
 - Pointer-captured drag pan and Shift-drag box-zoom,
 - Double-click domain reset and programmatic `setDomain(domain: HeatmapDomain)`, `resetDomain()`, `getDomain(): HeatmapDomain`,

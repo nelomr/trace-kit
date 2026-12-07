@@ -4,9 +4,9 @@ import {
   createSpectrumDataPayload,
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import { DEFAULT_FIGURE_STYLE } from "../../src/style.js";
 import { WebGL2FigureRenderer } from "../../src/webgl2/webgl2-figure-renderer.js";
 import { createFigureStack, type FigureStack } from "./support/figure-stack.js";

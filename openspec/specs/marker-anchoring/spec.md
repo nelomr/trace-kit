@@ -1,11 +1,11 @@
 # Capability: marker-anchoring
 
-> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — pure frozen domain-pinned `MarkerAnchor` descriptors and zero-allocation authoritative single-payload and multi-trace `TraceCollection` evaluation in `@trace-kit/core`).
+> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — pure frozen domain-pinned `MarkerAnchor` descriptors and zero-allocation authoritative single-payload and multi-trace `TraceCollection` evaluation in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Pure Domain-Pinned `MarkerAnchor` Descriptor Model
-`@trace-kit/core` MUST export `createMarkerAnchor(options: CreateMarkerAnchorOptions): MarkerAnchor` together with the TypeScript types `MarkerKind` (`"point" | "peak" | "valley" | "delta"`), `MarkerInterpolationMode` (`"linear" | "nearest"`), `MarkerAnchor`, and `CreateMarkerAnchorOptions`.
+`@nmdevs/trace-kit-core` MUST export `createMarkerAnchor(options: CreateMarkerAnchorOptions): MarkerAnchor` together with the TypeScript types `MarkerKind` (`"point" | "peak" | "valley" | "delta"`), `MarkerInterpolationMode` (`"linear" | "nearest"`), `MarkerAnchor`, and `CreateMarkerAnchorOptions`.
 1. `MarkerAnchor` MUST store pure physical domain state with zero pixel, CSS, viewport, or DOM fields:
    - `readonly id: string`
    - `readonly x: number` (binary64 absolute physical X in `xOrigin + x[i]` space)
@@ -27,7 +27,7 @@
 - **THEN**: every call throws a `RangeError` synchronously
 
 ### Requirement: Zero-Allocation Single-Payload Authoritative Marker Evaluation
-`@trace-kit/core` MUST export `createEvaluatedMarker(): EvaluatedMarker` and `evaluateMarkerAnchor(anchor: MarkerAnchor, payload: SpectrumDataPayload, out: EvaluatedMarker, options?: EvaluateMarkerOptions): EvaluatedMarker`.
+`@nmdevs/trace-kit-core` MUST export `createEvaluatedMarker(): EvaluatedMarker` and `evaluateMarkerAnchor(anchor: MarkerAnchor, payload: SpectrumDataPayload, out: EvaluatedMarker, options?: EvaluateMarkerOptions): EvaluatedMarker`.
 1. `EvaluatedMarker` MUST expose caller-owned mutable fields `id: string`, `traceId: string | null`, `kind: MarkerKind`, `label: string`, `referenceMarkerId: string | null`, `anchorX: number`, `x: number`, `y: number`, `found: boolean`, `inBounds: boolean`, `isGap: boolean`, `interpolated: boolean`, `leftIndex: number`, `rightIndex: number`, and `sourceRevision: number`.
 2. `evaluateMarkerAnchor` MUST write directly into `out` and return `out` with `0` heap allocations on steady-state calls.
 3. By default (`options?.interpolation ?? "linear"`), `evaluateMarkerAnchor` MUST resolve `y(anchor.x)` via `interpolateSampleAtX` (respecting `clampToBounds: false` by default and `NaN` gap-sentinel safety). When `options?.interpolation === "nearest"`, it MUST snap to the nearest authoritative sample in binary64 physical X (`resolveNearestSample` semantics, preserving `isGap: true` on `NaN` samples and setting `interpolated: false`).
@@ -49,7 +49,7 @@
 - **THEN**: `out.anchorX === 1550.25`, `out.y === -30`, and `out.sourceRevision === 2`
 
 ### Requirement: Multi-Trace `TraceCollection` Authoritative Marker Evaluation
-`@trace-kit/core` MUST export `evaluateMarkerAnchorOnCollection(anchor: MarkerAnchor, collection: TraceCollection, out: EvaluatedMarker, options?: EvaluateMarkerOptions): EvaluatedMarker`.
+`@nmdevs/trace-kit-core` MUST export `evaluateMarkerAnchorOnCollection(anchor: MarkerAnchor, collection: TraceCollection, out: EvaluatedMarker, options?: EvaluateMarkerOptions): EvaluatedMarker`.
 1. Target trace lookup MUST use an indexed `for` loop over `collection.entries` (zero `Map` or closure allocations):
    - When `anchor.traceId !== null`, it MUST match the entry whose `entry.id === anchor.traceId`.
    - When `anchor.traceId === null`, it MUST target `collection.entries[0]` when the collection is non-empty.

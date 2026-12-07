@@ -9,18 +9,18 @@ import {
   createViewportTransform,
   lttb,
   minMaxEnvelopeIndices,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { buildTracePath } from "../../src/path/build-trace-path.js";
 import type { PolylineSink } from "../../src/path/polyline-sink.js";
 
-// This file's module-scoped mock: every named export of `@trace-kit/core` passes through
+// This file's module-scoped mock: every named export of `@nmdevs/trace-kit-core` passes through
 // unchanged except `lttb`/`minMaxEnvelopeIndices`, wrapped in a `vi.fn` so tests below can assert
 // exact invocation counts — proving decimation is memoized and not re-run every frame — without a
 // fragile spy against a live ESM binding.
-vi.mock("@trace-kit/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@trace-kit/core")>();
+vi.mock("@nmdevs/trace-kit-core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@nmdevs/trace-kit-core")>();
   return {
     ...actual,
     lttb: vi.fn(actual.lttb),
@@ -483,12 +483,12 @@ describe("Canvas2DRenderer decimation boundary and per-frame paint sequence", ()
       );
       const source = readFileSync(filePath, "utf8");
       const hash = createHash("sha256").update(source).digest("hex");
-      // Recaptured for the walk that draws infinities to the guard edge, clamps every vertex into
-      // the guard band and lifts the pen on a log-axis sample <= 0: the previous hash pinned the
-      // gap-only walk. Any further edit to build-trace-path.ts changes this hash and fails the
-      // guard, same as before.
+      // Recaptured after migrating the `@nmdevs/trace-kit-core` import specifier (no algorithmic
+      // change from the walk that draws infinities to the guard edge, clamps every vertex into
+      // the guard band and lifts the pen on a log-axis sample <= 0). Any further edit to
+      // build-trace-path.ts changes this hash and fails the guard, same as before.
       expect(hash).toBe(
-        "a7a247c3001674df8a2d9f23813a193913907465a72692d35028d25f7474ad12",
+        "35db6170ad5ff01e03b40743edefacfc0d1e813ca509da88f665340e48b800b6",
       );
     });
   });

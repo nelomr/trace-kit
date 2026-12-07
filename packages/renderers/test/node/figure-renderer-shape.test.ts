@@ -5,7 +5,7 @@ import type {
   SpectrumDataPayload,
   TraceCollection,
   ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { FigureRenderer, FigureRendererKind } from "../../src/figure-renderer.js";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import { WebGL2FigureRenderer } from "../../src/webgl2/webgl2-figure-renderer.js";

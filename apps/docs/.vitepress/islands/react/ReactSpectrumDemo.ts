@@ -5,8 +5,8 @@ import {
   createSpectrumDataPayload,
   detectPeaks,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
-import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@trace-kit/react";
+} from "@nmdevs/trace-kit-core";
+import { TraceSpectrumViewer, type SpectrumEngineHandle } from "@nmdevs/trace-kit-react";
 import { createElement, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { ReactIslandRoot } from "../../theme/components/ReactDemoIsland.ts";

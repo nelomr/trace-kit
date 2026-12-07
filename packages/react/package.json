@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/react",
+  "name": "@nmdevs/trace-kit-react",
   "version": "1.0.1",
   "description": "Unmanaged-canvas, zero-overhead, SSR-safe React 18/19 adapter for TraceKit spectrum visualization",
   "type": "module",
@@ -58,8 +58,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/renderers": "workspace:*"
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0"

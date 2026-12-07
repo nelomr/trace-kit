@@ -9,7 +9,7 @@ import {
   type ViewportTransform,
   Y_SCALE_KIND_LINEAR,
   Y_SCALE_KIND_LOG,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   GL_BLEND,

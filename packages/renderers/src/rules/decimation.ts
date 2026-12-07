@@ -4,7 +4,7 @@ import {
   resolveDecimationParameter,
   type DecimationAlgorithm,
   type DecimationSelection,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 const DEFAULT_LTTB: DecimationSelection = Object.freeze({ algorithm: "lttb" });
 

@@ -30,19 +30,19 @@ const INFORMAL_EMOJI_PATTERN =
 const PRE_ALPHA_PATTERN = /\bpre-?alpha\b/i;
 
 const REQUIRED_ENTRYPOINTS = [
-  "@trace-kit/core",
-  "@trace-kit/core/worker",
-  "@trace-kit/core/node",
-  "@trace-kit/renderers",
-  "@trace-kit/renderers/webgl2",
-  "@trace-kit/renderers/controller",
-  "@trace-kit/renderers/wafer",
-  "@trace-kit/renderers/heatmap",
-  "@trace-kit/renderers/svg",
-  "@trace-kit/renderers/font",
-  "@trace-kit/renderers/fixtures",
-  "@trace-kit/vue",
-  "@trace-kit/react",
+  "@nmdevs/trace-kit-core",
+  "@nmdevs/trace-kit-core/worker",
+  "@nmdevs/trace-kit-core/node",
+  "@nmdevs/trace-kit-renderers",
+  "@nmdevs/trace-kit-renderers/webgl2",
+  "@nmdevs/trace-kit-renderers/controller",
+  "@nmdevs/trace-kit-renderers/wafer",
+  "@nmdevs/trace-kit-renderers/heatmap",
+  "@nmdevs/trace-kit-renderers/svg",
+  "@nmdevs/trace-kit-renderers/font",
+  "@nmdevs/trace-kit-renderers/fixtures",
+  "@nmdevs/trace-kit-vue",
+  "@nmdevs/trace-kit-react",
 ] as const;
 
 type EntrypointSpecifier = (typeof REQUIRED_ENTRYPOINTS)[number];
@@ -238,7 +238,7 @@ function extractInternalMarkdownLinks(markdown: string): string[] {
 
 /**
  * Extracts documented runtime export symbols grouped by package entrypoint from API reference
- * markdown pages. Recognizes `## \`@trace-kit/...\`` headings followed by `### Runtime Exports`
+ * markdown pages. Recognizes `## \`@nmdevs/trace-kit-...\`` headings followed by `### Runtime Exports`
  * tables whose first column is a backticked identifier (`| \`symbolName\` | ... |`).
  */
 function extractDocumentedRuntimeExportsByEntrypoint(
@@ -257,7 +257,7 @@ function extractDocumentedRuntimeExportsByEntrypoint(
     let inRuntimeExportsSection = false;
 
     for (const line of lines) {
-      const h2Match = /^##\s+`(@trace-kit\/[^`]+)`/.exec(line.trim());
+      const h2Match = /^##\s+`(@nmdevs\/trace-kit-[^`]+)`/.exec(line.trim());
       if (h2Match !== null) {
         const candidate = h2Match[1];
         if (candidate !== undefined && allowedEntrypoints.has(candidate)) {
@@ -301,32 +301,32 @@ async function loadWorkspaceEntrypoint(
   specifier: EntrypointSpecifier,
 ): Promise<Record<string, unknown>> {
   switch (specifier) {
-    case "@trace-kit/core":
-      return await import("@trace-kit/core");
-    case "@trace-kit/core/worker":
-      return await import("@trace-kit/core/worker");
-    case "@trace-kit/core/node":
-      return await import("@trace-kit/core/node");
-    case "@trace-kit/renderers":
-      return await import("@trace-kit/renderers");
-    case "@trace-kit/renderers/webgl2":
-      return await import("@trace-kit/renderers/webgl2");
-    case "@trace-kit/renderers/controller":
-      return await import("@trace-kit/renderers/controller");
-    case "@trace-kit/renderers/wafer":
-      return await import("@trace-kit/renderers/wafer");
-    case "@trace-kit/renderers/heatmap":
-      return await import("@trace-kit/renderers/heatmap");
-    case "@trace-kit/renderers/svg":
-      return await import("@trace-kit/renderers/svg");
-    case "@trace-kit/renderers/font":
-      return await import("@trace-kit/renderers/font");
-    case "@trace-kit/renderers/fixtures":
-      return await import("@trace-kit/renderers/fixtures");
-    case "@trace-kit/vue":
-      return await import("@trace-kit/vue");
-    case "@trace-kit/react":
-      return await import("@trace-kit/react");
+    case "@nmdevs/trace-kit-core":
+      return await import("@nmdevs/trace-kit-core");
+    case "@nmdevs/trace-kit-core/worker":
+      return await import("@nmdevs/trace-kit-core/worker");
+    case "@nmdevs/trace-kit-core/node":
+      return await import("@nmdevs/trace-kit-core/node");
+    case "@nmdevs/trace-kit-renderers":
+      return await import("@nmdevs/trace-kit-renderers");
+    case "@nmdevs/trace-kit-renderers/webgl2":
+      return await import("@nmdevs/trace-kit-renderers/webgl2");
+    case "@nmdevs/trace-kit-renderers/controller":
+      return await import("@nmdevs/trace-kit-renderers/controller");
+    case "@nmdevs/trace-kit-renderers/wafer":
+      return await import("@nmdevs/trace-kit-renderers/wafer");
+    case "@nmdevs/trace-kit-renderers/heatmap":
+      return await import("@nmdevs/trace-kit-renderers/heatmap");
+    case "@nmdevs/trace-kit-renderers/svg":
+      return await import("@nmdevs/trace-kit-renderers/svg");
+    case "@nmdevs/trace-kit-renderers/font":
+      return await import("@nmdevs/trace-kit-renderers/font");
+    case "@nmdevs/trace-kit-renderers/fixtures":
+      return await import("@nmdevs/trace-kit-renderers/fixtures");
+    case "@nmdevs/trace-kit-vue":
+      return await import("@nmdevs/trace-kit-vue");
+    case "@nmdevs/trace-kit-react":
+      return await import("@nmdevs/trace-kit-react");
   }
 }
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { Pane } from "tweakpane";
-import type { TraceDrawingContext } from "@trace-kit/renderers";
+import type { TraceDrawingContext } from "@nmdevs/trace-kit-renderers";
 import { mount } from "../../src/views/core-math/mount.js";
 
 describe("/core-math balanced mount/unmount lifecycle", () => {

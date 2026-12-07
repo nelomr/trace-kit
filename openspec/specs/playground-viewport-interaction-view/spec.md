@@ -5,7 +5,7 @@
 ## Requirements
 
 ### Requirement: Interactive Viewport Workbench with Dataset/Scale Presets, Programmatic Controls, and Re-Decimation Modes
-The `/viewport-interaction` view in `apps/playground/src/views/viewport-interaction/mount.ts` MUST await `ensureDefaultFont()` prior to initial paint (matching `/engine-controller` and `/engine-parity`), mount a `SpectrumEngineController` inside `div[data-role="interaction-stage"]`, attach `createViewportInteractionController({ controller, ... })`, and MUST NOT import `@trace-kit/core/worker` or instantiate `new Worker(` (preserving `apps/playground/test/dom/no-transport-imports.test.ts`).
+The `/viewport-interaction` view in `apps/playground/src/views/viewport-interaction/mount.ts` MUST await `ensureDefaultFont()` prior to initial paint (matching `/engine-controller` and `/engine-parity`), mount a `SpectrumEngineController` inside `div[data-role="interaction-stage"]`, attach `createViewportInteractionController({ controller, ... })`, and MUST NOT import `@nmdevs/trace-kit-core/worker` or instantiate `new Worker(` (preserving `apps/playground/test/dom/no-transport-imports.test.ts`).
 
 The view MUST expose interactive controls (`data-action` attributes) enabling:
 1. **Dataset & scale presets (`data-action="preset-select"` or preset buttons):**

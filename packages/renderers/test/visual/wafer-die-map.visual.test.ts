@@ -17,7 +17,7 @@ import {
   type CategoricalBinColor,
   type RgbaTuple,
   type WaferMapPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   Canvas2DWaferRenderer,

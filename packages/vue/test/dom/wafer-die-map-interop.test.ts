@@ -9,14 +9,14 @@ import {
   projectWaferMmToCss,
   type SpectrumDataPayload,
   type WaferMapPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createWaferMapController,
   type WaferMapController,
   type WaferRenderState,
   type WaferRenderer,
   type WaferSelectionEvent,
-} from "@trace-kit/renderers/wafer";
+} from "@nmdevs/trace-kit-renderers/wafer";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createApp,

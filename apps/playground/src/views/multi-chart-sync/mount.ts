@@ -18,14 +18,14 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   Canvas2DRenderer,
   type AxisLayout,
   type Canvas2DRendererOptions,
   type FigureRenderer,
   type FigureStyle,
-} from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-renderers";
 import {
   createBrowserBroadcastBridge,
   createCrosshairController,
@@ -45,12 +45,12 @@ import {
   type SpectrumEngineControllerOptions,
   type ViewportDomain,
   type ViewportInteractionController,
-} from "@trace-kit/renderers/controller";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import {
   WebGL2FigureRenderer,
   type WebGL2FigureRendererOptions,
-} from "@trace-kit/renderers/webgl2";
+} from "@nmdevs/trace-kit-renderers/webgl2";
 import { withBindingScope } from "../../shell/binding-scope.js";
 import type { ViewHost, ViewTeardown } from "../../shell/view.js";
 

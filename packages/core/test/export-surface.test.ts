@@ -257,7 +257,7 @@ export type PublicExportTypes = [
   MatrixDownsampleMode,
 ];
 
-// The public export surface of `@trace-kit/core` is explicit about what it exports and, just
+// The public export surface of `@nmdevs/trace-kit-core` is explicit about what it exports and, just
 // as deliberately, what it does not.
 describe("export surface", () => {
   it("exposes exactly the intended public bindings", () => {

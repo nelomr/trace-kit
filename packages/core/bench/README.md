@@ -1,4 +1,4 @@
-# `@trace-kit/core` Benchmark Harness
+# `@nmdevs/trace-kit-core` Benchmark Harness
 
 ## What this is
 
@@ -11,7 +11,7 @@ median is meaningless.
 Run it with:
 
 ```sh
-pnpm --filter @trace-kit/core run bench
+pnpm --filter @nmdevs/trace-kit-core run bench
 ```
 
 This writes `bench-results.json` (gitignored — it is a machine/run-specific artifact, not a
@@ -120,7 +120,7 @@ are a separate concern; this harness supplies only the measurement, in the
 ## `--trace-deopt` mode (local-only)
 
 ```sh
-pnpm --filter @trace-kit/core run bench:deopt
+pnpm --filter @nmdevs/trace-kit-core run bench:deopt
 ```
 
 Runs a supervisor (`bench/trace-deopt.ts`) that spawns a fresh `node --trace-deopt` child

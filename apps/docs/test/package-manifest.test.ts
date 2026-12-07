@@ -41,13 +41,13 @@ function readJson<T>(filePath: string): T {
   return JSON.parse(readFileSync(filePath, "utf8")) as T;
 }
 
-describe("@trace-kit/docs package manifest & workspace wiring", () => {
+describe("@nmdevs/trace-kit-docs package manifest & workspace wiring", () => {
   it("declares valid package metadata, exact vitepress pin, catalog deps, workspace deps, and required scripts", () => {
     const manifestPath = path.join(docsRoot, "package.json");
     expect(existsSync(manifestPath)).toBe(true);
 
     const pkg = readJson<PackageManifest>(manifestPath);
-    expect(pkg.name).toBe("@trace-kit/docs");
+    expect(pkg.name).toBe("@nmdevs/trace-kit-docs");
     expect(pkg.private).toBe(true);
     expect(pkg.type).toBe("module");
     expect(pkg.license).toBe("MPL-2.0");
@@ -55,10 +55,10 @@ describe("@trace-kit/docs package manifest & workspace wiring", () => {
     expect(pkg.devDependencies?.vitepress).toBe("2.0.0-alpha.21");
 
     const requiredWorkspaceDeps = [
-      "@trace-kit/core",
-      "@trace-kit/renderers",
-      "@trace-kit/vue",
-      "@trace-kit/react",
+      "@nmdevs/trace-kit-core",
+      "@nmdevs/trace-kit-renderers",
+      "@nmdevs/trace-kit-vue",
+      "@nmdevs/trace-kit-react",
     ] as const;
     for (const dep of requiredWorkspaceDeps) {
       expect(pkg.dependencies?.[dep], `dependencies.${dep}`).toBe(

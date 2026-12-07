@@ -1,6 +1,6 @@
 # Capability: visually-hidden-table
 
-> Zero-CSS-dependency frozen inline `sr-only` semantic `<table>` (`[data-trace-kit-a11y-table]`) rendered as an isolated sibling of `[data-trace-kit-surface]` in both `@trace-kit/vue` and `@trace-kit/react`, updated strictly on a debounced/settled cadence, frozen during continuous 60 Hz Path A streaming, and deterministic across Node SSR and client hydration.
+> Zero-CSS-dependency frozen inline `sr-only` semantic `<table>` (`[data-trace-kit-a11y-table]`) rendered as an isolated sibling of `[data-trace-kit-surface]` in both `@nmdevs/trace-kit-vue` and `@nmdevs/trace-kit-react`, updated strictly on a debounced/settled cadence, frozen during continuous 60 Hz Path A streaming, and deterministic across Node SSR and client hydration.
 
 ## Requirements
 
@@ -27,7 +27,7 @@ The `sr-only` table MUST NOT recompute or mutate the DOM on every animation fram
    - `a11y` options (`maxRows`, `xPrecision`, `yPrecision`) change.
 
 #### Scenario: 60 Hz Path A streaming keeps sr-only table frozen and outer viewer at zero re-renders until pause/settle
-- **GIVEN**: a mounted `<TraceSpectrumViewer>` (in both `@trace-kit/vue` and `@trace-kit/react`) with a render counter on the viewer/parent and a `MutationObserver` (or snapshot spy) on `[data-trace-kit-a11y-table]`
+- **GIVEN**: a mounted `<TraceSpectrumViewer>` (in both `@nmdevs/trace-kit-vue` and `@nmdevs/trace-kit-react`) with a render counter on the viewer/parent and a `MutationObserver` (or snapshot spy) on `[data-trace-kit-a11y-table]`
 - **WHEN**: `60` consecutive Path A frames mutate `payload.y` in place, call `commitPayloadRevision(payload, n)`, and invoke `handle.requestRender()`
 - **THEN**: outer `<TraceSpectrumViewer>` performs `0` additional renders, `[data-trace-kit-a11y-table]` performs `0` DOM mutations during the `60`-frame burst, and subsequently bumping the `revision` prop (stream pause) or settling a viewport pan refreshes the `<table>` rows to reflect the updated spectrum values after `debounceMs`
 
@@ -38,8 +38,8 @@ The `sr-only` table MUST NOT recompute or mutate the DOM on every animation fram
 
 ### Requirement: Isolated Subtree Reactivity Without Outer Viewer Re-Renders or Build-Gate Violations
 Updates to `[data-trace-kit-a11y-table]` and `[data-trace-kit-a11y-live]` MUST be isolated inside a dedicated child component so the outer `<TraceSpectrumViewer>` never re-renders and `[data-trace-kit-surface]` canvases are never touched:
-- **`@trace-kit/react`**: MUST isolate the a11y DOM inside `<A11yHost>` (`packages/react/src/a11y-host.ts`) subscribed via `useSyncExternalStore` over a ref-owned debounced store, with **zero `useState`** calls anywhere in `packages/react/src/*.ts`.
-- **`@trace-kit/vue`**: MUST isolate the a11y DOM inside `/*#__PURE__*/ defineComponent` `<A11yRegion>` (`packages/vue/src/a11y-region.ts`) backed exclusively by `shallowRef` and shallow watchers, with **zero `{ deep: true }`** watchers and **zero Vue 3.5-only `useId()`** calls.
+- **`@nmdevs/trace-kit-react`**: MUST isolate the a11y DOM inside `<A11yHost>` (`packages/react/src/a11y-host.ts`) subscribed via `useSyncExternalStore` over a ref-owned debounced store, with **zero `useState`** calls anywhere in `packages/react/src/*.ts`.
+- **`@nmdevs/trace-kit-vue`**: MUST isolate the a11y DOM inside `/*#__PURE__*/ defineComponent` `<A11yRegion>` (`packages/vue/src/a11y-region.ts`) backed exclusively by `shallowRef` and shallow watchers, with **zero `{ deep: true }`** watchers and **zero Vue 3.5-only `useId()`** calls.
 
 #### Scenario: Debounced a11y table refresh re-renders only the isolated a11y sibling and preserves canvas references
 - **GIVEN**: a mounted `<TraceSpectrumViewer>` with render-count instrumentation on the outer component and captured DOM references to `<canvas>` child element(s) inside `[data-trace-kit-surface]`
@@ -47,7 +47,7 @@ Updates to `[data-trace-kit-a11y-table]` and `[data-trace-kit-a11y-live]` MUST b
 - **THEN**: `[data-trace-kit-a11y-table]` updates its `<caption>` and `<tbody>` rows, outer `<TraceSpectrumViewer>` re-render count remains `0` post-mount, and the `<canvas>` DOM references inside `[data-trace-kit-surface]` are strictly identical (`===`)
 
 ### Requirement: Byte-Identical SSR and Zero-Warning Client Hydration
-When `data` or `traces` is supplied on initial render with `a11y !== false`, both `@trace-kit/vue` (`renderToString` + `createSSRApp`) and `@trace-kit/react` (`renderToString` + `hydrateRoot`) MUST render deterministic initial `<table>` markup on the server using `projectA11yTable` and hydrate on the client with zero hydration mismatch warnings.
+When `data` or `traces` is supplied on initial render with `a11y !== false`, both `@nmdevs/trace-kit-vue` (`renderToString` + `createSSRApp`) and `@nmdevs/trace-kit-react` (`renderToString` + `hydrateRoot`) MUST render deterministic initial `<table>` markup on the server using `projectA11yTable` and hydrate on the client with zero hydration mismatch warnings.
 
 #### Scenario: SSR table markup hydrates with zero warnings in both Vue and React
 - **GIVEN**: a committed `SpectrumDataPayload` and explicit `domain` passed to `<TraceSpectrumViewer>` in Node SSR (`renderToString`), then injected into a DOM container and hydrated on the client

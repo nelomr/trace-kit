@@ -1,4 +1,4 @@
-import type { SpectrumDataPayload, TraceCollection } from "@trace-kit/core";
+import type { SpectrumDataPayload, TraceCollection } from "@nmdevs/trace-kit-core";
 import type { FigureRendererKind } from "../figure-renderer.js";
 
 /** Discriminant identifying an underlying figure rendering backend. */

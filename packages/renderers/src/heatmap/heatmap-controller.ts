@@ -32,7 +32,7 @@ import {
   type CrosshairSyncState,
   type MatrixDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { getRecoveryHandle } from "../webgl2/rehydrate.js";
 import { Canvas2DHeatmapRenderer, mergeHeatmapStyle } from "./canvas2d-heatmap-renderer.js";
 import {

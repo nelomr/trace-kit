@@ -13,7 +13,7 @@ import {
   projectY,
   Y_SCALE_KIND_LINEAR,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { ScenarioFixture } from "../../../src/fixtures/scenarios.js";
 import {
   createFigureLayout,

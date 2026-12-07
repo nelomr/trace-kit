@@ -4,7 +4,7 @@
 >
 > Source: `design.md` D5. Axis registration (id, scale kind, domain, side), N-axis inset
 > stacking, and driving N `createViewportTransform` calls from one shared X domain. Lives partly
-> in `@trace-kit/core` (`YAxisRegistration`, `createAxisTransforms`) and partly in
+> in `@nmdevs/trace-kit-core` (`YAxisRegistration`, `createAxisTransforms`) and partly in
 > `packages/renderers` (gutter arithmetic, which needs font metrics and therefore MUST NOT live
 > in core per CLAUDE.md rule 5). This change builds no trace-to-axis binding; that is roadmap
 > order 5.7.
@@ -12,8 +12,8 @@
 ## ADDED Requirements
 
 ### Requirement: `YAxisRegistration` Is Plain, Frozen, DOM-Free Configuration
-`@trace-kit/core` MUST export `AXIS_SIDE_LEFT = 0` as a numeric constant, with value `1` reserved
-for a future right-side axis and not implemented by this change. `@trace-kit/core` MUST export a
+`@nmdevs/trace-kit-core` MUST export `AXIS_SIDE_LEFT = 0` as a numeric constant, with value `1` reserved
+for a future right-side axis and not implemented by this change. `@nmdevs/trace-kit-core` MUST export a
 `YAxisRegistration` interface with fields `id: string`, `scaleKind: number`, `domainMin: number`,
 `domainMax: number`, and `side: number`. A registration MUST carry no DOM reference, no font
 metric, and no style information.
@@ -31,7 +31,7 @@ metric, and no style information.
   `number`
 
 ### Requirement: N `ViewportTransform` Instances Are Produced From One Shared X Domain
-`@trace-kit/core` MUST export
+`@nmdevs/trace-kit-core` MUST export
 `createAxisTransforms(shared, axes, out): number` where `shared` carries the CSS
 width/height/dpr/insets and the shared X domain/origin, `axes` is a `readonly YAxisRegistration[]`,
 and `out` is a caller-owned `ViewportTransform[]`. The function MUST write one
@@ -112,7 +112,7 @@ reference. This change MUST NOT introduce a `yAxisId` field on any trace type, M
 an id-to-index lookup map, and MUST NOT introduce any per-trace state keyed by axis.
 
 #### Scenario: No trace type gains an axis-binding field
-- **GIVEN**: every trace-related type shipped by `@trace-kit/core` after this change
+- **GIVEN**: every trace-related type shipped by `@nmdevs/trace-kit-core` after this change
 - **WHEN**: their fields are inspected
 - **THEN**: none of them contains a `yAxisId` field or equivalent axis-binding property
 
@@ -130,14 +130,14 @@ an id-to-index lookup map, and MUST NOT introduce any per-trace state keyed by a
 
 ### Requirement: Per-Axis Gutter Arithmetic Lives in the Renderer, Never in Core
 Computing the CSS-pixel width of an individual axis's label gutter (a function of font metrics
-and style) MUST live in `packages/renderers`, never in `@trace-kit/core`. `@trace-kit/core`'s
+and style) MUST live in `packages/renderers`, never in `@nmdevs/trace-kit-core`. `@nmdevs/trace-kit-core`'s
 `createAxisTransforms` MUST accept only the already-summed `insetLeft` and MUST NOT compute or
 know about individual per-axis gutter widths.
 
 #### Scenario: core has no font-metric-dependent gutter computation
 - **GIVEN**: `packages/core/src/viewport/**`
 - **WHEN**: the source is scanned for font-metric or style-dependent gutter-width computation
-- **THEN**: no such computation exists in `@trace-kit/core`; `createAxisTransforms` receives only
+- **THEN**: no such computation exists in `@nmdevs/trace-kit-core`; `createAxisTransforms` receives only
   a pre-summed numeric `insetLeft`
 ### Requirement: This Change's Seam Is Now Consumed by `trace-collection-payload`; a `yAxisId` Field on a Trace Type Is Now Permitted
 The archived requirement's ban on a trace type carrying a `yAxisId` field is lifted: this ban
@@ -145,7 +145,7 @@ existed only because roadmap order 5.7 (this change) had not yet been built, per
 requirement's own "roadmap order 5.7" cross-reference. `trace-collection-payload`'s trace entry
 type MUST carry a `yAxisId: string` field, resolved against `YAxisRegistration.id` exactly via
 the positional `out[i] <-> axes[i]` correspondence `createAxisTransforms` already returns — no
-id-to-index lookup MUST live inside `@trace-kit/core`'s axis module itself
+id-to-index lookup MUST live inside `@nmdevs/trace-kit-core`'s axis module itself
 (`packages/core/src/viewport/axes.ts` continues to expose no such map, per the archived
 requirement's second scenario, which still holds). The id-to-index resolution required to honor a
 trace's `yAxisId` binding MUST live in `trace-collection-payload`'s own resolution step (a

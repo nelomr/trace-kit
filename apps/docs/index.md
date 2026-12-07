@@ -41,7 +41,7 @@ features:
     link: /architecture/scientific-2d
     linkText: 2D Scientific Visualizations
   - title: Zero-Overhead Vue 3, React 19 & MPL-2.0
-    details: Reactivity-isolated @trace-kit/vue and @trace-kit/react adapters with WCAG 2.1 AA / EN 301 549 accessibility, 13 tree-shakeable package entrypoints, and Mozilla Public License 2.0 (MPL-2.0) licensing (v1.1.0+).
+    details: Reactivity-isolated @nmdevs/trace-kit-vue and @nmdevs/trace-kit-react adapters with WCAG 2.1 AA / EN 301 549 accessibility, 13 tree-shakeable package entrypoints, and Mozilla Public License 2.0 (MPL-2.0) licensing (v1.1.0+).
     link: /guide/framework-adapters
     linkText: Framework Adapters
 ---
@@ -52,10 +52,10 @@ TraceKit separates numerical computation, headless rendering, and framework stat
 
 | Layer | Package | Runtime Target | Highlights |
 |---|---|---|---|
-| **Numerical Core** | `@trace-kit/core` | ES2022 (Browser + Node, 0 DOM) | Branded SoA buffers (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), decimation, worker transport, metrology, LUTs, wafer & 2D matrix kernels |
-| **Headless Renderers** | `@trace-kit/renderers` | Canvas2D / WebGL2 (+ isomorphic `/svg`, `/font`) | 8 isolated subpaths: `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` |
-| **Vue 3 Adapter** | `@trace-kit/vue` | `vue ^3.4.0` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` with `shallowRef`/`markRaw` isolation |
-| **React 18/19 Adapter** | `@trace-kit/react` | `react ^18.2.0 \|\| ^19.0.0` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` with unmanaged `useRef` + Path A streaming |
+| **Numerical Core** | `@nmdevs/trace-kit-core` | ES2022 (Browser + Node, 0 DOM) | Branded SoA buffers (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), decimation, worker transport, metrology, LUTs, wafer & 2D matrix kernels |
+| **Headless Renderers** | `@nmdevs/trace-kit-renderers` | Canvas2D / WebGL2 (+ isomorphic `/svg`, `/font`) | 8 isolated subpaths: `.`, `/webgl2`, `/controller`, `/wafer`, `/heatmap`, `/svg`, `/font`, `/fixtures` |
+| **Vue 3 Adapter** | `@nmdevs/trace-kit-vue` | `vue ^3.4.0` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` with `shallowRef`/`markRaw` isolation |
+| **React 18/19 Adapter** | `@nmdevs/trace-kit-react` | `react ^18.2.0 \|\| ^19.0.0` | `TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain` with unmanaged `useRef` + Path A streaming |
 
 ## Live Workbenches & Release Status
 

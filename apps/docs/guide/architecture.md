@@ -6,7 +6,7 @@ TraceKit is structured around strict separation between pure numerical kernels, 
 
 ```text
 +-------------------------------------------------------------------------+
-| @trace-kit/core (Isomorphic ES2022, 0 DOM dependencies)                 |
+| @nmdevs/trace-kit-core (Isomorphic ES2022, 0 DOM dependencies)                 |
 |                                                                         |
 |  Raw Sweeps / Wafer / 2D Matrix                                         |
 |       │                                                                 |
@@ -18,7 +18,7 @@ TraceKit is structured around strict separation between pure numerical kernels, 
                                    │
                                    ▼
 +-------------------------------------------------------------------------+
-| @trace-kit/renderers (8 Isolated Subpaths)                              |
+| @nmdevs/trace-kit-renderers (8 Isolated Subpaths)                              |
 |                                                                         |
 |  SpectrumEngineController                                               |
 |    ├─> Canvas2DRenderer (< 64k samples)                                 |
@@ -32,7 +32,7 @@ TraceKit is structured around strict separation between pure numerical kernels, 
                                    │
                                    ▼
 +-------------------------------------------------------------------------+
-| Framework & Host Layer (@trace-kit/vue, @trace-kit/react, Vanilla DOM)  |
+| Framework & Host Layer (@nmdevs/trace-kit-vue, @nmdevs/trace-kit-react, Vanilla DOM)  |
 |  - Canvas surface carries aria-hidden="true"                            |
 |  - Reactivity isolation (shallowRef/markRaw in Vue, useRef in React)    |
 |  - WCAG 2.1 AA / EN 301 549 sr-only table + debounced aria-live         |
@@ -41,7 +41,7 @@ TraceKit is structured around strict separation between pure numerical kernels, 
 
 ## Zero-Copy Branded SoA Buffers
 
-Instead of Arrays of Objects (`Array<{ x: number; y: number }>`), TraceKit stores physical signals in Structure-of-Arrays (SoA) TypedArrays with compile-time nominal brands from `@trace-kit/core`:
+Instead of Arrays of Objects (`Array<{ x: number; y: number }>`), TraceKit stores physical signals in Structure-of-Arrays (SoA) TypedArrays with compile-time nominal brands from `@nmdevs/trace-kit-core`:
 
 | Branded Type | Backing TypedArray | Allocator | Coercion Helper | Purpose |
 |---|---|---|---|---|
@@ -60,16 +60,16 @@ Payloads are allocated once and mutated in place. Callers signal new data to ren
 
 ## Dual-Engine Rendering & Hysteresis
 
-`SpectrumEngineController` (`@trace-kit/renderers/controller`) decouples application code from rendering backends:
+`SpectrumEngineController` (`@nmdevs/trace-kit-renderers/controller`) decouples application code from rendering backends:
 
 1. **Below 64,000 samples**: `Canvas2DRenderer` executes with zero GPU context overhead and crisp sub-pixel typography.
-2. **Above 80,000 samples**: `WebGL2FigureRenderer` takes over atomically using dual-VBO instanced geometry (`@trace-kit/renderers/webgl2`).
+2. **Above 80,000 samples**: `WebGL2FigureRenderer` takes over atomically using dual-VBO instanced geometry (`@nmdevs/trace-kit-renderers/webgl2`).
 3. **Hysteresis band (`64k <-> 80k`)**: Prevents engine thrashing when streaming sample counts oscillate near the threshold.
 4. **Deterministic Fallback & Rehydration**: If WebGL2 is unavailable (headless CI, software-disabled browsers), the controller falls back cleanly to `Canvas2DRenderer`. If a live GPU context is lost (`WEBGL_lose_context`), `WebGL2FigureRenderer` rehydrates VBOs and shaders in place upon restoration.
 
 ## Zero-GC Hot-Path Discipline
 
-Every hot-path kernel in `@trace-kit/core` and `@trace-kit/renderers` obeys four invariants enforced continuously in CI:
+Every hot-path kernel in `@nmdevs/trace-kit-core` and `@nmdevs/trace-kit-renderers` obeys four invariants enforced continuously in CI:
 
 - **Caller-owned output & scratch buffers**: Functions such as `lttb`, `minMaxEnvelope`, `detectPeaks`, `extractOpticalFwhm`, `computeWaferYieldSummary`, and `computeMatrixStats` accept pre-allocated output/scratch objects (`createPeakDetectionScratch`, `createOpticalFwhmResult`, `createMatrixStats`).
 - **Node `--expose-gc` verification**: Automated test suites attach `PerformanceObserver({ entryTypes: ["gc"] })` across thousands of kernel invocations and assert **0 GC events**.

@@ -1,5 +1,5 @@
 /**
- * `@trace-kit/core/worker` — pure, side-effect-free worker runtime entry point.
+ * `@nmdevs/trace-kit-core/worker` — pure, side-effect-free worker runtime entry point.
  *
  * Exports only the decimation worker handler, wire-protocol types, `DecimationKind`, and the
  * three decimation kernels so consumer worker bundles exclude viewport, CSV/NPY export, and

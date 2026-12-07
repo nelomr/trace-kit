@@ -9,7 +9,7 @@
  * (the standalone GC-observer and transfer-roundtrip probes): same `PerformanceObserver({ entryTypes: ['gc'] })`
  * instrumentation via `gc-gate.mjs`, same warm-up-then-measure structure, same allocating
  * control. It is a self-contained model of the pool/lease/backpressure protocol — the same
- * pattern those two precedent scripts use — not a wrapper around the real `@trace-kit/core`
+ * pattern those two precedent scripts use — not a wrapper around the real `@nmdevs/trace-kit-core`
  * build, because the whole point of a de-risking prototype is to exercise the *shape* of the
  * protocol independently, deterministically, and without a build step as a prerequisite to
  * running it.

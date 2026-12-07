@@ -1,5 +1,5 @@
-import { createCrosshairSyncBus } from "@trace-kit/core";
-import type { CrosshairReadoutEvent } from "@trace-kit/renderers/controller";
+import { createCrosshairSyncBus } from "@nmdevs/trace-kit-core";
+import type { CrosshairReadoutEvent } from "@nmdevs/trace-kit-renderers/controller";
 import { StrictMode, act, createElement, useRef } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";

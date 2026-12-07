@@ -1,11 +1,11 @@
 # Capability: optical-parameter-extraction
 
-> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — unit-aware optical FWHM extraction for peaks and transmission notches via exact linear-power-midpoint math, binary64 absolute-coordinate Q-factor/finesse extraction, and native-X / optical-frequency FSR extraction in `@trace-kit/core`).
+> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — unit-aware optical FWHM extraction for peaks and transmission notches via exact linear-power-midpoint math, binary64 absolute-coordinate Q-factor/finesse extraction, and native-X / optical-frequency FSR extraction in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Unit-Aware Optical FWHM Extraction for Peaks and Transmission Notches
-`@trace-kit/core` MUST export `createOpticalFwhmResult(): OpticalFwhmResult` and `extractOpticalFwhm(payload: SpectrumDataPayload, sampleIndex: number, polarity: PeakPolarity, out: OpticalFwhmResult, options?: OpticalFwhmOptions): OpticalFwhmResult` writing into caller-owned `out` with `0` heap allocations and zero transcendental `Math.*` calls inside loops.
+`@nmdevs/trace-kit-core` MUST export `createOpticalFwhmResult(): OpticalFwhmResult` and `extractOpticalFwhm(payload: SpectrumDataPayload, sampleIndex: number, polarity: PeakPolarity, out: OpticalFwhmResult, options?: OpticalFwhmOptions): OpticalFwhmResult` writing into caller-owned `out` with `0` heap allocations and zero transcendental `Math.*` calls inside loops.
 
 1. `OpticalFwhmResult` MUST expose `valid: boolean`, `reason: FwhmFailureReason` (`"none" | "invalid-index" | "non-finite-extremum" | "invalid-baseline" | "gap-before-crossing" | "left-crossing-not-found" | "right-crossing-not-found" | "zero-width"`), `fwhm: number`, `leftX: number`, `rightX: number`, `centerX: number`, `extremumX: number`, `extremumY: number`, `halfLevelY: number`, `baselineY: number`, and `yQuantity: YQuantityKind`.
 2. When `options.refineExtremum !== false` (default `true`), `extractOpticalFwhm` MUST refine the vertex via `refineExtremumVertex` (in local stack/scratch scalars) to obtain `extremumX` and `extremumY`; otherwise it MUST use the discrete sample `(xOrigin + x[sampleIndex], y[sampleIndex])`.
@@ -48,7 +48,7 @@
 - **THEN**: `out.valid === false`, `out.reason === "gap-before-crossing"`, and `Number.isNaN(out.fwhm) === true`
 
 ### Requirement: Binary64 Absolute-Coordinate Optical Q-Factor Extraction
-`@trace-kit/core` MUST export `createOpticalQFactorResult(): OpticalQFactorResult` and `extractOpticalQFactor(centerX: number, fwhm: number, out: OpticalQFactorResult, options?: OpticalQFactorOptions): OpticalQFactorResult` writing into caller-owned `out` with `0` heap allocations:
+`@nmdevs/trace-kit-core` MUST export `createOpticalQFactorResult(): OpticalQFactorResult` and `extractOpticalQFactor(centerX: number, fwhm: number, out: OpticalQFactorResult, options?: OpticalQFactorOptions): OpticalQFactorResult` writing into caller-owned `out` with `0` heap allocations:
 1. `OpticalQFactorResult` MUST expose `valid: boolean`, `qFactor: number`, `centerX: number`, `fwhm: number`, `unitConsistent: boolean`, `fwhmHz: number`, and `finesse: number`.
 2. `extractOpticalQFactor` MUST require `Number.isFinite(centerX) && centerX > 0 && Number.isFinite(fwhm) && fwhm > 0`, computing $Q = \text{centerX} / \text{fwhm}$ strictly in binary64 absolute physical coordinates (never offset-relative X).
 3. `unitConsistent` MUST be `true` when `options?.xUnit` is omitted/empty or classifies as `"wavelength"` or `"frequency"` via `classifyXUnit`.
@@ -66,7 +66,7 @@
 - **THEN**: every call sets `out.valid === false`, `Number.isNaN(out.qFactor) === true`, `Number.isNaN(out.fwhmHz) === true`, and `Number.isNaN(out.finesse) === true`
 
 ### Requirement: Free Spectral Range (FSR) Extraction in Native X Units and Optical Frequency (Hz)
-`@trace-kit/core` MUST export `createOpticalFsrResult(): OpticalFsrResult` and `extractOpticalFsr(positions: PeakDetectionResult | ArrayLike<number>, out: OpticalFsrResult, options?: OpticalFsrOptions): OpticalFsrResult` writing into caller-owned `out` with `0` heap allocations and zero transcendental `Math.*` calls inside loops:
+`@nmdevs/trace-kit-core` MUST export `createOpticalFsrResult(): OpticalFsrResult` and `extractOpticalFsr(positions: PeakDetectionResult | ArrayLike<number>, out: OpticalFsrResult, options?: OpticalFsrOptions): OpticalFsrResult` writing into caller-owned `out` with `0` heap allocations and zero transcendental `Math.*` calls inside loops:
 1. `OpticalFsrResult` MUST expose `valid: boolean`, `pairCount: number`, `meanFsr: number`, `minFsr: number`, `maxFsr: number`, `stdDevFsr: number`, and `meanFsrHz: number`.
 2. When given a `PeakDetectionResult`, `extractOpticalFsr` MUST read `peaks[j].refinedX` (when `options?.useRefined !== false`, else `peaks[j].x`) for `0 <= j < result.count`; when given an `ArrayLike<number>` (e.g., `Float64Array`), it MUST read indices `[0, options?.count ?? positions.length)`.
 3. For `count >= 2` with all finite positions in strictly increasing order (`x[j + 1] > x[j]`):

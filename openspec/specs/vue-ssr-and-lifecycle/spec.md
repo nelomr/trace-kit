@@ -5,17 +5,17 @@
 ## Requirements
 
 ### Requirement: Zero DOM Global Access at Module Import Time and During `setup()` / Node SSR
-Evaluating `import("@trace-kit/vue")` or `require("@trace-kit/vue")` in a plain Node process where `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, and `requestAnimationFrame` are all `undefined` MUST succeed without throwing and MUST NOT access or mutate any DOM global. Executing `setup()` for `<TraceSpectrumViewer>` or invoking `useSpectrumEngine` during server-side rendering via `vue/server-renderer`'s `renderToString` MUST NOT access `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, or `requestAnimationFrame`, and MUST leave `controller.value === null`, `interaction.value === null`, and `isReady.value === false`.
+Evaluating `import("@nmdevs/trace-kit-vue")` or `require("@nmdevs/trace-kit-vue")` in a plain Node process where `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, and `requestAnimationFrame` are all `undefined` MUST succeed without throwing and MUST NOT access or mutate any DOM global. Executing `setup()` for `<TraceSpectrumViewer>` or invoking `useSpectrumEngine` during server-side rendering via `vue/server-renderer`'s `renderToString` MUST NOT access `window`, `document`, `ResizeObserver`, `HTMLCanvasElement`, or `requestAnimationFrame`, and MUST leave `controller.value === null`, `interaction.value === null`, and `isReady.value === false`.
 
 During Node SSR, `<TraceSpectrumViewer>` MUST emit deterministic static HTML containing:
 - `<div data-trace-kit-viewer=""` preserving consumer `class`, `style` (merged with `position:relative`), default ARIA attributes (`role="region"`, `aria-roledescription`, `aria-label`, optional prop-derived `aria-describedby`), and `tabindex="0"` when interactive keyboard navigation is active,
 - a childless `<div data-trace-kit-surface="" aria-hidden="true"` styled with `position:absolute;inset:0;width:100%;height:100%;` and zero `<canvas>` elements,
 - optional `<div data-trace-kit-slot-overlay=""` only when `#overlay` is provided,
-- deterministic `[data-trace-kit-a11y-live]` and `[data-trace-kit-a11y-table]` markup (projected via `@trace-kit/core`'s locale-independent `projectA11yTable`) when `a11y !== false`, and neither node when `a11y === false`.
+- deterministic `[data-trace-kit-a11y-live]` and `[data-trace-kit-a11y-table]` markup (projected via `@nmdevs/trace-kit-core`'s locale-independent `projectA11yTable`) when `a11y !== false`, and neither node when `a11y === false`.
 
-#### Scenario: Importing @trace-kit/vue in plain Node with zero DOM globals succeeds cleanly
+#### Scenario: Importing @nmdevs/trace-kit-vue in plain Node with zero DOM globals succeeds cleanly
 - **GIVEN**: a Vitest test running in the `vue` (`environment: "node"`) project where `typeof window === "undefined"`, `typeof document === "undefined"`, `typeof ResizeObserver === "undefined"`, `typeof HTMLCanvasElement === "undefined"`, and `typeof requestAnimationFrame === "undefined"`
-- **WHEN**: `@trace-kit/vue` is imported dynamically
+- **WHEN**: `@nmdevs/trace-kit-vue` is imported dynamically
 - **THEN**: the import resolves without throwing and exports `useSpectrumEngine`, `TraceSpectrumViewer`, and `snapshotDomain`
 
 #### Scenario: renderToString renders deterministic static HTML with aria-hidden surface and sr-only table in Node without touching DOM globals

@@ -6,7 +6,7 @@ import type {
   TraceCollection,
   ViewportTransform,
   YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   Canvas2DRenderer,
   type Canvas2DRendererOptions,

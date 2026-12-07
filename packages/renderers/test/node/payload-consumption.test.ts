@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { commitPayloadRevision, createSpectrumDataPayload, projectX } from "@trace-kit/core";
+import { commitPayloadRevision, createSpectrumDataPayload, projectX } from "@nmdevs/trace-kit-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { Canvas2DRenderer } from "../../src/canvas2d/canvas2d-renderer.js";
 import {

@@ -3,7 +3,7 @@ import {
   type BroadcastSyncBridge,
   type BroadcastSyncOptions,
   type CrosshairSyncBus,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 /**
  * Connects a `CrosshairSyncBus` to a browser `BroadcastChannel` for cross-tab synchronization.

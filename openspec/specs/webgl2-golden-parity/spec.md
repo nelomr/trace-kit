@@ -225,7 +225,7 @@ ones, and MUST NOT loosen any existing tolerance.
 ### Requirement: The WebGL2 Suites Consume the Shared Parity Fixtures Unchanged
 The WebGL2 pixel suite, the cross-check and the fake-GL parity tests MUST take their inputs from
 `PARITY_SCENARIO_FIXTURES` and `SVG_EXTENDED_SCENARIO_FIXTURES` imported via
-`@trace-kit/renderers/fixtures`, applying each fixture through `setData` or `setTraces`,
+`@nmdevs/trace-kit-renderers/fixtures`, applying each fixture through `setData` or `setTraces`,
 `setDomain` and `resize` with the fixture's own `dpr`. They MUST NOT add a fixture, edit a fixture
 or define a WebGL2-specific scenario record. The parity loop of the WebGL2 pixel suite MUST iterate
 `PARITY_SCENARIO_FIXTURES`; the four extended fixtures MUST be selected by id as the Canvas2D

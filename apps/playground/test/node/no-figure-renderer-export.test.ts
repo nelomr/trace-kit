@@ -3,8 +3,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import type { FigureRenderer } from "@trace-kit/renderers";
-import type { ViewportTransform } from "@trace-kit/core";
+import type { FigureRenderer } from "@nmdevs/trace-kit-renderers";
+import type { ViewportTransform } from "@nmdevs/trace-kit-core";
 
 function collectTsFiles(dir: string): string[] {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -20,8 +20,8 @@ function collectTsFiles(dir: string): string[] {
   return files;
 }
 
-describe("FigureRenderer comes from @trace-kit/renderers, not the playground", () => {
-  it("imports FigureRenderer and ViewportTransform from @trace-kit/renderers", () => {
+describe("FigureRenderer comes from @nmdevs/trace-kit-renderers, not the playground", () => {
+  it("imports FigureRenderer and ViewportTransform from @nmdevs/trace-kit-renderers", () => {
     // Type-only fixtures: these never execute, but they fail `tsc --noEmit` if either name
     // stops being importable from the renderers package's public surface.
     const _figureRenderer: FigureRenderer | undefined = undefined;

@@ -6,11 +6,11 @@
 //   2. `package.json` manifest integrity (`name`, `private: true`, `license: "MPL-2.0"`,
 //      `type: "module"`, `scripts.dev`, `scripts.build`, `scripts.typecheck`, zero `workspace:*`
 //      or `file:` specifiers).
-//   3. Semver alignment of every `@trace-kit/*` dependency against `packages/*/package.json`.
+//   3. Semver alignment of every `@nmdevs/trace-kit-*` dependency against `packages/*/package.json`.
 //   4. Config validity (`index.html` script entry, `tsconfig.json` with `strict: true`,
 //      `vite.config.ts`) and zero `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy`
 //      headers across all template files.
-//   5. Resolution of every static `@trace-kit/*` import subpath and named value/type symbol
+//   5. Resolution of every static `@nmdevs/trace-kit-*` import subpath and named value/type symbol
 //      against the workspace package's `exports` map, built ESM module, and `.d.ts` declarations.
 //
 // Pure/injectable helper `verifyStackblitzTemplates` is exported for unit & negative-fixture
@@ -31,7 +31,7 @@ const FORBIDDEN_HEADER_PATTERNS = [
 const DEP_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 const SEMVER_SPEC_RE = /^[\^~]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/;
 const IMPORT_STATEMENT_RE =
-  /\bimport\s+(type\s+)?\{([^}]*)\}\s+from\s+["'](@trace-kit\/[^"']+)["']/g;
+  /\bimport\s+(type\s+)?\{([^}]*)\}\s+from\s+["'](@nmdevs\/trace-kit-[^"']+)["']/g;
 const HTML_MODULE_SCRIPT_RE =
   /<script\b[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*>/i;
 const VUE_SCRIPT_BLOCK_RE = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
@@ -351,7 +351,7 @@ export async function verifyStackblitzTemplates(options = {}) {
               );
               continue;
             }
-            if (depName.startsWith("@trace-kit/")) {
+            if (depName.startsWith("@nmdevs/trace-kit-")) {
               const wsPkg = workspacePackages.get(depName);
               if (!wsPkg) {
                 templateViolations.push(
@@ -435,7 +435,7 @@ export async function verifyStackblitzTemplates(options = {}) {
       }
     }
 
-    // 6. Validate all static @trace-kit/* imports and exported symbols in src/**/*.{ts,tsx,vue}
+    // 6. Validate all static @nmdevs/trace-kit-* imports and exported symbols in src/**/*.{ts,tsx,vue}
     const srcFiles = collectFilesRecursive(path.join(templateDir, "src"), (p) =>
       /\.(ts|tsx|vue)$/.test(p),
     );
@@ -533,7 +533,7 @@ export async function verifyStackblitzTemplates(options = {}) {
 
     if (verifiedImportCount === 0) {
       templateViolations.push(
-        `[${templateName}] Template contains zero @trace-kit/* imports under src/`,
+        `[${templateName}] Template contains zero @nmdevs/trace-kit-* imports under src/`,
       );
     }
 
@@ -569,7 +569,7 @@ async function runCli() {
     console.log(report.summaryLine);
     for (const detail of report.details) {
       console.log(
-        `  - ${detail.template}: ${detail.verifiedImportCount} @trace-kit/* import(s), ${detail.verifiedSymbolCount} symbol(s) verified`,
+        `  - ${detail.template}: ${detail.verifiedImportCount} @nmdevs/trace-kit-* import(s), ${detail.verifiedSymbolCount} symbol(s) verified`,
       );
     }
     process.exit(0);

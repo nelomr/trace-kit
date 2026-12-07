@@ -7,7 +7,7 @@
 ## ADDED Requirements
 
 ### Requirement: A Binary Array Export Contract Is a Synchronous Byte-Chunk Generator
-`@trace-kit/core` MUST export from its root entry the type `BinaryArrayExport`, describing a binary array export: a
+`@nmdevs/trace-kit-core` MUST export from its root entry the type `BinaryArrayExport`, describing a binary array export: a
 synchronous generator yielding `Uint8Array` chunks, the first carrying the format header and the
 rest carrying the data, one export per array (one file per array). The contract MUST be
 format-agnostic so that other formats may implement it later, and MUST NOT mention HDF5 or `.npz`
@@ -116,7 +116,7 @@ The change MUST NOT implement HDF5, `.npz`/zip bundles, MATLAB `.mat` or Parquet
 a dependency for them. The contract documentation MUST name them as deferred.
 
 #### Scenario: No deferred format is exported
-- **GIVEN**: `@trace-kit/core`'s export surface
+- **GIVEN**: `@nmdevs/trace-kit-core`'s export surface
 - **WHEN**: inspected
 - **THEN**: no HDF5, `.npz`, `.mat` or Parquet writer exists
 
@@ -128,7 +128,7 @@ a dependency for them. The contract documentation MUST name them as deferred.
 ### Requirement: Streaming Writer Is Bounded, Allocation-Disciplined and Isomorphic
 The data section MUST be produced in chunks of bounded size independent of `sampleCount`, reusing
 one scratch buffer rather than allocating a buffer per chunk. Chunk boundaries MUST NOT affect the
-concatenated bytes. The module MUST live in `@trace-kit/core`, MUST NOT reference DOM types or
+concatenated bytes. The module MUST live in `@nmdevs/trace-kit-core`, MUST NOT reference DOM types or
 browser globals (including `Blob`), and MUST run under the plain `node` Vitest environment. Typed
 buffers MUST NOT be wrapped in reactive structures and MUST NOT be placed in a transfer list by this
 module.

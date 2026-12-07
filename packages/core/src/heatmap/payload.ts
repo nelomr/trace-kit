@@ -64,7 +64,7 @@ export interface MatrixDataPayload {
   readonly zMax: number;
 }
 
-/** Internal mutable twin — never exported from `@trace-kit/core`. */
+/** Internal mutable twin — never exported from `@nmdevs/trace-kit-core`. */
 interface MutableMatrixDataPayload
   extends Omit<
     MatrixDataPayload,

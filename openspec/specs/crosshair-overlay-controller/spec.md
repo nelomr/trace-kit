@@ -1,11 +1,11 @@
 # Capability: crosshair-overlay-controller
 
-> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — framework-agnostic compositor-layer `translate3d` crosshair overlay & pointer/bus controller with zero canvas repaints, multi-axis snap dots, reflow-free cached bounding rects, `hideDuringGesture` default, and lazy browser `BroadcastChannel` bridge in `@trace-kit/renderers/controller`).
+> Changes: `crosshair-sync-bus` (initial, Roadmap Step 13 — framework-agnostic compositor-layer `translate3d` crosshair overlay & pointer/bus controller with zero canvas repaints, multi-axis snap dots, reflow-free cached bounding rects, `hideDuringGesture` default, and lazy browser `BroadcastChannel` bridge in `@nmdevs/trace-kit-renderers/controller`).
 
 ## Requirements
 
 ### Requirement: Compositor-Layer Sibling `CrosshairOverlay` With Exact `data-trace-kit-*` DOM Contract and Zero Canvas Repaints
-`@trace-kit/renderers/controller` MUST export `createCrosshairOverlay(options: CrosshairOverlayOptions): CrosshairOverlay` and `DEFAULT_CROSSHAIR_STYLE: Readonly<CrosshairStyle>` alongside the TypeScript types `CrosshairOverlay`, `CrosshairOverlayOptions`, and `CrosshairStyle`.
+`@nmdevs/trace-kit-renderers/controller` MUST export `createCrosshairOverlay(options: CrosshairOverlayOptions): CrosshairOverlay` and `DEFAULT_CROSSHAIR_STYLE: Readonly<CrosshairStyle>` alongside the TypeScript types `CrosshairOverlay`, `CrosshairOverlayOptions`, and `CrosshairStyle`.
 
 `CrosshairOverlay` MUST obey every DOM, compositor-layer, and repaint invariant:
 1. Appends a single sibling `<div data-trace-kit-overlay="crosshair">` to `controller.container` styled with `position: absolute; inset: 0; pointer-events: none; overflow: hidden;` and configurable `zIndex` (defaulting to `DEFAULT_CROSSHAIR_STYLE.zIndex`).
@@ -26,7 +26,7 @@
 - **THEN**: `container.querySelector('[data-trace-kit-overlay="crosshair"]') === overlayEl` remains strictly identical (`===`), stays last in DOM order after all managed `<canvas>` elements, and continues tracking synced crosshairs without re-creation
 
 ### Requirement: `createCrosshairController(options)` Standalone and Multi-Chart Sync Orchestration
-`@trace-kit/renderers/controller` MUST export `createCrosshairController(options: CrosshairControllerOptions): CrosshairController` along with the TypeScript types `CrosshairController`, `CrosshairControllerOptions`, `CrosshairSyncMode`, `CrosshairReadoutEntry`, and `CrosshairReadoutEvent`.
+`@nmdevs/trace-kit-renderers/controller` MUST export `createCrosshairController(options: CrosshairControllerOptions): CrosshairController` along with the TypeScript types `CrosshairController`, `CrosshairControllerOptions`, `CrosshairSyncMode`, `CrosshairReadoutEntry`, and `CrosshairReadoutEvent`.
 
 `CrosshairController` MUST expose:
 - Readonly properties: `sourceId: string`, `bus: CrosshairSyncBus | null`, `enabled: boolean`, `syncMode: CrosshairSyncMode` (`"x" | "xy"`, default `"x"`), `active: boolean`, `disposed: boolean`.
@@ -82,7 +82,7 @@
 - **THEN**: the crosshair overlay stays hidden (`display: "none"`), `bus.publishCrosshair` is called `0` times during the gesture, and after `controller.setGestureActive(false)` subsequent `pointermove` events resume normal crosshair rendering and sync
 
 ### Requirement: Lazy Browser `BroadcastChannel` Bridge and Idempotent `dispose()`
-`@trace-kit/renderers/controller` MUST export `createBrowserBroadcastBridge(bus: CrosshairSyncBus, channelName: string, options?: BroadcastSyncOptions): BroadcastSyncBridge | null` from `packages/renderers/src/controller/broadcast-bridge.ts`:
+`@nmdevs/trace-kit-renderers/controller` MUST export `createBrowserBroadcastBridge(bus: CrosshairSyncBus, channelName: string, options?: BroadcastSyncOptions): BroadcastSyncBridge | null` from `packages/renderers/src/controller/broadcast-bridge.ts`:
 1. **Zero import-time global access**: Checking `typeof BroadcastChannel !== "undefined"` and constructing `new BroadcastChannel(channelName)` MUST happen strictly inside `createBrowserBroadcastBridge(...)` at call time — NEVER at module top level.
 2. **Graceful unsupported fallback**: In environments without `BroadcastChannel` (e.g., Node SSR or restricted webviews), `createBrowserBroadcastBridge` MUST return `null` without throwing.
 3. **Default rAF coalescing & channel cleanup**: When `BroadcastChannel` is available, `createBrowserBroadcastBridge` MUST wire `attachBroadcastSync` with `closeOnDispose: true` and default `requestAnimationFrame` / `cancelAnimationFrame` coalescing (when available or provided in `options`).

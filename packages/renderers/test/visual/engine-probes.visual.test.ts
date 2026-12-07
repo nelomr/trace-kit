@@ -7,9 +7,9 @@ import {
   Y_SCALE_KIND_LOG,
   type SpectrumDataPayload,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import type { ScenarioFixture } from "../../src/fixtures/scenarios.js";
 import { DEFAULT_FIGURE_STYLE } from "../../src/style.js";
 import { composeWebGl2, mountCanvas2d, mountWebGl2, readPixels } from "./support/figure-stack.js";

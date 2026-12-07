@@ -17,8 +17,8 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { AxisLayout } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { AxisLayout } from "@nmdevs/trace-kit-renderers";
 import {
   DEFAULT_HYSTERESIS_CONFIG,
   classifyHysteresisBand,
@@ -29,16 +29,16 @@ import {
   type SpectrumEngineController,
   type ViewportDomain,
   type ViewportInteractionController,
-} from "@trace-kit/renderers/controller";
-import { TRACEKIT_INTER_EMBEDDED_FONT, ensureDefaultFont } from "@trace-kit/renderers/font";
-import { exportToSvg } from "@trace-kit/renderers/svg";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { TRACEKIT_INTER_EMBEDDED_FONT, ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
+import { exportToSvg } from "@nmdevs/trace-kit-renderers/svg";
 import {
   TraceSpectrumViewer,
   snapshotDomain,
   type SpectrumEnginePlatformOptions,
   type SpectrumEngineReadyEvent,
   type TraceSpectrumViewerSlotProps,
-} from "@trace-kit/vue";
+} from "@nmdevs/trace-kit-vue";
 import {
   computed,
   defineComponent,
@@ -1127,7 +1127,7 @@ export const App = defineComponent({
           h("div", { class: "osa-brand" }, [
             renderBrandMark(),
             h("span", { class: "osa-brand-name" }, "TRACEKIT"),
-            h("span", { class: "osa-model-plate" }, "OSA-1550 // @trace-kit/vue"),
+            h("span", { class: "osa-model-plate" }, "OSA-1550 // @nmdevs/trace-kit-vue"),
           ]),
           h("div", { class: "osa-telemetry-strip", "aria-label": "Engine telemetry summary" }, [
             h("span", { class: "osa-chip", "data-tone": activeKind }, [

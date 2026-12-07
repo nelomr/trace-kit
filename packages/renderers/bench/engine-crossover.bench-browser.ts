@@ -1,7 +1,7 @@
 import { commands } from "vitest/browser";
 import { describe, it } from "vitest";
 import { runBenchmark } from "@trace-kit/bench-harness";
-import { commitPayloadRevision, createSpectrumDataPayload, type SpectrumDataPayload } from "@trace-kit/core";
+import { commitPayloadRevision, createSpectrumDataPayload, type SpectrumDataPayload } from "@nmdevs/trace-kit-core";
 import { Canvas2DRenderer } from "../src/canvas2d/canvas2d-renderer.js";
 import { WebGL2FigureRenderer } from "../src/webgl2/webgl2-figure-renderer.js";
 

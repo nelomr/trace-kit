@@ -33,11 +33,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build @trace-kit/core
-        run: pnpm --filter @trace-kit/core build
+      - name: Build @nmdevs/trace-kit-core
+        run: pnpm --filter @nmdevs/trace-kit-core build
 
-      - name: Run @trace-kit/core micro-benchmarks (informational)
-        run: pnpm --filter @trace-kit/core bench
+      - name: Run @nmdevs/trace-kit-core micro-benchmarks (informational)
+        run: pnpm --filter @nmdevs/trace-kit-core bench
 
       - name: Publish benchmark summary to GITHUB_STEP_SUMMARY
         run: |

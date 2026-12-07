@@ -151,7 +151,7 @@ Every abnormal exit path — `pointercancel`, `lostpointercapture`, active-gestu
 - **THEN**: recorded reasons are `"keyboard"`, `"programmatic"`, and `"reset"` respectively on both `onDomainChange` and settled `onInvalidate`
 
 ### Requirement: Disjoint `pointerdown` Brush Arbitration, `yieldAltDrag`, and Cross-Controller `gestureActive` Wheel Guard
-`@trace-kit/renderers/controller` MUST extend `InteractionDragMode` to `"pan" | "box-zoom" | "brush"` and MUST add `readonly yieldAltDrag?: boolean` (default `true`) to `ViewportInteractionControllerOptions`.
+`@nmdevs/trace-kit-renderers/controller` MUST extend `InteractionDragMode` to `"pan" | "box-zoom" | "brush"` and MUST add `readonly yieldAltDrag?: boolean` (default `true`) to `ViewportInteractionControllerOptions`.
 
 `ViewportInteractionController` MUST arbitrate pointer and wheel gestures with sibling controllers (such as `RangeSelectionController`) using strictly disjoint predicates without relying on DOM listener registration order or `stopImmediatePropagation()`:
 1. **Disjoint `pointerdown` yield predicate inside `"plot"`**:

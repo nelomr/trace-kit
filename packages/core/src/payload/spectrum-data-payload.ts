@@ -1,5 +1,5 @@
 /**
- * `SpectrumDataPayload` — the domain model owned by `@trace-kit/core`.
+ * `SpectrumDataPayload` — the domain model owned by `@nmdevs/trace-kit-core`.
  *
  * A flat interface: typed arrays and numbers, no nested object, no class, no getter, no
  * method. That flatness is what lets a Vue `markRaw`/`shallowRef` or a React `useRef`

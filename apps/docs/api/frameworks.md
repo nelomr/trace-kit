@@ -1,8 +1,8 @@
-# `@trace-kit/vue` & `@trace-kit/react` API Reference
+# `@nmdevs/trace-kit-vue` & `@nmdevs/trace-kit-react` API Reference
 
 Both framework adapters expose an identical, minimal 3-symbol runtime surface (`TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain`) engineered for zero-overhead 60 Hz streaming, SSR safety, and WCAG 2.1 AA / EN 301 549 accessibility.
 
-## `@trace-kit/vue`
+## `@nmdevs/trace-kit-vue`
 
 Peer dependency: `vue: ^3.4.0`.
 
@@ -14,7 +14,7 @@ Peer dependency: `vue: ^3.4.0`.
 | `useSpectrumEngine` | Composable | Imperative composable mounting `SpectrumEngineController` on a template ref with `shallowRef` / `markRaw` isolation and automatic `onBeforeUnmount` cleanup |
 | `snapshotDomain` | Helper | Returns a fresh plain `ViewportDomain` snapshot for safe `v-model:domain` and Dual Echo Guard comparisons |
 
-### Key TypeScript Types (`@trace-kit/vue`)
+### Key TypeScript Types (`@nmdevs/trace-kit-vue`)
 
 - `TraceSpectrumViewerProps`, `TraceSpectrumViewerEmits`, `TraceSpectrumViewerSlots`, `TraceSpectrumViewerSlotProps`
 - `UseSpectrumEngineOptions`, `UseSpectrumEngineReturn`, `SpectrumEngineHandle`, `SpectrumEngineReadyEvent`, `SpectrumEnginePlatformOptions`
@@ -22,7 +22,7 @@ Peer dependency: `vue: ^3.4.0`.
 
 ---
 
-## `@trace-kit/react`
+## `@nmdevs/trace-kit-react`
 
 Peer dependency: `react: ^18.2.0 || ^19.0.0`.
 
@@ -34,7 +34,7 @@ Peer dependency: `react: ^18.2.0 || ^19.0.0`.
 | `useSpectrumEngine` | Hook | Imperative React hook bridging `SpectrumEngineController` to React via `useRef` and `useSyncExternalStore` |
 | `snapshotDomain` | Helper | Returns a fresh plain `ViewportDomain` snapshot for controlled `domain` / `onDomainChange` updates |
 
-### Key TypeScript Types (`@trace-kit/react`)
+### Key TypeScript Types (`@nmdevs/trace-kit-react`)
 
 - `TraceSpectrumViewerProps`, `SpectrumEngineHandle`, `SpectrumEngineReadyEvent`, `SpectrumEngineSnapshot`, `SpectrumEnginePlatformOptions`
 - `UseSpectrumEngineOptions`, `UseSpectrumEngineReturn`

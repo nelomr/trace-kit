@@ -18,7 +18,7 @@ import {
   Y_SCALE_KIND_LOG,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { AxisLayout, FigureStyle } from "../style.js";
 import { formatTickLabel } from "./tick-label.js";
 
@@ -65,7 +65,7 @@ export function axisGutterCss(style: FigureStyle, axes: AxisLayout): number {
  * grows linearly with `yAxisCount` because each left-stacked axis reserves its own tick+label
  * gutter; it stays a single already-summed number so every one of the N `ViewportTransform`
  * instances built from it shares byte-identical plot geometry — per-axis gutter width lives only
- * here, never in `@trace-kit/core`.
+ * here, never in `@nmdevs/trace-kit-core`.
  */
 export function computeAxisInsets(
   style: FigureStyle,

@@ -1,11 +1,11 @@
 # Capability: wheel-zoom-anchoring
 
-> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Pure, DOM-free, allocation-free cursor-anchored exponential zoom math in IEEE-754 float64 (`@trace-kit/core`) supporting linear X/Y and decade-space logarithmic Y (`Y_SCALE_KIND_LOG`), exact round-trip inverse symmetry, float64 ULP minimum span floor, configurable span/domain clamping, degenerate-axis guards, axis-mask resolution (plot, gutters, `Alt`/`Shift` modifiers), and wheel-burst `gestureActive` latching with trailing settle.
+> Change: `viewport-interaction-controller` (Roadmap step `9.3`). Pure, DOM-free, allocation-free cursor-anchored exponential zoom math in IEEE-754 float64 (`@nmdevs/trace-kit-core`) supporting linear X/Y and decade-space logarithmic Y (`Y_SCALE_KIND_LOG`), exact round-trip inverse symmetry, float64 ULP minimum span floor, configurable span/domain clamping, degenerate-axis guards, axis-mask resolution (plot, gutters, `Alt`/`Shift` modifiers), and wheel-burst `gestureActive` latching with trailing settle.
 
 ## Requirements
 
 ### Requirement: Pure Cursor-Anchored Exponential Zoom Math in IEEE-754 Float64
-`@trace-kit/core` MUST export `computeZoomDomain(transform, factorX, factorY, anchorDeviceX, anchorDeviceY, axisMask, constraints, out)` (along with `AXIS_MASK_NONE = 0`, `AXIS_MASK_X = 1`, `AXIS_MASK_Y = 2`, `AXIS_MASK_XY = 3`, `computeUlpMinSpan`, `clampViewportDomain`, and `createMutableViewportDomain`) as pure, DOM-free, zero-allocation functions writing results into the caller-owned `out: MutableViewportDomain` and returning a `boolean` indicating whether any enabled axis changed validly.
+`@nmdevs/trace-kit-core` MUST export `computeZoomDomain(transform, factorX, factorY, anchorDeviceX, anchorDeviceY, axisMask, constraints, out)` (along with `AXIS_MASK_NONE = 0`, `AXIS_MASK_X = 1`, `AXIS_MASK_Y = 2`, `AXIS_MASK_XY = 3`, `computeUlpMinSpan`, `clampViewportDomain`, and `createMutableViewportDomain`) as pure, DOM-free, zero-allocation functions writing results into the caller-owned `out: MutableViewportDomain` and returning a `boolean` indicating whether any enabled axis changed validly.
 
 For a linear axis (X, or Y when `transform.yScaleKind === Y_SCALE_KIND_LINEAR`):
 - Normalized anchor fraction:

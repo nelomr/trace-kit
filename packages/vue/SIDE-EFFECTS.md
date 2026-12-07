@@ -2,7 +2,7 @@
 
 `package.json` declares `"sideEffects": false`, which lets a bundler drop any import whose exports
 go unused. That is only true while no module runs code with observable external effects at import
-time. This note records the file-by-file audit for every source module in `@trace-kit/vue`.
+time. This note records the file-by-file audit for every source module in `@nmdevs/trace-kit-vue`.
 
 Rule applied to every file below: **no top-level side effect**. A file may contain only `import`
 and `export` statements, `const` declarations of frozen local literals, pure `/*#__PURE__*/`

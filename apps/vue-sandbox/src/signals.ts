@@ -8,8 +8,8 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { ViewportDomain } from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-core";
+import type { ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
 import { markRaw } from "vue";
 import type { ResolvedScheme } from "./theme.ts";
 

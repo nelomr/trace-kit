@@ -9,7 +9,7 @@
 ## ADDED Requirements
 
 ### Requirement: A Window Resolves to a Source Index Span Before Any Decimation
-`@trace-kit/core` MUST export, from its root entry, a pure function that maps a domain range
+`@nmdevs/trace-kit-core` MUST export, from its root entry, a pure function that maps a domain range
 `[xMin, xMax]` and one `SpectrumDataPayload` to a half-open source index span `[start, end)` over
 `[0, payload.sampleCount)`. Membership MUST be decided on the absolute X `payload.xOrigin + payload.x[i]`
 evaluated in f64, never on `x[i]` alone and never on decimated or drawn points. The function MUST
@@ -169,7 +169,7 @@ production builds. The precondition MUST be stated in the function's documentati
 
 ### Requirement: Resolution Is Allocation-Free and Isomorphic
 The resolver MUST allocate no object, array or closure per call in the steady state (the span
-MUST be written into a caller-owned `SampleSpan` record created once by `createSampleSpan()`). It MUST live in `@trace-kit/core`, MUST NOT reference `document`, `window`,
+MUST be written into a caller-owned `SampleSpan` record created once by `createSampleSpan()`). It MUST live in `@nmdevs/trace-kit-core`, MUST NOT reference `document`, `window`,
 `HTMLCanvasElement` or any browser global, and MUST run under the plain `node` Vitest environment.
 
 #### Scenario: Repeated calls allocate nothing
@@ -183,6 +183,6 @@ MUST be written into a caller-owned `SampleSpan` record created once by `createS
 - **THEN**: no DOM type or global is referenced and the tests run without a DOM shim
 
 #### Scenario: Root entry export
-- **GIVEN**: `@trace-kit/core`'s root entry
+- **GIVEN**: `@nmdevs/trace-kit-core`'s root entry
 - **WHEN**: its exports are inspected
 - **THEN**: `resolveSampleWindow`, `createSampleSpan`, `SampleSpan` and `SampleWindowOptions` are exported from it

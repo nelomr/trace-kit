@@ -1,7 +1,7 @@
 import { defineConfig } from "tsup";
 
 // Dual ESM + CJS build mirroring `packages/vue/tsup.config.ts`. Externalizes `react`
-// and all `@trace-kit/*` workspace entries so neither React's runtime nor renderer
+// and all `@nmdevs/trace-kit-*` workspace entries so neither React's runtime nor renderer
 // implementations bundle into `dist/`. Post-build `tsc -p tsconfig.dts.json` adds
 // `dist/index.d.ts.map`.
 export default defineConfig({
@@ -9,9 +9,9 @@ export default defineConfig({
   format: ["esm", "cjs"],
   external: [
     "react",
-    "@trace-kit/core",
-    "@trace-kit/renderers",
-    "@trace-kit/renderers/controller",
+    "@nmdevs/trace-kit-core",
+    "@nmdevs/trace-kit-renderers",
+    "@nmdevs/trace-kit-renderers/controller",
   ],
   dts: true,
   sourcemap: true,

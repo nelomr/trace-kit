@@ -11,8 +11,8 @@
  *   [10..13] y base, y scale, y log domain min, y log scale
  *   [14..17] color (straight alpha)             [18] marker side (device px)   [19] one (always 1)
  */
-import type { DecimationSelection, SpectrumDataPayload, ViewportTransform } from "@trace-kit/core";
-import { Y_SCALE_KIND_LOG } from "@trace-kit/core";
+import type { DecimationSelection, SpectrumDataPayload, ViewportTransform } from "@nmdevs/trace-kit-core";
+import { Y_SCALE_KIND_LOG } from "@nmdevs/trace-kit-core";
 import { isolatedMarkerHalfSide } from "../path/isolated-markers.js";
 import {
   GL_BLEND,

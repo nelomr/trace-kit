@@ -3,12 +3,12 @@ import {
   commitPayloadRevision,
   createSpectrumDataPayload,
   type SpectrumDataPayload,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import {
   createMeasurementMarkerController,
   type MeasurementMarkerController,
   type SpectrumEngineController,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { StrictMode, act, createElement, useCallback, useEffect, useRef } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TraceSpectrumViewer } from "../../src/trace-spectrum-viewer.js";

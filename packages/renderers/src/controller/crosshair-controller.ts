@@ -16,7 +16,7 @@ import {
   type TraceSampleReadout,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { TRACE_PALETTE } from "../style.js";
 import { DEFAULT_CROSSHAIR_STYLE, createCrosshairOverlay } from "./crosshair-overlay.js";
 import type {

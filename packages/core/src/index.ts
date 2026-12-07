@@ -1,5 +1,5 @@
 /**
- * @trace-kit/core
+ * @nmdevs/trace-kit-core
  * High-throughput isomorphic telemetry & decimation engine
  *
  * Public export surface. Deliberately does not export:

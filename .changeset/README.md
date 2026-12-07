@@ -28,8 +28,8 @@ Alternatively, you can manually create a markdown file in the `.changeset` direc
 
 ```md
 ---
-"@trace-kit/core": patch
-"@trace-kit/react": patch
+"@nmdevs/trace-kit-core": patch
+"@nmdevs/trace-kit-react": patch
 ---
 
 Fixed an issue where decimation would drop the last point in the buffer, ensuring lossless vector reporting for the final data segment.

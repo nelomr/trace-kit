@@ -1,11 +1,11 @@
 # Capability: selection-overlay
 
-> Changes: `range-selection-events` (initial, Roadmap Step 13.3 — compositor-layer sibling `<div data-trace-kit-overlay="selection">` in `@trace-kit/renderers/controller` at `zIndex: 15`, dirty-tracked `translate3d` positioning, zero canvas repaints, Canvas2D↔WebGL2 swap survival, and deep-zoom domain clamping across linear and log10 Y axes).
+> Changes: `range-selection-events` (initial, Roadmap Step 13.3 — compositor-layer sibling `<div data-trace-kit-overlay="selection">` in `@nmdevs/trace-kit-renderers/controller` at `zIndex: 15`, dirty-tracked `translate3d` positioning, zero canvas repaints, Canvas2D↔WebGL2 swap survival, and deep-zoom domain clamping across linear and log10 Y axes).
 
 ## Requirements
 
 ### Requirement: Compositor-Layer Sibling `<div data-trace-kit-overlay="selection">` Below Crosshair Layer
-`@trace-kit/renderers/controller` MUST export `createRangeSelectionOverlay(options: RangeSelectionOverlayOptions): RangeSelectionOverlay` and `DEFAULT_RANGE_SELECTION_STYLE: Readonly<RangeSelectionStyle>` from `packages/renderers/src/controller/range-selection-overlay.ts` (re-exported via `packages/renderers/src/controller/index.ts`).
+`@nmdevs/trace-kit-renderers/controller` MUST export `createRangeSelectionOverlay(options: RangeSelectionOverlayOptions): RangeSelectionOverlay` and `DEFAULT_RANGE_SELECTION_STYLE: Readonly<RangeSelectionStyle>` from `packages/renderers/src/controller/range-selection-overlay.ts` (re-exported via `packages/renderers/src/controller/index.ts`).
 
 The mounted DOM structure MUST consist of:
 1. Root `<div data-trace-kit-overlay="selection">` appended as a trailing sibling inside `options.container` with `position: absolute; inset: 0; pointer-events: none; overflow: hidden; display: none;` and default `zIndex: 15` (strictly below `CrosshairOverlay`'s default `zIndex: 20` so hairlines and snap dots always paint cleanly above the translucent selection band).

@@ -1,11 +1,11 @@
 # Capability: peak-detection
 
-> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — single-pass $O(N)$ streaming monotonic-stack peak and valley prominence detection with exact SciPy parity, `NaN` gap segment splitting, in-place iterative heapsort distance suppression, optional vertex refinement, and bounded capacity overflow safety in `@trace-kit/core`).
+> Changes: `analytical-measurement-markers` (initial, Roadmap Step 13.5 — single-pass $O(N)$ streaming monotonic-stack peak and valley prominence detection with exact SciPy parity, `NaN` gap segment splitting, in-place iterative heapsort distance suppression, optional vertex refinement, and bounded capacity overflow safety in `@nmdevs/trace-kit-core`).
 
 ## Requirements
 
 ### Requirement: Single-Pass $O(N)$ Streaming Monotonic-Stack Topographic Prominence (Peaks & Valleys)
-`@trace-kit/core` MUST export `createPeakDetectionScratch(maxCandidates?: number): PeakDetectionScratch`, `createPeakDetectionResult(maxPeaks?: number): PeakDetectionResult`, and `detectPeaks(payload: SpectrumDataPayload, scratch: PeakDetectionScratch, out: PeakDetectionResult, options?: PeakDetectionOptions): PeakDetectionResult` operating strictly on caller-owned typed-array scratch buffers and preallocated output slots (`0` heap allocations during `detectPeaks`).
+`@nmdevs/trace-kit-core` MUST export `createPeakDetectionScratch(maxCandidates?: number): PeakDetectionScratch`, `createPeakDetectionResult(maxPeaks?: number): PeakDetectionResult`, and `detectPeaks(payload: SpectrumDataPayload, scratch: PeakDetectionScratch, out: PeakDetectionResult, options?: PeakDetectionOptions): PeakDetectionResult` operating strictly on caller-owned typed-array scratch buffers and preallocated output slots (`0` heap allocations during `detectPeaks`).
 
 1. **Polarity symmetry**: `options.polarity` (`"peak"` default, or `"valley"`) MUST use a scalar sign multiplier `sign = polarity === "valley" ? -1 : 1` over `val = sign * y[i]` with zero negated copy arrays, so both emission peaks and optical transmission notches run through the exact same single-pass $O(N)$ algorithm.
 2. **Interior plateau detection**: Within every maximal finite contiguous segment `[segStart, segEnd)` of `[startIndex, endIndex)`, an interior flat plateau `[pLeft, pRight]` (`pLeft > segStart && pRight < segEnd - 1`) with `sign * y[pLeft - 1] < val` and `sign * y[pRight + 1] < val` MUST be detected with canonical `sampleIndex = Math.floor((pLeft + pRight) / 2)`.

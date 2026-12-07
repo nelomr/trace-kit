@@ -89,15 +89,15 @@ describe("verify-treeshaking contract and negative-fixture anti-vacuity", () => 
     expect(report.failures.join("\n")).toMatch(/at least one slice|empty|0/i);
   });
 
-  it("fails when a slice imports an unresolved @trace-kit/* subpath", async () => {
+  it("fails when a slice imports an unresolved @nmdevs/trace-kit-* subpath", async () => {
     const badSlice: TreeshakingSlice = {
       id: "unresolved-subpath",
       description: "non-existent subpath",
-      entrySource: `import { ghost } from "@trace-kit/core/does-not-exist";\nexport const __tk_keep = [ghost];\n`,
+      entrySource: `import { ghost } from "@nmdevs/trace-kit-core/does-not-exist";\nexport const __tk_keep = [ghost];\n`,
       external: [],
       maxGzipBytes: 4096,
       requiredOutputPatterns: ["ghost"],
-      requiredInputPatterns: ["@trace-kit/core/"],
+      requiredInputPatterns: ["@nmdevs/trace-kit-core/"],
       forbiddenOutputPatterns: [],
       forbiddenInputPatterns: [],
     };
@@ -106,9 +106,9 @@ describe("verify-treeshaking contract and negative-fixture anti-vacuity", () => 
       (consumerDir) => {
         writeFixturePackage(
           consumerDir,
-          "@trace-kit/core",
+          "@nmdevs/trace-kit-core",
           {
-            name: "@trace-kit/core",
+            name: "@nmdevs/trace-kit-core",
             version: "0.0.0-test",
             type: "module",
             sideEffects: false,

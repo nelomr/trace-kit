@@ -1,11 +1,11 @@
 # Streaming & Worker Transport
 
-High-frequency instrumentation sweeps ($10^5$–$10^6$ samples at 30–60 Hz) can saturate the browser main thread if decimation runs synchronously on the UI thread. TraceKit provides a deterministic, zero-copy worker transport pipeline across `@trace-kit/core`, `@trace-kit/core/worker`, and `@trace-kit/core/node`.
+High-frequency instrumentation sweeps ($10^5$–$10^6$ samples at 30–60 Hz) can saturate the browser main thread if decimation runs synchronously on the UI thread. TraceKit provides a deterministic, zero-copy worker transport pipeline across `@nmdevs/trace-kit-core`, `@nmdevs/trace-kit-core/worker`, and `@nmdevs/trace-kit-core/node`.
 
 ## Transport Architecture
 
 ```text
-Main Thread (UI / Controller)                    Worker Thread (@trace-kit/core/worker)
+Main Thread (UI / Controller)                    Worker Thread (@nmdevs/trace-kit-core/worker)
 ─────────────────────────────                    ──────────────────────────────────────
 1. acquireLease() from bounded slot pool
    ├─ Available -> Lease (SlotState.OWNED)
@@ -26,13 +26,13 @@ Structured-cloning megabytes of `Float32Array` data on every frame causes immedi
 - **Explicit Backpressure (`SATURATED`)**: If every slot in the pool is currently in flight in the worker, acquiring a lease returns the sentinel `SATURATED` instead of queueing unbounded frames in memory. The producer can drop or coalesce the frame cleanly.
 - **Lock-Free Telemetry (`TransportStatsView`)**: `createTransportStatsView` exposes typed `Int32Array` counters (`StatCounter`, `TRANSPORT_STAT_COUNT_I32`) and `Float64Array` gauges (`StatGauge`, `TRANSPORT_STAT_COUNT_F64`) plus `TransportHealth` status without allocating stats objects per frame.
 
-## Worker Entrypoint (`@trace-kit/core/worker`)
+## Worker Entrypoint (`@nmdevs/trace-kit-core/worker`)
 
-The dedicated `@trace-kit/core/worker` subpath contains **only** the decimation worker handler, wire-protocol types, `DecimationKind`, and the three decimation kernels (`lttb`, `minMaxEnvelope`, `minMaxEnvelopeIndices`). Importing from `@trace-kit/core/worker` keeps worker bundles under `3 KB` gzipped by excluding viewport, export, wafer, and heatmap code.
+The dedicated `@nmdevs/trace-kit-core/worker` subpath contains **only** the decimation worker handler, wire-protocol types, `DecimationKind`, and the three decimation kernels (`lttb`, `minMaxEnvelope`, `minMaxEnvelopeIndices`). Importing from `@nmdevs/trace-kit-core/worker` keeps worker bundles under `3 KB` gzipped by excluding viewport, export, wafer, and heatmap code.
 
 ```ts
 // decimation.worker.ts (Browser Web Worker)
-import { attachCurrentDecimationWorker } from "@trace-kit/core/worker";
+import { attachCurrentDecimationWorker } from "@nmdevs/trace-kit-core/worker";
 
 attachCurrentDecimationWorker();
 ```
@@ -44,7 +44,7 @@ import {
   DecimationKind,
   SATURATED,
   createWorkerDecimationPort,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 
 const port = createWorkerDecimationPort({
   workerFactory: () =>
@@ -61,7 +61,7 @@ For headless tests or single-threaded fallback environments, `createSyncDecimati
 
 ## Incremental Ring Buffer & Tiered Streaming
 
-For append-only live telemetry streams (oscilloscopes, continuous monitors), TraceKit provides an incremental streaming pipeline in `@trace-kit/core`:
+For append-only live telemetry streams (oscilloscopes, continuous monitors), TraceKit provides an incremental streaming pipeline in `@nmdevs/trace-kit-core`:
 
 - **`createRawSampleRing(capacity)`**: Fixed-capacity circular buffer holding raw `(x, y)` samples with zero allocation on wrap-around.
 - **`createBucketAccumulator(options)`**: Maintains `O(1)` incremental min/max buckets (bounded by `MAX_BUCKETS` and `BUCKET_OVERSAMPLE_DEFAULT`, sized via `computeBucketCount`).
@@ -76,14 +76,14 @@ At runtime, call `detectTransportCapabilities()` to inspect whether the current 
 - When `SharedArrayBuffer` is unavailable (default on static hosts such as GitHub Pages without COOP/COEP headers), `createWorkerDecimationPort` operates in `PortMode` Transferable mode with zero configuration changes.
 - When `SharedArrayBuffer` is available and enabled, the port initializes a single-producer/single-consumer (`WorkerInitSabMessage`) ring channel to eliminate even transfer-list detachment overhead.
 
-## Node.js `worker_threads` Adapter (`@trace-kit/core/node`)
+## Node.js `worker_threads` Adapter (`@nmdevs/trace-kit-core/node`)
 
-`@trace-kit/core/node` is the only module in `@trace-kit/core` that imports `node:worker_threads`. It adapts Node `Worker` and `parentPort` (`MessagePort`) instances to the DOM-free `WorkerLike` and `WorkerMessageEndpoint` contracts while reusing a single mutable event shell per adapter (zero per-message wrapper allocations):
+`@nmdevs/trace-kit-core/node` is the only module in `@nmdevs/trace-kit-core` that imports `node:worker_threads`. It adapts Node `Worker` and `parentPort` (`MessagePort`) instances to the DOM-free `WorkerLike` and `WorkerMessageEndpoint` contracts while reusing a single mutable event shell per adapter (zero per-message wrapper allocations):
 
 ```ts
 // Main Node process
-import { createWorkerDecimationPort } from "@trace-kit/core";
-import { createNodeWorkerFactory } from "@trace-kit/core/node";
+import { createWorkerDecimationPort } from "@nmdevs/trace-kit-core";
+import { createNodeWorkerFactory } from "@nmdevs/trace-kit-core/node";
 
 const port = createWorkerDecimationPort({
   workerFactory: createNodeWorkerFactory(new URL("./node-worker.mjs", import.meta.url)),
@@ -94,7 +94,7 @@ const port = createWorkerDecimationPort({
 
 // Inside node-worker.mjs
 import { parentPort } from "node:worker_threads";
-import { attachNodeDecimationWorker } from "@trace-kit/core/node";
+import { attachNodeDecimationWorker } from "@nmdevs/trace-kit-core/node";
 
 if (parentPort !== null) {
   attachNodeDecimationWorker(parentPort);

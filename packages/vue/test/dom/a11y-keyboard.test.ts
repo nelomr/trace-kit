@@ -3,11 +3,11 @@ import {
   commitPayloadRevision,
   createSpectrumDataPayload,
   projectA11yTable,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type {
   ViewportDomain,
   ViewportMutationReason,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,
@@ -531,7 +531,7 @@ describe("vue-dom accessibility, semantic table, and focus-scoped keyboard contr
     expect(table.querySelectorAll("tbody tr").length).toBeLessThanOrEqual(24);
     expect(table.querySelectorAll("tbody tr").length).toBeGreaterThan(0);
 
-    // Exact projection parity check against @trace-kit/core projectA11yTable
+    // Exact projection parity check against @nmdevs/trace-kit-core projectA11yTable
     const expectedProjection = projectA11yTable(payload, domain, { maxRows: 24 });
     expect(caption.textContent).toBe(expectedProjection.caption);
     const renderedRows = Array.from(table.querySelectorAll("tbody tr")).map((tr) =>

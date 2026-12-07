@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
-import { createCrosshairSyncBus } from "@trace-kit/core";
-import type { CrosshairReadoutEvent } from "@trace-kit/renderers/controller";
+import { createCrosshairSyncBus } from "@nmdevs/trace-kit-core";
+import type { CrosshairReadoutEvent } from "@nmdevs/trace-kit-renderers/controller";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createApp,

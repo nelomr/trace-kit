@@ -1,5 +1,5 @@
 /**
- * Internal barrel for `@trace-kit/core`'s pure, DOM-free accessibility projection module.
+ * Internal barrel for `@nmdevs/trace-kit-core`'s pure, DOM-free accessibility projection module.
  */
 export type {
   A11yTableSource,

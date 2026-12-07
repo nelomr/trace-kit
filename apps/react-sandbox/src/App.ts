@@ -15,8 +15,8 @@ import {
   type SpectrumDataPayload,
   type TraceCollection,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { AxisLayout } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { AxisLayout } from "@nmdevs/trace-kit-renderers";
 import {
   DEFAULT_HYSTERESIS_CONFIG,
   classifyHysteresisBand,
@@ -28,9 +28,9 @@ import {
   type ViewportDomain,
   type ViewportInteractionController,
   type ViewportMutationReason,
-} from "@trace-kit/renderers/controller";
-import { TRACEKIT_INTER_EMBEDDED_FONT, ensureDefaultFont } from "@trace-kit/renderers/font";
-import { exportToSvg } from "@trace-kit/renderers/svg";
+} from "@nmdevs/trace-kit-renderers/controller";
+import { TRACEKIT_INTER_EMBEDDED_FONT, ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
+import { exportToSvg } from "@nmdevs/trace-kit-renderers/svg";
 import {
   TraceSpectrumViewer,
   snapshotDomain,
@@ -38,7 +38,7 @@ import {
   type SpectrumEnginePlatformOptions,
   type SpectrumEngineReadyEvent,
   type SpectrumEngineSnapshot,
-} from "@trace-kit/react";
+} from "@nmdevs/trace-kit-react";
 import {
   createElement,
   useCallback,
@@ -1286,7 +1286,7 @@ export function App(props: AppProps): ReactNode {
         { className: "osa-brand" },
         renderBrandMark(),
         createElement("span", { className: "osa-brand-name" }, "TRACEKIT"),
-        createElement("span", { className: "osa-model-plate" }, "OSA-1550 // @trace-kit/react"),
+        createElement("span", { className: "osa-model-plate" }, "OSA-1550 // @nmdevs/trace-kit-react"),
       ),
       createElement(
         "div",

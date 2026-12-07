@@ -3,7 +3,7 @@
 > Change: `svg-vector-export` (roadmap `order: 6`). New capability.
 >
 > Source: `proposal.md` Problem 1-2, Approach 1, 2, 4, 5, 6. Governs `exportToSvg`, a pure,
-> DOM-free, dependency-free function shipped as the `@trace-kit/renderers/svg` subpath. Layout
+> DOM-free, dependency-free function shipped as the `@nmdevs/trace-kit-renderers/svg` subpath. Layout
 > inputs (insets, transforms, ticks, labels) are governed by `figure-scene-layout`; golden
 > comparison by `svg-golden-corpus`; shared decimation/style/marker rules by the MODIFIED
 > `canvas2d-trace-rendering` delta.
@@ -53,15 +53,15 @@ retain the scene's buffers, and MUST NOT reference `document`, `window`, `XMLSer
 - **THEN**: every buffer is byte-identical afterwards, none is detached, and `revision` is
   unchanged
 
-### Requirement: The Exporter Lives in `@trace-kit/renderers/svg` With Zero Runtime Dependencies
+### Requirement: The Exporter Lives in `@nmdevs/trace-kit-renderers/svg` With Zero Runtime Dependencies
 `exportToSvg` MUST be implemented under `packages/renderers/src/svg/` and exposed only through
-the `@trace-kit/renderers/svg` subpath. It MUST NOT be exported from `@trace-kit/core` and MUST
-NOT be re-exported from the `@trace-kit/renderers` root entry. The `svg` module MUST import at
-runtime only from `@trace-kit/core` and from other modules in `@trace-kit/renderers`; it MUST NOT
+the `@nmdevs/trace-kit-renderers/svg` subpath. It MUST NOT be exported from `@nmdevs/trace-kit-core` and MUST
+NOT be re-exported from the `@nmdevs/trace-kit-renderers` root entry. The `svg` module MUST import at
+runtime only from `@nmdevs/trace-kit-core` and from other modules in `@nmdevs/trace-kit-renderers`; it MUST NOT
 add any third-party runtime dependency (no d3).
 
 #### Scenario: The root entry does not expose the exporter
-- **GIVEN**: the built `@trace-kit/renderers` root entry
+- **GIVEN**: the built `@nmdevs/trace-kit-renderers` root entry
 - **WHEN**: its export names are enumerated
 - **THEN**: `exportToSvg` is not among them
 
@@ -284,11 +284,11 @@ followed by a generic fallback (`sans-serif`). Text content MUST be XML-escaped 
 ### Requirement: Font Embedding Is Opt-In
 By default the document MUST contain no `@font-face` rule and no base64 payload. When the caller
 passes `options.embedFont` (shape `{ readonly dataUrl: string; readonly format: "woff2" }`), for
-example the `TRACEKIT_INTER_EMBEDDED_FONT` constant exported by the `@trace-kit/renderers/font`
+example the `TRACEKIT_INTER_EMBEDDED_FONT` constant exported by the `@nmdevs/trace-kit-renderers/font`
 subpath, the exporter MUST emit exactly one `<defs><style>` block with one `@font-face` rule
 whose `src` is a `data:` URI built from that data, and the family it declares MUST equal the
 family used by labels. The exporter MUST NOT subset, transform or fetch the font, and
-`@trace-kit/renderers/svg` MUST NOT import the font subpath itself.
+`@nmdevs/trace-kit-renderers/svg` MUST NOT import the font subpath itself.
 
 #### Scenario: Default output has no embedded font
 - **GIVEN**: a scene exported without the embedding option
@@ -296,7 +296,7 @@ family used by labels. The exporter MUST NOT subset, transform or fetch the font
 - **THEN**: neither occurs
 
 #### Scenario: Opt-in embeds one @font-face
-- **GIVEN**: the font data from `@trace-kit/renderers/font` passed via the option
+- **GIVEN**: the font data from `@nmdevs/trace-kit-renderers/font` passed via the option
 - **WHEN**: it is exported
 - **THEN**: the document contains exactly one `@font-face` whose `src` begins with a `data:` URI
   and whose `font-family` matches the label `font-family`
@@ -523,6 +523,6 @@ this change.
 - **GIVEN**: the committed `test/svg-goldens/*.svg` corpus (no fixture contains `±Infinity`, a log
   non-positive value, or a coordinate beyond the guard rectangle; the largest off-plot coordinate is
   `resonance-peak` at about `-2221` CSS px)
-- **WHEN**: `pnpm --filter @trace-kit/renderers test` runs without `TRACEKIT_UPDATE_SVG_GOLDENS`
+- **WHEN**: `pnpm --filter @nmdevs/trace-kit-renderers test` runs without `TRACEKIT_UPDATE_SVG_GOLDENS`
 - **THEN**: the `svg-golden` test passes and `git status --porcelain` lists nothing under
   `packages/renderers/test/svg-goldens/`

@@ -4,8 +4,8 @@ import {
   PARITY_SCENARIO_FIXTURES,
   SVG_EXTENDED_SCENARIO_FIXTURES,
   type ScenarioFixture,
-} from "@trace-kit/renderers/fixtures";
-import { ensureDefaultFont } from "@trace-kit/renderers/font";
+} from "@nmdevs/trace-kit-renderers/fixtures";
+import { ensureDefaultFont } from "@nmdevs/trace-kit-renderers/font";
 import { mountWebGl2 } from "./support/figure-stack.js";
 import { WEBGL2_SCREENSHOT_TOLERANCE } from "./support/webgl2-tolerances.js";
 

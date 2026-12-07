@@ -93,7 +93,7 @@ override an inset value. This single summed `insetLeft` MUST feed every one of t
 - **THEN**: no function computes gutter or inset arithmetic; they import it from the layout module
 
 ### Requirement: Tick Values Are Computed by Core's `selectTicks` or `selectLogTicks`, Never Duplicated in the Renderer
-Tick values for a linear axis MUST be obtained by calling `selectTicks` from `@trace-kit/core`,
+Tick values for a linear axis MUST be obtained by calling `selectTicks` from `@nmdevs/trace-kit-core`,
 and for a log axis (`yScaleKind === Y_SCALE_KIND_LOG`) by calling `selectLogTicks`, selected per
 axis by that axis's `ViewportTransform.yScaleKind`. The call site MUST be in the
 `figure-scene-layout` module, which `Canvas2DRenderer` consumes; `canvas2d/` MUST NOT call either
@@ -104,7 +104,7 @@ core.
 #### Scenario: The layout module calls core's selectors, Canvas2D does not reimplement them
 - **GIVEN**: the layout module and `packages/renderers/src/canvas2d/`
 - **WHEN**: their sources and imports are inspected
-- **THEN**: the layout module imports `selectTicks` and `selectLogTicks` from `@trace-kit/core`,
+- **THEN**: the layout module imports `selectTicks` and `selectLogTicks` from `@nmdevs/trace-kit-core`,
   and no file under `canvas2d/` implements a nice-number or logarithmic tick loop
 
 #### Scenario: A log-axis transform is drawn with decade ticks from selectLogTicks
@@ -158,7 +158,7 @@ the linear path (no separate gridline-drawing function for log axes).
   `projectY(transform, tickValue)`
 
 ### Requirement: Formatted Tick Labels Are Cached and Recomputed Only on a Revision Bump
-Label strings MUST be formatted in the `figure-scene-layout` module (not in `@trace-kit/core`) into
+Label strings MUST be formatted in the `figure-scene-layout` module (not in `@nmdevs/trace-kit-core`) into
 a preallocated `string[MAX_TICKS]` array, and MUST be recomputed only when a `tickRevision`
 counter changes (domain change or axis-unit change) — never unconditionally on every `render()`
 call. `Canvas2DRenderer` MUST draw the labels held by the layout result and MUST NOT format label

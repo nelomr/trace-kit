@@ -6,7 +6,7 @@ import {
   projectY,
   Y_SCALE_KIND_LOG,
   type ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import { buildTracePath } from "../../src/path/build-trace-path.js";
 import type { PolylineSink } from "../../src/path/polyline-sink.js";

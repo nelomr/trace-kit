@@ -207,7 +207,7 @@ and `StatGauge`:
 - `StatCounter.LeasesOutstanding` MUST reflect the live count of non-`Free`, non-`Lost` slots.
 - `StatGauge.OldestInFlightMs` MUST reflect the elapsed age in milliseconds of the oldest currently
   `InFlight` slot (`0` when no slot is `InFlight`).
-- `@trace-kit/core` MUST provide allocation-free telemetry recording helpers (or streaming stats
+- `@nmdevs/trace-kit-core` MUST provide allocation-free telemetry recording helpers (or streaming stats
   hooks) so a completed Tier-1 aligned-pan rotation increments `StatCounter.DomainShifts` by `1`
   and a completed Tier-2 rebuild increments `StatCounter.DomainRebuilds` by `1` in a
   `TransportStatsView`.

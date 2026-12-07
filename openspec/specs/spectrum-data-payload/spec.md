@@ -13,7 +13,7 @@
 ## ADDED Requirements
 
 ### Requirement: SpectrumDataPayload Domain Model Owned by the Core
-`@trace-kit/core` MUST define `SpectrumDataPayload` as the domain model wrapping the branded X
+`@nmdevs/trace-kit-core` MUST define `SpectrumDataPayload` as the domain model wrapping the branded X
 and Y buffers plus metadata. Downstream packages (`renderers`, `vue`, `react`) MUST consume it
 structurally and MUST NOT construct or mutate it.
 
@@ -25,7 +25,7 @@ transfer list. A renderer MUST NOT be required to check for detachment before re
 a payload.
 
 #### Scenario: A payload is constructed only via a core factory
-- **GIVEN**: `@trace-kit/core` exports `createSpectrumDataPayload(...)`
+- **GIVEN**: `@nmdevs/trace-kit-core` exports `createSpectrumDataPayload(...)`
 - **WHEN**: a consumer test constructs a payload using only this factory
 - **THEN**: the returned value satisfies the `SpectrumDataPayload` structural type and its X/Y
   buffers are branded buffers from the `branded-buffers` capability
@@ -84,7 +84,7 @@ backing `ArrayBuffer` with any `Transit`-branded buffer.
 authoritative mutation of the payload's buffer contents, and MUST NEVER decrease or reset for
 the lifetime of the payload instance. The **only** authorized mutation entry point is an exported
 `commitPayloadRevision(payload: MutableSpectrumDataPayload, sampleCount: number): void` function,
-owned by `@trace-kit/core`. Calling it MUST: validate `sampleCount` against the payload's fixed
+owned by `@nmdevs/trace-kit-core`. Calling it MUST: validate `sampleCount` against the payload's fixed
 `capacity`; write the new `sampleCount`; recompute `xMin`, `xMax`, `yMin`, and `yMax` over the new
 `[0, sampleCount)` prefix; and increment `revision` by exactly `1`. No other exported function or
 field assignment MUST be able to change `revision`, `sampleCount`, or the four extent fields. The

@@ -1,5 +1,5 @@
 {
-  "name": "@trace-kit/docs",
+  "name": "@nmdevs/trace-kit-docs",
   "version": "1.1.0",
   "private": true,
   "type": "module",
@@ -13,10 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@trace-kit/core": "workspace:*",
-    "@trace-kit/react": "workspace:*",
-    "@trace-kit/renderers": "workspace:*",
-    "@trace-kit/vue": "workspace:*",
+    "@nmdevs/trace-kit-core": "workspace:*",
+    "@nmdevs/trace-kit-react": "workspace:*",
+    "@nmdevs/trace-kit-renderers": "workspace:*",
+    "@nmdevs/trace-kit-vue": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "vue": "catalog:"

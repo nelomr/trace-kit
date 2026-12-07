@@ -3,7 +3,7 @@
 ## Requirements
 
 ### Requirement: Node `worker_threads` Host and Worker Adapters
-`@trace-kit/core/node` MUST export `adaptNodeWorker`, `createNodeWorkerFactory`,
+`@nmdevs/trace-kit-core/node` MUST export `adaptNodeWorker`, `createNodeWorkerFactory`,
 `createNodeParentPortEndpoint`, and `attachNodeDecimationWorker`:
 - `adaptNodeWorker(nodeWorker)` MUST adapt a `node:worker_threads` `Worker` instance to
   `WorkerLike`, translating EventEmitter `"message"`, `"error"`, and `"messageerror"` events into
@@ -38,10 +38,10 @@
   request cleanly
 
 ### Requirement: Strict Bundle Isolation From Browser and Root Subpaths
-`@trace-kit/core/node` MUST be the only subpath in `@trace-kit/core` that imports
-`node:worker_threads`. Neither `@trace-kit/core` (root `.`) nor `@trace-kit/core/worker` may import
+`@nmdevs/trace-kit-core/node` MUST be the only subpath in `@nmdevs/trace-kit-core` that imports
+`node:worker_threads`. Neither `@nmdevs/trace-kit-core` (root `.`) nor `@nmdevs/trace-kit-core/worker` may import
 or reference `node:worker_threads` or any other `node:*` builtin, and importing
-`@trace-kit/core/node` MUST perform zero top-level side effects (no worker spawning at import time).
+`@nmdevs/trace-kit-core/node` MUST perform zero top-level side effects (no worker spawning at import time).
 
 #### Scenario: Root and worker bundles contain zero node:worker_threads references
 - **GIVEN**: the built `packages/core/dist/` ESM and CJS outputs for `.` and `./worker`

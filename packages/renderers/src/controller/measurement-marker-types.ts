@@ -15,7 +15,7 @@ import type {
   PeakDetectionOptions,
   PeakDetectionResult,
   PeakPolarity,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { SpectrumEngineController } from "./types.js";
 
 /** Compositor-layer styling for `MeasurementMarkerOverlay` (default `zIndex: 25`). */

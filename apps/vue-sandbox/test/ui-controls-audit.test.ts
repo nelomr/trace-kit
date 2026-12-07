@@ -5,10 +5,10 @@ import {
   createViewportTransform,
   type TraceCollection,
   type ViewportTransform,
-} from "@trace-kit/core";
-import type { FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
-import type { ResizeObserverLike, ViewportDomain } from "@trace-kit/renderers/controller";
-import type { SpectrumEnginePlatformOptions } from "@trace-kit/vue";
+} from "@nmdevs/trace-kit-core";
+import type { FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
+import type { ResizeObserverLike, ViewportDomain } from "@nmdevs/trace-kit-renderers/controller";
+import type { SpectrumEnginePlatformOptions } from "@nmdevs/trace-kit-vue";
 import { createApp, h, nextTick } from "vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.ts";

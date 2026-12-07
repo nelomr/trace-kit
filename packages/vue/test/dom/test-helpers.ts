@@ -10,12 +10,12 @@ import {
   type TraceCollection,
   type ViewportTransform,
   type YAxisRegistration,
-} from "@trace-kit/core";
-import type { Canvas2DRendererOptions, FigureRenderer, FigureRendererKind } from "@trace-kit/renderers";
+} from "@nmdevs/trace-kit-core";
+import type { Canvas2DRendererOptions, FigureRenderer, FigureRendererKind } from "@nmdevs/trace-kit-renderers";
 import type {
   ResizeObserverCallbackLike,
   ResizeObserverLike,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 import type { SpectrumEnginePlatformOptions } from "../../src/types.js";
 
 export interface ResizableSurface {

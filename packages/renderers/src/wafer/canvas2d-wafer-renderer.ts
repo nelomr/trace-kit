@@ -33,7 +33,7 @@ import {
   type WaferGeometry,
   type WaferMapPayload,
   type WaferViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { ColorScaleGlFilterMode, ColorScaleGlSentinels } from "../color-scale-gl/index.js";
 import type { Canvas2DSurface } from "../surface.js";
 import {

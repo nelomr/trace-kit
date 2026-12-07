@@ -1,9 +1,9 @@
-import { createSpectrumDataPayload, commitPayloadRevision } from "@trace-kit/core";
+import { createSpectrumDataPayload, commitPayloadRevision } from "@nmdevs/trace-kit-core";
 import {
   createSpectrumEngineController,
   createViewportInteractionController,
   type ViewportDomain,
-} from "@trace-kit/renderers/controller";
+} from "@nmdevs/trace-kit-renderers/controller";
 
 const SAMPLE_COUNT = 100_000;
 const X_ORIGIN_NM = 1540;

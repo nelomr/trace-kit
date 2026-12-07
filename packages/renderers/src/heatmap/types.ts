@@ -1,5 +1,5 @@
 /**
- * Public TypeScript contracts and frozen defaults for `@trace-kit/renderers/heatmap`.
+ * Public TypeScript contracts and frozen defaults for `@nmdevs/trace-kit-renderers/heatmap`.
  *
  * Exposes exact 24 public types plus `DEFAULT_HEATMAP_STYLE` and `DEFAULT_HEATMAP_HYSTERESIS`.
  * Pure module: zero top-level side effects, zero DOM access at import time.
@@ -15,7 +15,7 @@ import type {
   MatrixDataPayload,
   RgbaTuple,
   ViewportTransform,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import type { Canvas2DSurface } from "../surface.js";
 import type { Gl2HeatmapContext } from "./webgl2-heatmap-frame.js";
 

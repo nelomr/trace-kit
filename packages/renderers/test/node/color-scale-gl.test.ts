@@ -9,7 +9,7 @@ import {
   createColorScaleLut,
   fillColorScaleLut,
   prepareColorScaleDomain,
-} from "@trace-kit/core";
+} from "@nmdevs/trace-kit-core";
 import { describe, expect, it } from "vitest";
 import {
   COLOR_SCALE_LUT_GLSL,
