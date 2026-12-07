@@ -67,6 +67,9 @@ jobs:
           # Sync package changelogs into the root CHANGELOG.md (matching dashboar-portfolio)
           node scripts/sync-root-changelog.mjs
 
+          # Sync StackBlitz starter template semver ranges with bumped workspace versions
+          node scripts/sync-stackblitz-versions.mjs
+
           if [[ -n $(git status --porcelain) ]]; then
             echo "Changes detected, committing version bumps..."
 

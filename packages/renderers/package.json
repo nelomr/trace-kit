@@ -114,7 +114,8 @@
   "files": [
     "dist",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "README.md"
   ],
   "publishConfig": {
     "access": "public"

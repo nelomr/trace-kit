@@ -31,7 +31,8 @@
   "files": [
     "dist",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "README.md"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
