@@ -158,7 +158,7 @@ jobs:
             else
               echo "Packing workspace-resolved tarball for ${pkg}@${ver}..."
               rm -f "$PACK_DIR"/*.tgz
-              pnpm --filter "${pkg}" pack --pack-destination "$PACK_DIR"
+              pnpm --dir "${dir}" pack --pack-destination "$PACK_DIR"
               tarball="$(ls -1 "$PACK_DIR"/*.tgz | head -n 1)"
 
               echo "Staging ${pkg}@${ver} via npm Trusted Publishing (OIDC)..."
