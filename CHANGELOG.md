@@ -5,6 +5,80 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1](https://github.com/nelomr/trace-kit/releases/tag/v1.1.1) (2026-12-07)
+
+### ⚡ Core Engine (`@nmdevs/trace-kit-core` @ 1.1.1)
+
+**Patch Changes**
+
+- [`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c) Thanks [@nelomr](https://github.com/nelomr)! - Include package-specific `README.md` documentation inside every published npm tarball (`files` array) and keep StackBlitz starter template versions automatically synchronized during automated releases.
+
+### ⚛️ React Components (`@nmdevs/trace-kit-react` @ 1.0.2)
+
+**Patch Changes**
+
+- [`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c) Thanks [@nelomr](https://github.com/nelomr)! - Include package-specific `README.md` documentation inside every published npm tarball (`files` array) and keep StackBlitz starter template versions automatically synchronized during automated releases.
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+
+### 🎨 Renderers (`@nmdevs/trace-kit-renderers` @ 1.1.1)
+
+**Patch Changes**
+
+- [`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c) Thanks [@nelomr](https://github.com/nelomr)! - Include package-specific `README.md` documentation inside every published npm tarball (`files` array) and keep StackBlitz starter template versions automatically synchronized during automated releases.
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+
+### 🖖 Vue Components (`@nmdevs/trace-kit-vue` @ 1.0.2)
+
+**Patch Changes**
+
+- [`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c) Thanks [@nelomr](https://github.com/nelomr)! - Include package-specific `README.md` documentation inside every published npm tarball (`files` array) and keep StackBlitz starter template versions automatically synchronized during automated releases.
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+
+### 📦 Trace Kit Docs (`@nmdevs/trace-kit-docs` @ 1.1.1)
+
+**Patch Changes**
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+  - @nmdevs/trace-kit-vue@1.0.2
+  - @nmdevs/trace-kit-react@1.0.2
+
+### 📦 Trace Kit Playground (`@nmdevs/trace-kit-playground` @ 0.0.19)
+
+**Patch Changes**
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+
+### 📦 Trace Kit React Sandbox (`@nmdevs/trace-kit-react-sandbox` @ 0.0.8)
+
+**Patch Changes**
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+  - @nmdevs/trace-kit-react@1.0.2
+
+### 📦 Trace Kit Vue Sandbox (`@nmdevs/trace-kit-vue-sandbox` @ 0.0.8)
+
+**Patch Changes**
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+  - @nmdevs/trace-kit-vue@1.0.2
+
+
 ## [1.1.0](https://github.com/nelomr/trace-kit/releases/tag/v1.1.0) (2026-12-02)
 
 ### ⚡ Core Engine (`@trace-kit/core` @ 1.1.0)

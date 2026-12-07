@@ -1,6 +1,6 @@
 {
   "name": "@nmdevs/trace-kit-vue",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-proxy, SSR-safe Vue 3 adapter for TraceKit spectrum visualization",
   "type": "module",
   "license": "MPL-2.0",

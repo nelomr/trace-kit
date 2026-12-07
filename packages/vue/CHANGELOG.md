@@ -1,5 +1,15 @@
 # @trace-kit/vue
 
+## 1.0.2
+
+### Patch Changes
+
+- [`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c) Thanks [@nelomr](https://github.com/nelomr)! - Include package-specific `README.md` documentation inside every published npm tarball (`files` array) and keep StackBlitz starter template versions automatically synchronized during automated releases.
+
+- Updated dependencies [[`64c9345`](https://github.com/nelomr/trace-kit/commit/64c934528a4b817589d95f84b71216ea3955416c)]:
+  - @nmdevs/trace-kit-core@1.1.1
+  - @nmdevs/trace-kit-renderers@1.1.1
+
 ## 1.0.1
 
 ### Patch Changes

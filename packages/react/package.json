@@ -1,6 +1,6 @@
 {
   "name": "@nmdevs/trace-kit-react",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Unmanaged-canvas, zero-overhead, SSR-safe React 18/19 adapter for TraceKit spectrum visualization",
   "type": "module",
   "license": "MPL-2.0",

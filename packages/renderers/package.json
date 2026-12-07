@@ -1,6 +1,6 @@
 {
   "name": "@nmdevs/trace-kit-renderers",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Headless Canvas2D/WebGL2 figure renderers for trace-kit",
   "type": "module",
   "license": "MPL-2.0",
