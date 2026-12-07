@@ -3,7 +3,9 @@
 > Changes: `workspace-test-harness-bootstrap` (initial), `playground-shell` (added the
 > DOM-capable second Vitest project entry), `browser-visual-regression-harness` (added the
 > browser-mode fifth Vitest project entry), `worker-streaming-transport` (added the
-> `core-worker-transfer` and `core-worker-shared` Playwright Chromium worker projects).
+> `core-worker-transfer` and `core-worker-shared` Playwright Chromium worker projects),
+> `benchmark-ci-and-deployment` (preserved 12-project root `vitest.config.ts` alongside dedicated
+> `vitest.coverage.config.ts`).
 
 ## Requirements
 
@@ -244,3 +246,11 @@ Root `vitest.config.ts` MUST register two projects for `@trace-kit/react`: `reac
 - **GIVEN**: Root `vitest.config.ts` with `react` and `react-dom` projects registered
 - **WHEN**: `pnpm --filter @trace-kit/react test` executes
 - **THEN**: Both Node SSR/build tests (`react`) and DOM/StrictMode/reactivity tests (`react-dom`) execute and pass
+
+### Requirement: Root `vitest.config.ts` Remains Untouched at Exact 12 Projects Alongside Dedicated Coverage Config
+Adding V8 per-glob coverage (`vitest.coverage.config.ts`) and cross-renderer projection equivalence tests (`packages/renderers/test/node/`) MUST leave root `vitest.config.ts` completely untouched at its exact `12`-project roster (`core`, `playground`, `renderers`, `renderers-dom`, `visual`, `engine-bench`, `core-worker-transfer`, `core-worker-shared`, `vue`, `vue-dom`, `react`, `react-dom`). Cross-renderer numeric projection equivalence and pan/zoom work-count tests MUST run inside the existing `renderers` Node project, and `/stress-test-lab` tests MUST run inside the existing `playground` project.
+
+#### Scenario: Root `vitest.config.ts` preserves all 12 projects byte-for-byte while `vitest.coverage.config.ts` handles V8 coverage
+- **GIVEN**: root `vitest.config.ts` and `vitest.coverage.config.ts` after Step 16 lands
+- **WHEN**: `test.projects` in `vitest.config.ts` is inspected and `pnpm --filter @trace-kit/renderers test`, `pnpm --filter @trace-kit/playground test`, and `pnpm run test:coverage` execute
+- **THEN**: `vitest.config.ts` still declares exactly `12` projects with zero edits, `renderers` executes the cross-renderer projection equivalence and work-count tests, `playground` executes the `/stress-test-lab` tests, and `vitest.coverage.config.ts` executes V8 per-glob coverage independently

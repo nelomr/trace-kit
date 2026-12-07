@@ -19,19 +19,22 @@
     "build": "pnpm exec turbo run build",
     "test": "pnpm exec turbo run test",
     "test:unit": "pnpm exec turbo run test:unit",
+    "test:coverage": "vitest run --config vitest.coverage.config.ts --coverage",
     "typecheck": "pnpm exec turbo run typecheck",
     "lint": "pnpm exec turbo run lint",
     "prepare": "husky",
     "change": "node scripts/add-changeset.mjs",
     "check:freshness": "node scripts/check-dependency-freshness.mjs",
     "verify:exports": "node scripts/verify-package-exports.mjs",
-    "verify:treeshaking": "node scripts/verify-treeshaking.mjs"
+    "verify:treeshaking": "node scripts/verify-treeshaking.mjs",
+    "verify:templates": "node scripts/verify-stackblitz-templates.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "catalog:",
     "@changesets/changelog-github": "^0.5.0",
     "@changesets/cli": "^2.27.0",
     "@vitest/browser-playwright": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "esbuild": "catalog:",
     "eslint": "catalog:",
     "husky": "^9.1.7",

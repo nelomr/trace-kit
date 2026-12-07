@@ -11,7 +11,9 @@
 > preservation of 12-project `vitest.config.ts`, `ES2022` target, and Node 24 toolchain),
 > `docs-portal` (`apps/docs` workspace integration preserving 12-project `vitest.config.ts`,
 > catalog prerelease policy, and type-aware ESLint; root README docs links; quad-surface GitHub
-> Pages staging workflow).
+> Pages staging workflow), `benchmark-ci-and-deployment` (root `test:coverage` and
+> `verify:templates` scripts, catalog-pinned `@vitest/coverage-v8`, zero new overrides, and
+> 12-route `/stress-test-lab` playground Pages build).
 
 ## Requirements
 
@@ -642,3 +644,24 @@ Both `README.md` (English) and `README.es.md` (Spanish) MUST be updated to link 
 - **GIVEN**: `README.md` and `README.es.md` at the repository root
 - **WHEN**: both files are inspected
 - **THEN**: each file links to `https://nelomr.github.io/trace-kit/docs/`, lists `apps/docs` in the repository tree, and includes `pnpm --filter @trace-kit/docs dev`
+
+### Requirement: Root Coverage and Template Scripts, Catalog Pinning, and Zero New Overrides
+Root `package.json` MUST declare:
+1. `"@vitest/coverage-v8": "catalog:"` in `devDependencies` (consuming the existing `pnpm-workspace.yaml` catalog entry without introducing any literal version range or new `pnpm.overrides` entry).
+2. `"test:coverage": "vitest run --config vitest.coverage.config.ts --coverage"` in `scripts`.
+3. `"verify:templates": "node scripts/verify-stackblitz-templates.mjs"` in `scripts`.
+
+`pnpm audit --audit-level=moderate` MUST continue to exit `0` with `0` moderate or higher vulnerabilities, and `packages/{core,renderers,vue,react}/src/**` MUST remain unmodified (`+0 B` bundle impact).
+
+#### Scenario: Root package.json follows catalog discipline, adds zero overrides, and passes audit cleanly
+- **GIVEN**: root `package.json` and `pnpm-workspace.yaml` after Step 16 lands
+- **WHEN**: `scripts/verify-catalog-discipline.mjs`, `packages/core/test/catalog-discipline.test.ts`, and `pnpm audit --audit-level=moderate` run
+- **THEN**: `devDependencies["@vitest/coverage-v8"] === "catalog:"`, `scripts["test:coverage"]` and `scripts["verify:templates"]` exist, `pnpm.overrides` contains zero new entries beyond `esbuild`, and `pnpm audit --audit-level=moderate` reports `0` vulnerabilities
+
+### Requirement: Quad-Surface GitHub Pages Workflow Publishes the 12-Route Playground Including `/stress-test-lab`
+`.github/workflows/pages.yml` MUST continue staging all four static surfaces (`/`, `/vue/`, `/react/`, `/docs/`) under `_site/` with `_site/.nojekyll`, and building `@trace-kit/playground` with `PLAYGROUND_BASE: /trace-kit/` MUST bundle the 12th route (`/stress-test-lab`) into `apps/playground/dist/` with zero COOP/COEP header requirements.
+
+#### Scenario: Production build of `@trace-kit/playground` for `/trace-kit/` includes `/stress-test-lab`
+- **GIVEN**: `apps/playground` with `/stress-test-lab` registered in `apps/playground/src/views/index.ts`
+- **WHEN**: `PLAYGROUND_BASE=/trace-kit/ pnpm --filter @trace-kit/playground build` executes
+- **THEN**: the Vite production build exits `0` and produces `apps/playground/dist/index.html` and bundled assets containing the `/stress-test-lab` route without requiring COOP/COEP headers

@@ -203,7 +203,7 @@ function fieldText(container: HTMLElement, field: string): string {
 }
 
 describe("/spectral-heatmap route registration", () => {
-  it("registers /spectral-heatmap additively in views/index.ts with 11 total routes, appears on /home, and has zero vue/react dependencies", async () => {
+  it("registers /spectral-heatmap additively in views/index.ts with 12 total routes, appears on /home, and has zero vue/react dependencies", async () => {
     await import("../../src/views/index.js");
     const paths = registeredViews()
       .map((v) => v.path)
@@ -218,6 +218,7 @@ describe("/spectral-heatmap route registration", () => {
       "/multi-chart-sync",
       "/spectral-heatmap",
       "/streaming-transport",
+      "/stress-test-lab",
       "/svg-export",
       "/viewport-interaction",
       "/wafer-die-map",

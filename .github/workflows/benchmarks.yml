@@ -1,0 +1,72 @@
+name: Benchmarks (Informational)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly on Monday at 06:00 UTC
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  core-benchmarks:
+    name: Core Micro-Benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build @trace-kit/core
+        run: pnpm --filter @trace-kit/core build
+
+      - name: Run @trace-kit/core micro-benchmarks (informational)
+        run: pnpm --filter @trace-kit/core bench
+
+      - name: Publish benchmark summary to GITHUB_STEP_SUMMARY
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const data = JSON.parse(fs.readFileSync("packages/core/bench/bench-results.json", "utf8"));
+            const lines = [
+              "## TraceKit Core Micro-Benchmarks (Informational)",
+              "",
+              `- **Node**: \`${data.runner.node}\` (${data.runner.platform}/${data.runner.arch})`,
+              `- **CPU**: \`${data.runner.cpuModel}\``,
+              `- **Recorded**: \`${data.createdAt}\``,
+              "",
+              "| Benchmark | Median | p95 | Min | Max | Iterations | Warmup |",
+              "|---|---:|---:|---:|---:|---:|---:|",
+            ];
+            for (const [name, m] of Object.entries(data.benchmarks)) {
+              const unit = m.unit || "ms";
+              lines.push(
+                `| \`${name}\` | ${Number(m.median).toFixed(3)} ${unit} | ${Number(m.p95).toFixed(3)} ${unit} | ${Number(m.min).toFixed(3)} ${unit} | ${Number(m.max).toFixed(3)} ${unit} | ${m.iterations} | ${m.warmup} |`,
+              );
+            }
+            lines.push("", "_Informational run only — no blocking wall-clock thresholds are asserted._", "");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+          '
+
+      - name: Upload bench-results.json artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-bench-results
+          path: packages/core/bench/bench-results.json
+          if-no-files-found: error

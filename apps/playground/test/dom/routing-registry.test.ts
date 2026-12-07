@@ -31,7 +31,7 @@ describe("route registry", () => {
 });
 
 describe("the real view registration", () => {
-  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync, /measurement-markers, /wafer-die-map and /spectral-heatmap once views/index.ts is imported, and nothing else it didn't already have", async () => {
+  it("resolves exactly /home, /core-math, /svg-export, /engine-parity, /streaming-transport, /engine-controller, /viewport-interaction, /multi-chart-sync, /measurement-markers, /wafer-die-map, /spectral-heatmap and /stress-test-lab once views/index.ts is imported, and nothing else it didn't already have", async () => {
     const before = registeredViews().map((view) => view.path);
     await import("../../src/views/index.js");
     const after = registeredViews().map((view) => view.path);
@@ -45,6 +45,7 @@ describe("the real view registration", () => {
       "/multi-chart-sync",
       "/spectral-heatmap",
       "/streaming-transport",
+      "/stress-test-lab",
       "/svg-export",
       "/viewport-interaction",
       "/wafer-die-map",
@@ -67,5 +68,9 @@ describe("the real view registration", () => {
     expect(heatmapView).toBeDefined();
     expect(heatmapView?.label).toBe("Spectral Heatmap");
     expect(typeof heatmapView?.mount).toBe("function");
+    const stressView = resolveView(asRoutePath("/stress-test-lab"));
+    expect(stressView).toBeDefined();
+    expect(stressView?.label).toBe("Stress-Test Lab");
+    expect(typeof stressView?.mount).toBe("function");
   });
 });

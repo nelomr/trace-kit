@@ -30,7 +30,8 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 [**Docs Portal**](https://nelomr.github.io/trace-kit/docs/) •
 [**React 19 OSA Live**](https://nelomr.github.io/trace-kit/react/) •
 [**Vue 3 OSA Live**](https://nelomr.github.io/trace-kit/vue/) •
-[**Vanilla Lab (11 Views)**](https://nelomr.github.io/trace-kit/) •
+[**Vanilla Lab (12 Views)**](https://nelomr.github.io/trace-kit/) •
+[**Stress-Test Lab**](https://nelomr.github.io/trace-kit/#/stress-test-lab) •
 [**Key Highlights**](#key-highlights) •
 [**Packages & Budgets**](#packages--bundle-budgets) •
 [**Architecture**](#architecture) •
@@ -89,7 +90,17 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 | **[Documentation Portal](https://nelomr.github.io/trace-kit/docs/)** | VitePress 2 + Vue 3 + React 19 islands | Complete 7-section engineering manual, 13-entrypoint API reference, synchronized `Vue 3 / React 19 / Vanilla TS` code switcher, and interactive WebGL2/Canvas2D live demos |
 | **[React 19 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@trace-kit/react` + React 19 | $\pi$-phase-shifted FBG `4.0 pm` notch at `1550.000100 nm`, ITU-T G.694.1 100 GHz C-band DWDM grid, 60 Hz Path A streaming, `dBm <-> mW (Log10)`, Split Compare with Dual Echo Guard, and live Accessibility & Keyboard Inspector |
 | **[Vue 3 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@trace-kit/vue` + Vue 3 | 1:1 optical physics parity, Canvas2D $\leftrightarrow$ WebGL2 atomic swap telemetry, optional Web Worker decimation, `WEBGL_lose_context` recovery, and lossless SVG / CSV / NumPy `.npy` export |
-| **[Vanilla Laboratory Workbench (11 Views)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Zero-framework suite: LTTB vs. Min-Max, dual-engine parity, SVG/CSV/`.npy` export, streaming buffers, viewport gestures, multi-chart crosshair & range sync, analytical measurement markers (FWHM / $Q$ / FSR), 50k-die wafer maps, and 2D spectral heatmaps |
+| **[Vanilla Laboratory Workbench (12 Views)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Zero-framework suite: LTTB vs. Min-Max, dual-engine parity, SVG/CSV/`.npy` export, streaming buffers, viewport gestures, multi-chart crosshair & range sync, analytical measurement markers (FWHM / $Q$ / FSR), 50k-die wafer maps, 2D spectral heatmaps, and the **[Stress-Test Lab (`#/stress-test-lab`)](https://nelomr.github.io/trace-kit/#/stress-test-lab)** (up to `1,000,000` samples, 0-GC telemetry ring, second-rAF TTFP) |
+
+### StackBlitz Starter Templates (Zero COOP/COEP)
+
+All three starter templates are self-contained Vite + TypeScript projects under `MPL-2.0` that require **zero** `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy` headers and are verified offline in CI via `pnpm run verify:templates`:
+
+| Starter Template | Stack | Source Directory | Open in StackBlitz |
+|---|---|---|---|
+| **Vanilla TypeScript** | `@trace-kit/core` + `@trace-kit/renderers/controller` | [`examples/stackblitz/vanilla/`](./examples/stackblitz/vanilla/) | [Launch Vanilla Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
+| **Vue 3** | `@trace-kit/vue` + `markRaw` / `shallowRef` | [`examples/stackblitz/vue/`](./examples/stackblitz/vue/) | [Launch Vue 3 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
+| **React 19** | `@trace-kit/react` + `useRef` isolation | [`examples/stackblitz/react/`](./examples/stackblitz/react/) | [Launch React 19 Starter](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
 
 ---
 
@@ -120,11 +131,13 @@ trace-kit/
 │   ├── vue/            # Vue 3 adapter: TraceSpectrumViewer, useSpectrumEngine, snapshotDomain
 │   └── react/          # React 18/19 adapter: TraceSpectrumViewer, useSpectrumEngine, snapshotDomain
 ├── apps/
-│   ├── playground/     # Vanilla TypeScript workbench (11 interactive views)
+│   ├── playground/     # Vanilla TypeScript workbench (12 interactive views, incl. /stress-test-lab)
 │   ├── vue-sandbox/    # OSA-1550 Optical Spectrum Analyzer (Vue 3)
 │   ├── react-sandbox/  # OSA-1550 Optical Spectrum Analyzer + A11y Inspector (React 19)
 │   └── docs/           # Interactive VitePress 2 documentation portal
-└── scripts/            # Automated package export & tree-shaking verification gates
+├── examples/
+│   └── stackblitz/     # Self-contained zero-COOP/COEP Vite + TS starters (vanilla, vue, react)
+└── scripts/            # Automated exports, tree-shaking, and StackBlitz template verification gates
 ```
 
 ### Decoupled Pipeline
@@ -393,15 +406,15 @@ heatmap.setPayload(matrix);
 - **0-GC Hot-Path Gates**: Node.js `--expose-gc` + `PerformanceObserver({ entryTypes: ['gc'] })` test suites proving **0 GC events** across decimation, viewport transforms, analytical metrology, colormap LUTs, wafer analytics, and 2D matrix kernels.
 - **ESLint Hot-Path AST Rules**: Custom flat-config AST rules banning loop allocations, closures, `for...of`, and transcendental `Math.*` calls inside loops across core hot paths, `webgl2-wafer-frame.ts`, and `webgl2-heatmap-frame.ts`.
 - **Browser Visual & Recovery Probes**: Headless Chromium Playwright tests validating Canvas2D vs. WebGL2 structural parity, `256x1 RGBA8` LUT pixel fidelity (`±4` RGB), `R32F` & `RG8` parity, 4-tap NaN-safe bilinear interpolation, `texSubImage2D` partial-row updates, and real `WEBGL_lose_context` -> `restoreContext()` zero-mismatch recovery.
-- **Package Export & Bundle Gates**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` under `node16` + `bundler`, ESM/CJS/SSR across **13 entrypoints / 26 loads**) and `pnpm run verify:treeshaking` (**13 consumer slices, 0 warnings**).
+- **Package Export, Bundle, Coverage & Template Gates**: `pnpm run verify:exports` (`publint`, `attw --profile node16`, `tsc` under `node16` + `bundler`, ESM/CJS/SSR across **13 entrypoints / 26 loads**), `pnpm run verify:treeshaking` (**13 consumer slices, 0 warnings**), `pnpm run test:coverage` (per-glob V8 coverage gate `>= 90%` on `@trace-kit/core` `decimation`, `analysis`, and `viewport`), and `pnpm run verify:templates` (offline anti-rot verification of all 3 zero-COOP/COEP StackBlitz starter templates).
 
 ---
 
 ## Roadmap
 
-Steps 1 through **15** are implemented and verified against [`openspec/roadmap.yaml`](openspec/roadmap.yaml):
+All **16** roadmap milestones (`Steps 1 through 16`, 28 total SDD changes including fractional milestones) are implemented, verified, and archived against [`openspec/roadmap.yaml`](openspec/roadmap.yaml):
 
-- **Step 16 (`benchmark-ci-and-deployment`)**: Automated continuous benchmark regression tracking and dashboard.
+- **Post-v1.x Backlog**: `webgpu-compute-decimation` (GPU compute-shader decimation behind the existing `DecimationPort` contract).
 
 ---
 
@@ -418,13 +431,15 @@ pnpm run typecheck
 pnpm run lint
 pnpm exec turbo run test --concurrency=2
 
-# Run packaging, tree-shaking, and real Chromium visual probes
+# Run per-glob V8 coverage, packaging, tree-shaking, template, and Chromium visual gates
+pnpm run test:coverage
 pnpm run verify:exports
 pnpm run verify:treeshaking
+pnpm run verify:templates
 pnpm --filter @trace-kit/renderers run test:visual
 
 # Launch interactive applications locally
-pnpm --filter @trace-kit/playground dev      # Vanilla Workbench (11 views)
+pnpm --filter @trace-kit/playground dev      # Vanilla Workbench (12 views, incl. /stress-test-lab)
 pnpm --filter @trace-kit/vue-sandbox dev     # Vue 3 OSA-1550 Sandbox
 pnpm --filter @trace-kit/react-sandbox dev   # React 19 OSA-1550 Sandbox
 pnpm --filter @trace-kit/docs dev            # VitePress 2 Documentation Portal

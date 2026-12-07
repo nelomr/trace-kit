@@ -28,6 +28,7 @@ export default tseslint.config(
       "**/.vitepress/dist/**",
       "**/test/fixtures/**",
       "**/bench/fixtures/**",
+      "examples/**",
       "**/node_modules/**",
     ],
   },

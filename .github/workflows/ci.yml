@@ -86,6 +86,9 @@ jobs:
       - name: Lint-rules ban is enforced (regression meta-test)
         run: pnpm exec vitest run packages/core/test/lint-rules.test.ts
 
+      - name: Per-glob V8 coverage gate (core math)
+        run: pnpm run test:coverage
+
       - name: Verify test:browser task is non-vacuous
         run: node scripts/verify-turbo-ran.mjs test:browser
 
@@ -151,6 +154,9 @@ jobs:
       - name: Verify ESM tree-shaking, zero warnings, and byte budgets
         run: pnpm run verify:treeshaking
 
+      - name: Verify StackBlitz starter templates
+        run: pnpm run verify:templates
+
       - name: Dependency freshness (documentation only, not a blocking gate)
         run: |
           echo "Freshness is enforced manually, not by CI. Before updating a dependency, run:"
@@ -168,7 +174,8 @@ jobs:
             "pnpm exec turbo run test --concurrency=2" \
             "pnpm exec turbo run build" \
             "pnpm run verify:exports" \
-            "pnpm run verify:treeshaking"; do
+            "pnpm run verify:treeshaking" \
+            "pnpm run verify:templates"; do
             echo "::group::$CMD"
             OUTPUT="$($CMD 2>&1)" || true
             echo "$OUTPUT"

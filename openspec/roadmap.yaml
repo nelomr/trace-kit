@@ -912,7 +912,25 @@ changes:
     name: benchmark-ci-and-deployment
     prerequisites: 
       - docs-portal
-    capabilities: not_yet_specified
+    capabilities:
+      - name: benchmark-ci-workflow
+        deltas: [ADDED]
+      - name: ci-quality-gate
+        deltas: [ADDED, MODIFIED]
+      - name: cross-renderer-projection-equivalence
+        deltas: [ADDED]
+      - name: per-glob-coverage-gate
+        deltas: [ADDED]
+      - name: playground-routing
+        deltas: [ADDED, MODIFIED]
+      - name: playground-stress-test-lab
+        deltas: [ADDED]
+      - name: stackblitz-templates-gate
+        deltas: [ADDED]
+      - name: test-harness
+        deltas: [ADDED]
+      - name: workspace-toolchain
+        deltas: [ADDED]
 
 # ---------------------------------------------------------------------------------------------
 # Backlog — deliberately NOT scheduled for 1.0.0

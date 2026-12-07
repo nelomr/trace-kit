@@ -145,12 +145,24 @@ controller.setDomain(1520, 1600, -80, 0);
 controller.render();
 
 // On teardown:
-// interaction.destroy();
-// controller.destroy();
+// interaction.dispose();
+// controller.dispose();
 ```
 
 </template>
 </FrameworkBlock>
+
+## StackBlitz Starter Templates (Zero COOP/COEP)
+
+Run TraceKit directly in the browser with three self-contained Vite + TypeScript starter templates (`MPL-2.0`). None of these templates require `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy` headers, ensuring full compatibility with StackBlitz embeds and static hosts such as GitHub Pages:
+
+| Template | Stack | Repository Path | StackBlitz |
+|---|---|---|---|
+| **Vanilla TypeScript** | `@trace-kit/core` + `@trace-kit/renderers/controller` | [`examples/stackblitz/vanilla/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla) |
+| **Vue 3** | `@trace-kit/vue` (`markRaw` + `shallowRef`) | [`examples/stackblitz/vue/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/vue) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue) |
+| **React 19** | `@trace-kit/react` (`useRef` isolation) | [`examples/stackblitz/react/`](https://github.com/nelomr/trace-kit/tree/main/examples/stackblitz/react) | [Open in StackBlitz](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react) |
+
+To benchmark up to `1,000,000` samples interactively across Lorentzian, Fano, Fabry-Perot, and Gaussian optical line shapes, open the [Stress-Test Lab (`#/stress-test-lab`)](https://nelomr.github.io/trace-kit/#/stress-test-lab) inside the 12-view [Vanilla Laboratory Workbench](https://nelomr.github.io/trace-kit/).
 
 ## Packages & 13 Isolated Entrypoints
 

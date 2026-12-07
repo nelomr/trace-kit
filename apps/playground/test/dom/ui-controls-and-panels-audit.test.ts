@@ -100,8 +100,8 @@ describe("shared options panel docking & collapse audit", () => {
   });
 });
 
-describe("all 11 views registration and non-overlapping UI audit", () => {
-  it("registers all 11 playground views and contains zero hardcoded fixed-overlay workarounds", async () => {
+describe("all 12 views registration and non-overlapping UI audit", () => {
+  it("registers all 12 playground views and contains zero hardcoded fixed-overlay workarounds", async () => {
     await import("../../src/views/index.js");
 
     const paths = registeredViews().map((v) => v.path);
@@ -117,6 +117,7 @@ describe("all 11 views registration and non-overlapping UI audit", () => {
       "/measurement-markers",
       "/wafer-die-map",
       "/spectral-heatmap",
+      "/stress-test-lab",
     ];
     for (const expected of expectedPaths) {
       expect(paths).toContain(expected);
@@ -137,6 +138,7 @@ describe("all 11 views registration and non-overlapping UI audit", () => {
       "measurement-markers/mount.ts",
       "wafer-die-map/mount.ts",
       "spectral-heatmap/mount.ts",
+      "stress-test-lab/mount.ts",
     ];
 
     for (const rel of viewFiles) {

@@ -61,6 +61,15 @@ TraceKit separates numerical computation, headless rendering, and framework stat
 
 TraceKit **v1.1.0** is distributed under the **Mozilla Public License 2.0 (`MPL-2.0`)** — OSI-approved file-level copyleft that allows commercial and proprietary integration while keeping direct modifications to TraceKit source files open. See [Getting Started](/guide/getting-started) for licensing details and installation, or explore the standalone live applications:
 
-- [Vanilla Laboratory Workbench (11 Views)](https://nelomr.github.io/trace-kit/)
+- [Vanilla Laboratory Workbench (12 Views)](https://nelomr.github.io/trace-kit/)
+- [Stress-Test Lab (`#/stress-test-lab` — 1M Samples, 0-GC Frame Telemetry)](https://nelomr.github.io/trace-kit/#/stress-test-lab)
 - [Vue 3 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)
 - [React 19 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)
+
+## StackBlitz Starter Templates (Zero COOP/COEP)
+
+Self-contained Vite + TypeScript starters (`MPL-2.0`) that require **zero** `Cross-Origin-Opener-Policy` or `Cross-Origin-Embedder-Policy` headers:
+
+- [Vanilla TypeScript Starter (`examples/stackblitz/vanilla`)](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vanilla)
+- [Vue 3 Starter (`examples/stackblitz/vue`)](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/vue)
+- [React 19 Starter (`examples/stackblitz/react`)](https://stackblitz.com/github/nelomr/trace-kit/tree/main/examples/stackblitz/react)

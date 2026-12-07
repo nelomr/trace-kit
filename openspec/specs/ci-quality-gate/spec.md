@@ -6,7 +6,9 @@
 > prohibition), `package-exports-and-treeshaking-gates` (added blocking `verify:exports` and
 > `verify:treeshaking` CI steps and extended the `DEP0169`-only deprecation scan to cover both),
 > `docs-portal` (added `@trace-kit/docs` VitePress SSG production build and portal test suite to
-> Turborepo CI tasks).
+> Turborepo CI tasks), `benchmark-ci-and-deployment` (added blocking `test:coverage` and
+> `verify:templates` CI steps and extended the `DEP0169`-only deprecation scan to cover
+> `verify:templates`).
 
 ## Requirements
 
@@ -133,20 +135,12 @@ is introduced silently.
   existing invocation continues to observe it as part of its planned/executed task set
 
 ### Requirement: No Repository Command Emits a Deprecation Warning Caused by Repository Code
-Running any of the repository's declared verification commands — `pnpm exec turbo run typecheck`,
-`pnpm exec turbo run lint`, `pnpm run test`, `pnpm exec turbo run build`, `pnpm run verify:exports`,
-and `pnpm run verify:treeshaking` — MUST NOT emit a Node runtime deprecation warning
-(`[DEP####] DeprecationWarning`) that is attributable to code in this repository. Warnings
-originating in a third-party tool rather than in repository code remain outside this requirement
-and MUST NOT be worked around by suppressing warnings globally: `DEP0169` (`url.parse()`), emitted
-by pnpm 9.15.4, remains the sole allowlisted code. Suppressing warnings — via
-`NODE_OPTIONS=--no-deprecation`, `--no-warnings`, `process.removeAllListeners("warning")`, or
-stream filtering — MUST NOT be used to satisfy this requirement.
+Running any of the repository's declared verification commands — `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run test --concurrency=2`, `pnpm exec turbo run build`, `pnpm run verify:exports`, `pnpm run verify:treeshaking`, and `pnpm run verify:templates` — MUST NOT emit a Node runtime deprecation warning (`[DEP####] DeprecationWarning`) that is attributable to code in this repository. Warnings originating in a third-party tool rather than in repository code remain outside this requirement and MUST NOT be worked around by suppressing warnings globally: `DEP0169` (`url.parse()`), emitted by pnpm 9.15.4, remains the sole allowlisted code. Suppressing warnings — via `NODE_OPTIONS=--no-deprecation`, `--no-warnings`, `process.removeAllListeners("warning")`, or stream filtering — MUST NOT be used to satisfy this requirement.
 
-#### Scenario: All declared CI verification commands including `verify:exports` and `verify:treeshaking` emit zero unexpected Node deprecation warnings
+#### Scenario: All declared CI verification commands including `verify:templates` emit zero unexpected Node deprecation warnings
 - **GIVEN**: `.github/workflows/ci.yml` running on Node 24 with `ALLOWLIST="DEP0169"`
-- **WHEN**: the `No unexpected deprecation warnings` step executes `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm run test`, `pnpm exec turbo run build`, `pnpm run verify:exports`, and `pnpm run verify:treeshaking`
-- **THEN**: zero `[DEP####]` codes outside `DEP0169` appear in the combined output of any command, and none of `package.json`, `scripts/`, `turbo.json`, `vitest.config.ts`, or `.github/workflows/ci.yml` uses `--no-deprecation`, `--no-warnings`, or `removeAllListeners("warning")`
+- **WHEN**: the `No unexpected deprecation warnings` step executes `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run test --concurrency=2`, `pnpm exec turbo run build`, `pnpm run verify:exports`, `pnpm run verify:treeshaking`, and `pnpm run verify:templates`
+- **THEN**: zero `[DEP####]` codes outside `DEP0169` appear in the combined output of any command, and none of `package.json`, `scripts/`, `turbo.json`, `vitest.config.ts`, `vitest.coverage.config.ts`, or `.github/workflows/ci.yml` uses `--no-deprecation`, `--no-warnings`, or `removeAllListeners("warning")`
 
 #### Scenario: `pnpm run test` emits no DEP0152 warning
 - **GIVEN**: the repository after this change, on Node 24
@@ -201,3 +195,11 @@ stream filtering — MUST NOT be used to satisfy this requirement.
 - **GIVEN**: `apps/docs/package.json` registered in the workspace and `.github/workflows/ci.yml` running Turborepo tasks
 - **WHEN**: `node scripts/verify-turbo-ran.mjs build`, `typecheck`, `lint`, and `test` inspect the task graph and `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run test --concurrency=2`, and `pnpm exec turbo run build` execute
 - **THEN**: `@trace-kit/docs` appears as a runnable task in all four Turborepo graphs, executes non-zero tests, produces `apps/docs/.vitepress/dist/index.html`, and exits `0` with zero unexpected Node deprecation warnings outside `DEP0169`
+
+### Requirement: Blocking Per-Glob Coverage and StackBlitz Template Gates in CI With Zero Wall-Clock Assertions
+`.github/workflows/ci.yml` MUST execute both `pnpm run test:coverage` (in a dedicated non-timed step strictly isolated from performance benchmarks) and `pnpm run verify:templates` as required, blocking quality-gate steps (neither step MAY set `continue-on-error: true`). `.github/workflows/ci.yml` MUST NOT add any wall-clock millisecond or FPS assertion as a blocking gate (per `exploration.md` §1.5 and §7 decision 3).
+
+#### Scenario: CI workflow runs `test:coverage` and `verify:templates` as blocking steps without wall-clock benchmark gates
+- **GIVEN**: `.github/workflows/ci.yml` after Step 16 lands
+- **WHEN**: the `quality` job steps are inspected
+- **THEN**: `pnpm run test:coverage` and `pnpm run verify:templates` both appear as blocking steps (no `continue-on-error: true`), neither step invokes any benchmark script, and no step in `ci.yml` executes `bench` or asserts wall-clock ms/FPS ceilings

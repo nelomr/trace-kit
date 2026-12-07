@@ -11,3 +11,4 @@ import "./multi-chart-sync/register.ts";
 import "./measurement-markers/register.ts";
 import "./wafer-die-map/register.ts";
 import "./spectral-heatmap/register.ts";
+import "./stress-test-lab/register.ts";

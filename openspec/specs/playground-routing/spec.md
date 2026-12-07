@@ -5,10 +5,10 @@
 ### Requirement: Additive Route Registration
 The route registry MUST resolve exactly the set of registered views, and registering an additional view MUST require no edit to the shell (no switch statement, no central view list to modify). The set of registered views is exactly the set of modules imported by the one registration file `apps/playground/src/views/index.ts`.
 
-#### Scenario: The registry resolves exactly the 11 registered views
+#### Scenario: The registry resolves exactly the 12 registered views
 - **GIVEN**: the playground with every view module imported by `apps/playground/src/views/index.ts` registered
 - **WHEN**: the registry's list of resolvable paths is inspected
-- **THEN**: it equals exactly the 11-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`, `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, `/multi-chart-sync`, `/measurement-markers`, `/wafer-die-map`, and `/spectral-heatmap`, and no other path
+- **THEN**: it equals exactly the 12-route set `/home`, `/core-math`, `/svg-export`, `/engine-parity`, `/streaming-transport`, `/engine-controller`, `/viewport-interaction`, `/multi-chart-sync`, `/measurement-markers`, `/wafer-die-map`, `/spectral-heatmap`, and `/stress-test-lab`, and no other path
 
 ### Requirement: Landing View and Default Route
 A `/home` view MUST be registered, listing every other registered view (read from the registry
@@ -199,3 +199,16 @@ The spectral heatmap view (`playground-spectral-heatmap-view`) MUST be registere
 - **GIVEN**: `/home` mounted with all registered views
 - **WHEN**: its navigation links are enumerated
 - **THEN**: one link targets `/spectral-heatmap` with the label `"Spectral Heatmap"` without any edit to the `/home` view source
+
+### Requirement: The Stress-Test Lab View Registers at `/stress-test-lab` Without Shell Edits
+The stress-test lab view (`playground-stress-test-lab`) MUST be registered through the registry's registration function at the path `/stress-test-lab` with the label `"Stress-Test Lab"`, a mount function, and an unmount function, from `apps/playground/src/views/stress-test-lab/register.ts` imported additively by `apps/playground/src/views/index.ts`. Registering it MUST require no edit to shell, router, or `/home` landing view sources, MUST introduce zero `vue` or `react` dependencies into `apps/playground/package.json`, and MUST appear automatically as a link on `/home`.
+
+#### Scenario: The route resolves to the stress-test lab view
+- **GIVEN**: the playground with all views registered
+- **WHEN**: the registry resolves `/stress-test-lab`
+- **THEN**: it returns the stress-test lab view's mount function
+
+#### Scenario: The landing view lists `/stress-test-lab` automatically
+- **GIVEN**: `/home` mounted with all registered views
+- **WHEN**: its navigation links are enumerated
+- **THEN**: one link targets `/stress-test-lab` with the label `"Stress-Test Lab"` without any edit to the `/home` view source
