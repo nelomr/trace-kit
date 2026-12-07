@@ -892,7 +892,21 @@ changes:
       - dom-a11y-layer
       - analytical-measurement-markers
       - spectral-heatmap-engine
-    capabilities: not_yet_specified
+    capabilities:
+      - name: ci-quality-gate
+        deltas: [ADDED, MODIFIED]
+      - name: docs-client-only-islands
+        deltas: [ADDED]
+      - name: docs-content-architecture
+        deltas: [ADDED]
+      - name: docs-framework-switcher
+        deltas: [ADDED]
+      - name: docs-portal-app
+        deltas: [ADDED]
+      - name: docs-webgl-spa-cleanup
+        deltas: [ADDED]
+      - name: workspace-toolchain
+        deltas: [ADDED, MODIFIED]
 
   - order: 16
     name: benchmark-ci-and-deployment

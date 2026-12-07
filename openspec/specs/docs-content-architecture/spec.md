@@ -1,0 +1,28 @@
+# Capability: docs-content-architecture
+
+> Changes: `docs-portal` (Step 15)
+
+## Requirements
+
+### Requirement: Complete Seven-Section Documentation Coverage
+`apps/docs` MUST organize its sidebar navigation and markdown pages into seven comprehensive technical sections covering every capability shipped in Steps 1 through 14.5:
+1. **Getting Started & Architecture Overview**: Installation, dual-engine architecture (`Canvas2DRenderer` <-> `WebGL2FigureRenderer`), zero-copy branded buffers (`XBuffer`, `YBuffer`, `IndexBuffer`, `MatrixBuffer`), zero-GC hot-path discipline, tree-shaking & package subpaths (4 packages, 13 entrypoints, measured gzip ceilings), and MPL-2.0 licensing (`LICENSE` + `NOTICE`, `v1.1.0` history).
+2. **Mathematical Foundations**: `lttb`, `minMaxEnvelope`, `minMaxEnvelopeIndices`, `BREAK_INDEX` gap sentinels, logarithmic & multi-axis `ViewportTransform` (`createViewportTransform`, `createAxisTransforms`, `Y_SCALE_KIND_LINEAR`, `Y_SCALE_KIND_LOG`), sub-sample interpolation (`interpolateSampleAtX`, `refineExtremumVertex`), prominence peak/valley detection (`detectPeaks`), optical parameter extraction (`extractOpticalFwhm`, `extractOpticalQFactor`, `extractOpticalFsr`), and 256-entry perceptually uniform color scale LUTs (`createColorScaleLut`, `fillColorScaleLut`, `sampleColorScaleLutRgba`).
+3. **Streaming & Worker Transport**: Pooled single-ownership transferable buffers (`collectTransferList`, `SATURATED`, `SlotState`), backpressure telemetry (`TransportStatsView`, `StatCounter`), incremental ring buffer (`createRawSampleRing`, `createBucketAccumulator`, `ingestBatch`), `createWorkerDecimationPort` with injected `workerFactory`, optional runtime-detected `SharedArrayBuffer` SPSC path (`detectTransportCapabilities`), and Node `worker_threads` adapter (`@trace-kit/core/node`).
+4. **Renderers & Export**: `Canvas2DRenderer`, `WebGL2FigureRenderer` (`@trace-kit/renderers/webgl2`) instanced quad pipeline + `WEBGL_lose_context` recovery, `SpectrumEngineController` (`@trace-kit/renderers/controller`) hysteresis & `createViewportInteractionController`, lossless `exportToSvg` (`@trace-kit/renderers/svg`) + `@trace-kit/renderers/font`, and pre-decimation raw viewport export (`resolveSampleWindow`, `exportCsv`, `exportNpy`).
+5. **Framework Adapters & Accessibility**: `@trace-kit/vue` (`TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain`, `shallowRef`/`markRaw` reactivity isolation), `@trace-kit/react` (`TraceSpectrumViewer`, `useSpectrumEngine`, `snapshotDomain`, unmanaged `useRef` + Path A zero-re-render streaming), WCAG 2.1 AA / EN 301 549 DOM A11y layer (`projectA11yTable`, `sr-only` table, debounced `aria-live`, keyboard viewport controls), paired with the live hydration-safe `FrameworkSwitcher` and client-only React island demo.
+6. **Multi-Chart Sync & Measurement Markers**: `createCrosshairSyncBus`, `createCrosshairController`, `attachBroadcastSync` / `createBrowserBroadcastBridge`, `createRangeSelectionController`, and `createMeasurementMarkerController` (domain-anchored markers, log/dB-aware `computeMarkerDelta`, FWHM / Q / FSR readouts).
+7. **2D Scientific Visualizations**: Wafer Die Map (`@trace-kit/renderers/wafer` — `createWaferGeometry`, `generateWaferGridPayload`, `hitTestWaferGrid`, `hitTestWaferMm`, `createWaferMapController`, `Canvas2DWaferRenderer`, instanced `WebGL2WaferRenderer`, SEMI diameters, O(1) uniform / O(log N) non-uniform hit-testing) and Spectral Heatmap Engine (`@trace-kit/renderers/heatmap` — `createMatrixDataPayload`, `appendMatrixRow`, `hitTestMatrixPoint`, `extractMatrixRowSlice`, `extractMatrixColSlice`, `createHeatmapController`, `R32F` / 4-state `RG8` fallback, 4-tap NaN-safe bilinear shader, and `texSubImage2D` streaming).
+
+#### Scenario: Sidebar navigation resolves every one of the seven required documentation sections
+- **GIVEN**: `apps/docs/.vitepress/config.ts` and the markdown files under `apps/docs/`
+- **WHEN**: a Vitest content-architecture test parses the VitePress sidebar configuration and verifies every linked `.md` file on disk
+- **THEN**: all seven sections are present in sidebar navigation, every sidebar link resolves to an existing markdown file, and every page contains non-empty technical documentation
+
+### Requirement: API Accuracy Against Actual Workspace Exports
+Every public package entrypoint (`@trace-kit/core`, `@trace-kit/core/worker`, `@trace-kit/core/node`, `@trace-kit/renderers`, `@trace-kit/renderers/webgl2`, `@trace-kit/renderers/controller`, `@trace-kit/renderers/wafer`, `@trace-kit/renderers/heatmap`, `@trace-kit/renderers/svg`, `@trace-kit/renderers/font`, `@trace-kit/renderers/fixtures`, `@trace-kit/vue`, `@trace-kit/react`) and every documented API symbol in `apps/docs` MUST match an actual runtime or type export in the workspace packages. Documentation MUST NOT reference stale or nonexistent identifiers (such as `@optic-vis/*`, `<SpectrumViewer/>`, or MIT-only current licensing).
+
+#### Scenario: Documented API symbols and package specifiers are validated against real exports
+- **GIVEN**: all markdown documentation pages under `apps/docs/` and the built export manifests of `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`
+- **WHEN**: a Vitest verification test checks all 13 documented package entrypoints and core API identifiers across the markdown corpus
+- **THEN**: all 13 package entrypoints are documented accurately, all key runtime exports referenced in docs exist in their declared packages, and zero occurrences of `@optic-vis/` or stale pre-alpha disclaimers appear anywhere in `apps/docs/`

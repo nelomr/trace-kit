@@ -27,6 +27,7 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 
 <br/>
 
+[**Docs Portal**](https://nelomr.github.io/trace-kit/docs/) •
 [**React 19 OSA Live**](https://nelomr.github.io/trace-kit/react/) •
 [**Vue 3 OSA Live**](https://nelomr.github.io/trace-kit/vue/) •
 [**Vanilla Lab (11 Views)**](https://nelomr.github.io/trace-kit/) •
@@ -85,6 +86,7 @@ A decoupled, zero-allocation monorepo engineered with **TypeScript (Strict)**, *
 
 | Workbench | Stack | Highlights |
 |---|---|---|
+| **[Documentation Portal](https://nelomr.github.io/trace-kit/docs/)** | VitePress 2 + Vue 3 + React 19 islands | Complete 7-section engineering manual, 13-entrypoint API reference, synchronized `Vue 3 / React 19 / Vanilla TS` code switcher, and interactive WebGL2/Canvas2D live demos |
 | **[React 19 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/react/)** | `@trace-kit/react` + React 19 | $\pi$-phase-shifted FBG `4.0 pm` notch at `1550.000100 nm`, ITU-T G.694.1 100 GHz C-band DWDM grid, 60 Hz Path A streaming, `dBm <-> mW (Log10)`, Split Compare with Dual Echo Guard, and live Accessibility & Keyboard Inspector |
 | **[Vue 3 Optical Spectrum Analyzer (`OSA-1550`)](https://nelomr.github.io/trace-kit/vue/)** | `@trace-kit/vue` + Vue 3 | 1:1 optical physics parity, Canvas2D $\leftrightarrow$ WebGL2 atomic swap telemetry, optional Web Worker decimation, `WEBGL_lose_context` recovery, and lossless SVG / CSV / NumPy `.npy` export |
 | **[Vanilla Laboratory Workbench (11 Views)](https://nelomr.github.io/trace-kit/)** | `@trace-kit/core` + `@trace-kit/renderers` | Zero-framework suite: LTTB vs. Min-Max, dual-engine parity, SVG/CSV/`.npy` export, streaming buffers, viewport gestures, multi-chart crosshair & range sync, analytical measurement markers (FWHM / $Q$ / FSR), 50k-die wafer maps, and 2D spectral heatmaps |
@@ -120,7 +122,8 @@ trace-kit/
 ├── apps/
 │   ├── playground/     # Vanilla TypeScript workbench (11 interactive views)
 │   ├── vue-sandbox/    # OSA-1550 Optical Spectrum Analyzer (Vue 3)
-│   └── react-sandbox/  # OSA-1550 Optical Spectrum Analyzer + A11y Inspector (React 19)
+│   ├── react-sandbox/  # OSA-1550 Optical Spectrum Analyzer + A11y Inspector (React 19)
+│   └── docs/           # Interactive VitePress 2 documentation portal
 └── scripts/            # Automated package export & tree-shaking verification gates
 ```
 
@@ -396,9 +399,8 @@ heatmap.setPayload(matrix);
 
 ## Roadmap
 
-Steps 1 through **14.5** are implemented and verified against [`openspec/roadmap.yaml`](openspec/roadmap.yaml):
+Steps 1 through **15** are implemented and verified against [`openspec/roadmap.yaml`](openspec/roadmap.yaml):
 
-- **Step 15 (`docs-portal`)**: Interactive VitePress documentation portal.
 - **Step 16 (`benchmark-ci-and-deployment`)**: Automated continuous benchmark regression tracking and dashboard.
 
 ---
@@ -425,6 +427,7 @@ pnpm --filter @trace-kit/renderers run test:visual
 pnpm --filter @trace-kit/playground dev      # Vanilla Workbench (11 views)
 pnpm --filter @trace-kit/vue-sandbox dev     # Vue 3 OSA-1550 Sandbox
 pnpm --filter @trace-kit/react-sandbox dev   # React 19 OSA-1550 Sandbox
+pnpm --filter @trace-kit/docs dev            # VitePress 2 Documentation Portal
 ```
 
 ---

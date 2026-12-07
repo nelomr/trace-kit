@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Build Tri-Surface Showcase
+    name: Build Quad-Surface Showcase
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -59,13 +59,19 @@ jobs:
           SANDBOX_BASE: /trace-kit/react/
         run: pnpm --filter @trace-kit/react-sandbox build
 
+      - name: Build VitePress Docs Portal for /trace-kit/docs/
+        env:
+          DOCS_BASE: /trace-kit/docs/
+        run: pnpm --filter @trace-kit/docs build
+
       - name: Stage combined GitHub Pages artifact
         run: |
           rm -rf _site
-          mkdir -p _site/vue _site/react
+          mkdir -p _site/vue _site/react _site/docs
           cp -R apps/playground/dist/. _site/
           cp -R apps/vue-sandbox/dist/. _site/vue/
           cp -R apps/react-sandbox/dist/. _site/react/
+          cp -R apps/docs/.vitepress/dist/. _site/docs/
           touch _site/.nojekyll
 
       - name: Configure Pages

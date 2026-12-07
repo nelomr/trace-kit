@@ -24,6 +24,8 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/.tsup/**",
+      "**/.vitepress/cache/**",
+      "**/.vitepress/dist/**",
       "**/test/fixtures/**",
       "**/bench/fixtures/**",
       "**/node_modules/**",

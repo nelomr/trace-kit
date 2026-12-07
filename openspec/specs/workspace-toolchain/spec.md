@@ -8,9 +8,12 @@
 > eslint.config.js reshaping for TypeScript 6 projectService fix), `vue-adapter`, `react-adapter`,
 > `dom-a11y-layer`, `package-exports-and-treeshaking-gates` (catalog-pinned `publint`,
 > `@arethetypeswrong/core`, `esbuild`; root `verify:exports`/`verify:treeshaking` scripts;
-> preservation of 12-project `vitest.config.ts`, `ES2022` target, and Node 24 toolchain).
+> preservation of 12-project `vitest.config.ts`, `ES2022` target, and Node 24 toolchain),
+> `docs-portal` (`apps/docs` workspace integration preserving 12-project `vitest.config.ts`,
+> catalog prerelease policy, and type-aware ESLint; root README docs links; quad-surface GitHub
+> Pages staging workflow).
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Catalog-Pinned Dependency Versions
 The workspace's pnpm catalog, declared in `pnpm-workspace.yaml`, MUST cover every runtime
@@ -564,17 +567,18 @@ therefore be reshaped rather than the coverage reduced.
 - **THEN**: All checks exit 0, `packages/core`, `packages/renderers`, `packages/vue`, and `apps/playground` have zero `react`/`react-dom` dependencies, and ESLint flags violations in `packages/react/src` and `packages/react/test`
 
 ### Requirement: Tri-Surface GitHub Pages Staging Workflow
-`.github/workflows/pages.yml` MUST build all four workspace packages (`@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, `@trace-kit/react`) and all three static showcase apps with their respective subpath bases:
+`.github/workflows/pages.yml` MUST build all four workspace packages (`@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, `@trace-kit/react`) and all four static web surfaces with their respective subpath bases:
 1. `@trace-kit/playground` with `PLAYGROUND_BASE: /trace-kit/` staged into `_site/`.
 2. `@trace-kit/vue-sandbox` with `SANDBOX_BASE: /trace-kit/vue/` staged into `_site/vue/`.
 3. `@trace-kit/react-sandbox` with `SANDBOX_BASE: /trace-kit/react/` staged into `_site/react/`.
+4. `@trace-kit/docs` with `DOCS_BASE: /trace-kit/docs/` staged into `_site/docs/` from `apps/docs/.vitepress/dist/.`.
 
 The workflow MUST preserve Node `24`, `pnpm install --frozen-lockfile`, and `_site/.nojekyll` creation before uploading `_site` via `actions/upload-pages-artifact`.
 
-#### Scenario: GitHub Pages workflow stages Vanilla Playground, Vue 3 Sandbox, and React 19 Sandbox under _site/
+#### Scenario: GitHub Pages workflow stages Playground, Vue Sandbox, React Sandbox, and Docs Portal under _site/
 - **GIVEN**: `.github/workflows/pages.yml`
 - **WHEN**: its build and staging steps are inspected and validated
-- **THEN**: it builds `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`, builds `@trace-kit/playground` (`PLAYGROUND_BASE: /trace-kit/`), `@trace-kit/vue-sandbox` (`SANDBOX_BASE: /trace-kit/vue/`), and `@trace-kit/react-sandbox` (`SANDBOX_BASE: /trace-kit/react/`), and stages `_site/`, `_site/vue/`, `_site/react/`, and `_site/.nojekyll`
+- **THEN**: it builds `@trace-kit/core`, `@trace-kit/renderers`, `@trace-kit/vue`, and `@trace-kit/react`, builds `@trace-kit/playground` (`PLAYGROUND_BASE: /trace-kit/`), `@trace-kit/vue-sandbox` (`SANDBOX_BASE: /trace-kit/vue/`), `@trace-kit/react-sandbox` (`SANDBOX_BASE: /trace-kit/react/`), and `@trace-kit/docs` (`DOCS_BASE: /trace-kit/docs/`), and stages `_site/`, `_site/vue/`, `_site/react/`, `_site/docs/`, and `_site/.nojekyll`
 
 ### Requirement: Workspace Integration for `apps/react-sandbox` Preserving 12-Project Root Vitest Gate and `**/*.ts` ESLint Glob
 Registering `apps/react-sandbox` in the workspace MUST satisfy every existing monorepo toolchain invariant:
@@ -617,3 +621,24 @@ Implementing `package-exports-and-treeshaking-gates` MUST strictly preserve exis
 - **GIVEN**: root `vitest.config.ts`, `tsconfig.base.json`, `.nvmrc`, `.github/workflows/ci.yml`, `.github/workflows/release.yml`, and all `packages/*/tsup.config.ts` and `packages/*/package.json` files
 - **WHEN**: `pnpm run test`, `packages/vue/test/node/vue-build.test.ts`, `packages/react/test/node/react-build.test.ts`, and `packages/core/test/catalog-discipline.test.ts` execute
 - **THEN**: root `vitest.config.ts` retains its exact 12 projects, `tsconfig.base.json` retains `target: "ES2022"` with no `tsup` target override, all four Node 24 workspace toolchain files remain unchanged at Node 24, and all new Step 12 tests execute cleanly inside existing projects
+
+### Requirement: Workspace Integration for `apps/docs` Preserving 12-Project Root Vitest Gate, Catalog Prerelease Policy, and Type-Aware ESLint
+Registering `apps/docs` (`@trace-kit/docs`) in the workspace MUST satisfy every existing monorepo toolchain invariant:
+1. Root `vitest.config.ts` MUST remain untouched at its exact `12`-project workspace list (preserving assertions in `packages/vue/test/node/vue-build.test.ts` and `packages/react/test/node/react-build.test.ts`). `apps/docs` MUST run its tests via its own local `apps/docs/vitest.config.ts` invoked by `"test": "vitest run"`.
+2. `pnpm-workspace.yaml`'s `catalog:` MUST retain zero prerelease specifiers (`packages/core/test/catalog-discipline.test.ts` stays green without weakening). `apps/docs/package.json` MUST pin `"vitepress": "2.0.0-alpha.21"` directly in its app-local `devDependencies` (not in `catalog:`) and MUST resolve every catalog-governed dependency (`vue`, `react`, `react-dom`, `@types/react`, `@types/react-dom`, `vite`, `vitest`, `typescript`, `eslint`, `typescript-eslint`, `happy-dom`, `@types/node`) via `"catalog:"`.
+3. `apps/docs/tsconfig.json` MUST extend `../../tsconfig.base.json` with `"noEmit": true` and MUST NOT relax any governed strictness flag (`checkTsconfigStrictness` returns `[]`).
+4. Root `eslint.config.js` MUST ignore generated VitePress artifacts (`**/.vitepress/cache/**`, `**/.vitepress/dist/**`) while retaining its `**/*.ts` type-aware lint coverage (`@typescript-eslint/no-explicit-any` and `no-restricted-syntax`) across `apps/docs/.vitepress/**/*.ts` and `apps/docs/test/**/*.ts`.
+5. `turbo.json`'s `build` task MUST declare `.vitepress/dist/**` alongside `dist/**` in `outputs` so Turborepo caches the VitePress SSG build output cleanly.
+
+#### Scenario: Full workspace verification gates remain green with apps/docs registered
+- **GIVEN**: the monorepo workspace with `apps/docs` present
+- **WHEN**: `node scripts/verify-catalog-discipline.mjs`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm exec turbo run test --concurrency=2` execute
+- **THEN**: every command exits `0`, `packages/core/test/catalog-discipline.test.ts` passes with zero prereleases in `catalog:`, root `vitest.config.ts` retains its exact 12 projects, and Turborepo runs `build`, `typecheck`, `lint`, and `test` for `@trace-kit/docs`
+
+### Requirement: Root README Links Updated for Documentation Portal
+Both `README.md` (English) and `README.es.md` (Spanish) MUST be updated to link to the live documentation portal (`/trace-kit/docs/`), list `apps/docs` in the repository directory tree, and document `pnpm --filter @trace-kit/docs dev` in the local development commands.
+
+#### Scenario: Both README.md and README.es.md reference the docs portal and local dev command
+- **GIVEN**: `README.md` and `README.es.md` at the repository root
+- **WHEN**: both files are inspected
+- **THEN**: each file links to `https://nelomr.github.io/trace-kit/docs/`, lists `apps/docs` in the repository tree, and includes `pnpm --filter @trace-kit/docs dev`

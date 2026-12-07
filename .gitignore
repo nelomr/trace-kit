@@ -56,3 +56,7 @@ packages/renderers/bench/*-results.json
 # Visual regression diff images — generated per CI run when a golden mismatches; the committed
 # corpus is only the reference PNGs in __screenshots__/ itself, never the diffs beside them.
 packages/renderers/test/visual/__screenshots__/__diffs__/
+
+# VitePress
+**/.vitepress/cache
+**/.vitepress/dist

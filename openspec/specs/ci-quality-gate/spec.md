@@ -4,9 +4,11 @@
 > added to the build/typecheck/lint pipeline gate), `browser-visual-regression-harness` (added
 > Playwright browser cache/install, visual test anti-vacuity guard, and deprecation-warning
 > prohibition), `package-exports-and-treeshaking-gates` (added blocking `verify:exports` and
-> `verify:treeshaking` CI steps and extended the `DEP0169`-only deprecation scan to cover both).
+> `verify:treeshaking` CI steps and extended the `DEP0169`-only deprecation scan to cover both),
+> `docs-portal` (added `@trace-kit/docs` VitePress SSG production build and portal test suite to
+> Turborepo CI tasks).
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: No Vacuous-Green CI Tasks
 A CI task named in `ci.yml` (`typecheck`, `lint`, `test`) that resolves, via Turborepo, to zero
@@ -29,12 +31,7 @@ of this run", reports `0 successful, 0 total`, and exits `0`; `pnpm run test` re
 - **THEN**: the verification step observes at least one successful task and passes
 
 ### Requirement: CI Executes Genuine Work Per Task
-`typecheck`, `lint`, and `test` steps in `ci.yml` MUST each execute real, non-trivial work
-across the packages that declare the corresponding script. **`apps/playground` now participates
-in this pipeline**: it MUST declare `build`, `typecheck` and `lint` scripts that `turbo.json`'s
-corresponding tasks invoke, so a broken playground fails `pnpm exec turbo run build`,
-`pnpm exec turbo run typecheck` and `pnpm exec turbo run lint` the same way a broken package
-does, and CI MUST treat a failure in any of these as a pipeline failure.
+`typecheck`, `lint`, `build`, and `test` steps in `ci.yml` MUST each execute real, non-trivial work across the packages and workspace applications that declare the corresponding script. **`apps/playground`, `apps/vue-sandbox`, `apps/react-sandbox`, and `apps/docs` all participate in this pipeline**: each MUST declare `build`, `typecheck`, `lint`, and `test` scripts that `turbo.json`'s corresponding tasks invoke, so a broken application fails `pnpm exec turbo run build`, `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, or `pnpm exec turbo run test` the same way a broken package does, and CI MUST treat a failure in any of these as a pipeline failure.
 
 #### Scenario: typecheck step performs real type checking
 - **GIVEN**: `packages/core` declares a `typecheck` script running `tsc --noEmit`
@@ -48,6 +45,11 @@ does, and CI MUST treat a failure in any of these as a pipeline failure.
 - **WHEN**: `pnpm exec turbo run typecheck` and `pnpm exec turbo run lint` run
 - **THEN**: at least one of the two commands exits non-zero, naming `apps/playground`'s
   violation, and reverting the fixture restores a `0` exit for both
+
+#### Scenario: A broken docs portal fails the CI pipeline
+- **GIVEN**: a deliberately introduced TypeScript error, ESLint `any` violation, broken VitePress internal link, or failing unit test in `apps/docs/`
+- **WHEN**: `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run build`, and `pnpm exec turbo run test --concurrency=2` run
+- **THEN**: the corresponding Turborepo command exits non-zero, naming `@trace-kit/docs`'s failure, and reverting the defect restores exit `0`
 
 ### Requirement: Demonstrated Green Workflow With the Isomorphic Test
 The GitHub Actions workflow MUST be demonstrated green with the Node-isomorphism test (from
@@ -191,3 +193,11 @@ stream filtering — MUST NOT be used to satisfy this requirement.
 - **GIVEN**: built workspace packages on `ubuntu-latest` with Node 24
 - **WHEN**: `pnpm run verify:exports` and `pnpm run verify:treeshaking` execute in CI
 - **THEN**: `verify:exports` verifies all `4` packed tarballs and `11` entrypoints (`publint --strict`, `attw` `node16` profile, tarball hygiene, metadata, and ESM/CJS/`tsc`/SSR consumer smoke) and exits `0`; `verify:treeshaking` verifies all `11` `esbuild` slices with `0` warnings and all gzipped sizes within ceilings and exits `0`; and any non-zero exit from either step fails the CI `quality` job
+
+### Requirement: VitePress SSG Production Build and Portal Test Suite Execute in CI
+`@trace-kit/docs` MUST participate in Turborepo's `build`, `typecheck`, `lint`, and `test` task graph so every CI run executes a real VitePress production SSG build (`apps/docs/.vitepress/dist/`), strict TypeScript typecheck, type-aware ESLint pass, and the `apps/docs` Vitest suite (hydration-safe switcher, SSR React island isolation, WebGL2 SPA cleanup, and API content architecture checks). Any SSR crash, broken internal link, type error, lint violation, or failing docs test MUST fail the CI `quality` job.
+
+#### Scenario: CI quality gate executes real build, typecheck, lint, and test tasks for @trace-kit/docs
+- **GIVEN**: `apps/docs/package.json` registered in the workspace and `.github/workflows/ci.yml` running Turborepo tasks
+- **WHEN**: `node scripts/verify-turbo-ran.mjs build`, `typecheck`, `lint`, and `test` inspect the task graph and `pnpm exec turbo run typecheck`, `pnpm exec turbo run lint`, `pnpm exec turbo run test --concurrency=2`, and `pnpm exec turbo run build` execute
+- **THEN**: `@trace-kit/docs` appears as a runnable task in all four Turborepo graphs, executes non-zero tests, produces `apps/docs/.vitepress/dist/index.html`, and exits `0` with zero unexpected Node deprecation warnings outside `DEP0169`
